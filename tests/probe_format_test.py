@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Pau Aliagas
 # The probe output is format 2.0 (#172): its cost unit became nsPerSample, a changed code, so the major went to 2 and
-# the minor started again at 0. The readers (plugin-qualify, plugin-db-qualification, the catalog) read format 2 only,
+# the minor started again at 0. The readers (plugin-qualify, plugin-qualification-db, the catalog) read format 2 only,
 # so a header that says 1.x, or a 2.x the readers were not cut for, is a release they cannot read. protocol.h's
 # PHD_PROBE_FORMAT_MAJOR and PHD_PROBE_FORMAT_MINOR are held to 2 and 0 here; moving either is a deliberate change of
 # this test and of the readers together. The check proves it sees a major and a minor moved before it trusts the tree.
