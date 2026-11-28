@@ -1,5 +1,5 @@
 Name: plugin-hostd-protocol
-Version: 0.21.7
+Version: 0.22.0
 Release: 1%{?dist}
 License: GPL-3.0-or-later
 Summary: The plugin-hostd protocol library, a superset of mod-host's text protocol
@@ -298,6 +298,12 @@ shows the English source sentence.
 # END langpacks
 
 %changelog
+* Sat Nov 28 2026 Pau Aliagas <linuxnow@gmail.com> - 0.22.0-1
+- config: pin_file leaves the settings table; the pins come from the
+  qualification store, pin_set and pins_dir
+- ci: the add-openmixer steps read the wave's devel channel and its base
+- ci: Debian is trixie only
+
 * Sat Nov 28 2026 Pau Aliagas <linuxnow@gmail.com> - 0.21.7-1
 - The deb's npm package keeps its #! files executable after dh_fixperms.
 
