@@ -74,8 +74,8 @@ fresh
 if checks; then echo "ok   control: the copy as it is passes"; else echo "FAIL control: the copy as it is fails"; cat "$work/log"; failed=1; fi
 
 arm "plugin-hostd.json by hand" protocol/plugin-hostd.json '"worker_list"' '"worker_lists"'
-arm "protocol.h not generated" include/plugin-hostd/protocol.h '"an LV2 plugin.s worker' '"an LV2 worker'
-arm "mod-host.h not generated" include/mod-host.h '"remove %i"' '"destroy %i"'
+arm "protocol.h not generated" include/plugin-hostd-protocol/surface.h '"an LV2 plugin.s worker' '"an LV2 worker'
+arm "mod-host.h not generated" include/plugin-hostd-protocol/mod-host.h '"remove %i"' '"destroy %i"'
 arm "mod-host.json by hand" protocol/mod-host.json '"cpu_load"' '"cpu_loads"'
 arm "the domain not generated" contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json '"resp 0 <load_key> <name>"' '"resp 0 <name>"'
 arm "the table by hand" protocol/plugin-hostd-protocol.json '"origin": "omx-clap"' '"origin": "mod-host"'

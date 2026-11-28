@@ -237,10 +237,10 @@ if error_answers == 0:
 def header_words(table_name, header="omx_curve.h"):
     import subprocess
     try:
-        flags = subprocess.run(["pkg-config", "--cflags-only-I", "omxdsp"], capture_output=True, text=True,
+        flags = subprocess.run(["pkg-config", "--cflags-only-I", "omx-dsp"], capture_output=True, text=True,
                                check=True).stdout.split()
     except (OSError, subprocess.CalledProcessError):
-        fail("no omxdsp for pkg-config: the curve words cannot be held to %s" % header)
+        fail("no omx-dsp for pkg-config: the curve words cannot be held to %s" % header)
         return []
     for d in [f[2:] for f in flags] + ["/usr/include"]:
         h = os.path.join(d, "omxdsp", header)

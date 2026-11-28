@@ -4,7 +4,7 @@
  * each, "<list> <index> <id> <word> <meaning>", in the header's order, then the verdict, pool, key and change words and the
  * two keys of a pin line by their own names, "word <NAME> <value>" (tests/pin_words_test.py compares it with
  * tests/golden/pin-words.txt, frozen from the words plugin-db's pin file wrote before this package's domain took them). */
-#include <plugin-hostd/protocol.h>
+#include <plugin-hostd-protocol/surface.h>
 
 #include <stdio.h>
 

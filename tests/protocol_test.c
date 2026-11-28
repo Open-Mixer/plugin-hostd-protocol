@@ -30,13 +30,13 @@
 #include <sys/socket.h>
 #include <netinet/in.h>
 
-#include "../include/socket.h"
-#include "../include/protocol.h"
-#include "../include/host-dispatch.h"
-#include "../include/host-errors.h"
-#include "../include/host-scenario.h"
-#include "../include/plugin-hostd/protocol.h"
-#include "../include/utils.h"
+#include <plugin-hostd-protocol/socket.h>
+#include <plugin-hostd-protocol/commands.h>
+#include <plugin-hostd-protocol/host-dispatch.h>
+#include <plugin-hostd-protocol/host-errors.h>
+#include <plugin-hostd-protocol/host-scenario.h>
+#include <plugin-hostd-protocol/surface.h>
+#include <plugin-hostd-protocol/utils.h>
 
 #define TEST_PORT_DEFAULT   15556
 #define TEST_BUFFER_SIZE    1024

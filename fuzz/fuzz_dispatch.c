@@ -8,10 +8,10 @@
 #include <limits.h>
 #include <math.h>
 #include <stdio.h>
-#include "../include/host-backend.h"
-#include "../include/host-dispatch.h"
-#include "../include/host-errors.h"
-#include "../include/plugin-hostd/protocol.h"
+#include <plugin-hostd-protocol/host-backend.h>
+#include <plugin-hostd-protocol/host-dispatch.h>
+#include <plugin-hostd-protocol/host-errors.h>
+#include <plugin-hostd-protocol/surface.h>
 
 static unsigned g_salt;
 

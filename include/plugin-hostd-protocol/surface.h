@@ -34,15 +34,15 @@
  * The phd_* inline functions keep no state of their own.
  */
 
-#ifndef PLUGIN_HOSTD_PROTOCOL_H
-#define PLUGIN_HOSTD_PROTOCOL_H
+#ifndef PLUGIN_HOSTD_PROTOCOL_SURFACE_H
+#define PLUGIN_HOSTD_PROTOCOL_SURFACE_H
 
 #include <limits.h>
 #include <stdlib.h>
 #include <string.h>
 
-#include "plugin_hostd_protocol_host_verbs.h"
-#include "plugin_hostd_protocol_vocabulary.h"
+#include <plugin-hostd-protocol/host_verbs.h>
+#include <plugin-hostd-protocol/vocabulary.h>
 
 /** @brief the version of the protocol this header declares
  *
@@ -2213,7 +2213,7 @@ static inline int phd_is_note_verb(const char *verb)
 
 /* ---------------------------------------------------------------- settings */
 
-#include <plugin-hostd/search_paths.h>
+#include <plugin-hostd-protocol/search_paths.h>
 
 /** @brief the default of the mod_host setting */
 #define PHD_DEFAULT_MOD_HOST          "mod-host"

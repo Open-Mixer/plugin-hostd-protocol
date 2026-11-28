@@ -15,9 +15,9 @@
 #include "fuzz.h"
 #include "../src/session.h"
 #include "../src/reply-words.h"
-#include "../include/plugin-hostd/protocol.h"
-#include "../include/host-dispatch.h"
-#include "../include/utils.h"
+#include <plugin-hostd-protocol/surface.h>
+#include <plugin-hostd-protocol/host-dispatch.h>
+#include <plugin-hostd-protocol/utils.h>
 #include <stdio.h>
 
 static const char *const g_extensions[] = OMX_PLUGIN_HOSTD_PROTOCOL_EXTENSIONS_INIT;

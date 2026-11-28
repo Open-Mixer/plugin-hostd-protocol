@@ -4,7 +4,7 @@ The "Commands (or Protocol)" section of mod-host's README (Open-Mixer/mod-host, 
 is. Copyright 2013-2026 Filipe Coelho, MOD Audio UG and the mod-host contributors, GPL-3.0-or-later.
 
 Where it says "mod-host", read "the host": any host built on this library answers these commands. The library parses
-and dispatches them; what a command does to a plugin is the host's backend (`host_backend_t`, `include/host-backend.h`).
+and dispatches them; what a command does to a plugin is the host's backend (`host_backend_t`, `include/plugin-hostd-protocol/host-backend.h`).
 
 Commands (or Protocol)
 ----------------------

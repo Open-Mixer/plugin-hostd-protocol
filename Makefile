@@ -32,7 +32,7 @@ ifeq ($(DEBUG), 1)
 endif
 # omx-dsp's curve function (omx_curve.h, header only), which the curve verbs draw with: the installed omx-dsp, the
 # lower level this tree builds against (no version is typed, owner ruling 2026-11-24)
-OMXDSP_CFLAGS := $(shell $(PKG_CONFIG) --cflags omxdsp 2>/dev/null)
+OMXDSP_CFLAGS := $(shell $(PKG_CONFIG) --cflags omx-dsp 2>/dev/null)
 # the shapes' targets read JSON and a generator, and the documentation targets read the headers as text: no header
 ifeq ($(filter clean version-check test-served-floor served-floor build-node install-node test-node-installed test-reply-shapes render-shapes check-shapes-render test-shapes-sabotage test-ts-package test-ts-client test-no-epoch test-no-backcompat test-no-fedora44 docs-site check-protocol-doc check-doxygen,$(MAKECMDGOALS)),)
 ifeq ($(OMXDSP_CFLAGS),)
@@ -44,24 +44,24 @@ LDFLAGS += -Wl,--no-undefined
 
 SRC = src/socket.c src/protocol.c src/utils.c src/host-dispatch.c src/host-curve.c src/host-scenario.c
 OBJ = $(SRC:.c=.o)
-# the public headers, installed under <includedir>/plugin-hostd-protocol: the names libmod-host-protocol installs
+# the public headers, installed under <includedir>/plugin-hostd-protocol (omx-contract docs/naming.md): mod-host's, which libmod-host-protocol installs
 # under <includedir>/mod-host, so a consumer changes only the package it asks pkg-config for
-HEADERS = include/host-backend.h include/host-dispatch.h include/host-errors.h include/mod-host.h \
-          include/host-scenario.h include/protocol.h include/socket.h include/utils.h
+HEADERS = include/plugin-hostd-protocol/host-backend.h include/plugin-hostd-protocol/host-dispatch.h include/plugin-hostd-protocol/host-errors.h include/plugin-hostd-protocol/mod-host.h \
+          include/plugin-hostd-protocol/host-scenario.h include/plugin-hostd-protocol/commands.h include/plugin-hostd-protocol/socket.h include/plugin-hostd-protocol/utils.h
 
 # the declared protocol (doc/protocol.md): plugin-hostd's protocol.h and the headers it includes, rendered by
 # omx-contract from this tree's domains plugin-hostd-protocol, host and hosting-verb, nothing of plugin-db's package
 # (#163: the pin words are this tree's domain pin); installed under
-# <includedir>/plugin-hostd-protocol/plugin-hostd/, so a consumer includes <plugin-hostd/protocol.h> with this package's
+# <includedir>/plugin-hostd-protocol/, so a consumer includes <plugin-hostd-protocol/surface.h> with this package's
 # Cflags. src/protocol.c reads the protocol version, hello's line and the extensions hello grants from them.
-RENDERED = include/plugin-hostd/plugin_hostd_protocol_host_verbs.h include/plugin-hostd/plugin_hostd_protocol_vocabulary.h
+RENDERED = include/plugin-hostd-protocol/host_verbs.h include/plugin-hostd-protocol/vocabulary.h
 # the probe domain's codes header (the render of the items of contract.d/probe marked x-c-codes), committed
-PROBE_CODES = include/plugin-hostd/probe_codes.h
+PROBE_CODES = include/plugin-hostd-protocol/probe_codes.h
 # the pin domain's codes header, the same way
-PIN_CODES = include/plugin-hostd/pin_codes.h
+PIN_CODES = include/plugin-hostd-protocol/pin_codes.h
 # the estimate domain's codes header (the insert verdict's words), the same way
-ESTIMATE_CODES = include/plugin-hostd/estimate_codes.h
-PROTOCOL_HEADERS = include/plugin-hostd/protocol.h include/plugin-hostd/search_paths.h $(PROBE_CODES) $(PIN_CODES) $(ESTIMATE_CODES) $(RENDERED)
+ESTIMATE_CODES = include/plugin-hostd-protocol/estimate_codes.h
+PROTOCOL_HEADERS = include/plugin-hostd-protocol/surface.h include/plugin-hostd-protocol/search_paths.h $(PROBE_CODES) $(PIN_CODES) $(ESTIMATE_CODES) $(RENDERED)
 
 PC_LIBDIR = $(patsubst $(PREFIX)/%,$${prefix}/%,$(LIBDIR))
 PC_INCLUDEDIR = $(patsubst $(PREFIX)/%,$${prefix}/%,$(INCLUDEDIR))
@@ -109,8 +109,7 @@ install: $(LIB_FILE)
 	ln -sf $(LIB_SONAME) $(DESTDIR)$(LIBDIR)/$(LIB_SO)
 	install -m 644 $(HEADERS) $(DESTDIR)$(INCLUDEDIR)/$(NAME)/
 	install -m 644 tests/host-scenarios.txt tests/host_scenarios.c doc/protocol.md $(DESTDIR)$(DATADIR)/$(NAME)/
-	install -d $(DESTDIR)$(INCLUDEDIR)/$(NAME)/plugin-hostd
-	install -m 644 $(PROTOCOL_HEADERS) $(DESTDIR)$(INCLUDEDIR)/$(NAME)/plugin-hostd/
+	install -m 644 $(PROTOCOL_HEADERS) $(DESTDIR)$(INCLUDEDIR)/$(NAME)/
 	install -m 644 protocol/plugin-hostd-protocol.json $(DESTDIR)$(DATADIR)/$(NAME)/plugin-hostd-protocol.json
 	install -m 644 grammar/plugin-hostd-protocol.abnf $(DESTDIR)$(DATADIR)/$(NAME)/plugin-hostd-protocol.abnf
 	install -m 644 protocol/plugin-hostd.json $(DESTDIR)$(DATADIR)/$(NAME)/plugin-hostd.json
@@ -244,9 +243,9 @@ test-bind-sabotage:
 test-adopt: tests/adopt-test
 	./tests/adopt-test
 
-tests/socket-test tests/bind-test tests/adopt-test: tests/%: tests/%.c src/socket.c include/socket.h
+tests/socket-test tests/bind-test tests/adopt-test: tests/%: tests/%.c src/socket.c include/plugin-hostd-protocol/socket.h
 	$(CC) $< -std=gnu99 -D_GNU_SOURCE -O1 -g -Wall -Wextra -fsanitize=address -fno-omit-frame-pointer -Iinclude -lpthread -o $@
-tests/utils-test: tests/utils-test.c src/utils.c include/utils.h
+tests/utils-test: tests/utils-test.c src/utils.c include/plugin-hostd-protocol/utils.h
 	$(CC) $< -std=gnu99 -D_GNU_SOURCE -O1 -g -Wall -Wextra -fsanitize=address -fno-omit-frame-pointer -Iinclude -lm -o $@
 
 # The golden transcript (tests/golden.c): the scenario corpus and both fuzz seed corpora over a real socket, each
@@ -394,8 +393,8 @@ abi-check: abi-stage
 # each written from the declarations by a tool of tools/, never by hand. `make gen` writes them, `make check-generated`
 # and `make check-protocol-doc` fail on any drift.
 #
-#   protocol/plugin-hostd.json            tools/protocol-gen json, compiled against include/plugin-hostd/protocol.h
-#   protocol/mod-host.json                tools/mod-host-json.py, from include/mod-host.h, protocol.h, host-errors.h
+#   protocol/plugin-hostd.json            tools/protocol-gen json, compiled against include/plugin-hostd-protocol/surface.h
+#   protocol/mod-host.json                tools/mod-host-json.py, from include/plugin-hostd-protocol/mod-host.h, commands.h, host-errors.h
 #   protocol/plugin-hostd-protocol.json   tools/protocol-table.py, the one table merged from the three above and
 #                                         contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json; it refuses a word of ours that changes a mod-host word
 #   grammar/plugin-hostd-protocol.abnf    tools/abnf-gen.py, grammar/core.abnf and a rule per word of the table
@@ -415,7 +414,7 @@ $(GEN): tools/protocol-gen.c $(PROTOCOL_HEADERS)
 
 gen: $(GEN)
 	$(GEN) json > protocol/plugin-hostd.json.new && mv protocol/plugin-hostd.json.new protocol/plugin-hostd.json
-	python3 tools/mod-host-json.py include > protocol/mod-host.json.new && mv protocol/mod-host.json.new protocol/mod-host.json
+	python3 tools/mod-host-json.py include/plugin-hostd-protocol > protocol/mod-host.json.new && mv protocol/mod-host.json.new protocol/mod-host.json
 	python3 tools/protocol-table.py > protocol/plugin-hostd-protocol.json.new && \
 	    mv protocol/plugin-hostd-protocol.json.new protocol/plugin-hostd-protocol.json
 	python3 tools/abnf-gen.py > grammar/plugin-hostd-protocol.abnf.new && \
@@ -432,7 +431,7 @@ gen: $(GEN)
 check-generated: $(GEN)
 	@set -e; tmp=$$(mktemp -d); trap 'rm -rf $$tmp' EXIT; \
 	$(GEN) json > $$tmp/json; cmp $$tmp/json protocol/plugin-hostd.json; \
-	python3 tools/mod-host-json.py include > $$tmp/mod-host.json; cmp $$tmp/mod-host.json protocol/mod-host.json; \
+	python3 tools/mod-host-json.py include/plugin-hostd-protocol > $$tmp/mod-host.json; cmp $$tmp/mod-host.json protocol/mod-host.json; \
 	python3 tools/protocol-table.py --check; \
 	python3 tools/abnf-gen.py --check; \
 	python3 tools/reply-words.py --check; \
@@ -541,7 +540,7 @@ test-codec:
 
 # which refusals are transient: a property of the code in contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json, in the table and the rendered header (#23)
 test-transient-codes:
-	python3 tests/transient_codes.py protocol/plugin-hostd-protocol.json contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json include/plugin-hostd/plugin_hostd_protocol_vocabulary.h
+	python3 tests/transient_codes.py protocol/plugin-hostd-protocol.json contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json include/plugin-hostd-protocol/vocabulary.h
 
 # the default search paths name the folders distributions install plugins in (plugin-hostd#82)
 test-search-paths:
@@ -648,7 +647,7 @@ render-verbs check-rendered:
 	@command -v $(OMX_CONTRACT) >/dev/null || { echo "$@: no $(OMX_CONTRACT) command: install omx-contract" >&2; exit 1; }
 	@set -e; \
 	OMX_CONTRACT_PATH=$(if $(OMX_CONTRACT_PATH),$(OMX_CONTRACT_PATH):)$(CONTRACTDIR) \
-	  $(OMX_CONTRACT) render --target c --package $(NAME) --installed $(foreach d,plugin-hostd-protocol host hosting-verb,--with-domain contract.d/$(d)) --out include/plugin-hostd $(if $(filter check-rendered,$@),--check)
+	  $(OMX_CONTRACT) render --target c --package $(NAME) --installed $(foreach d,plugin-hostd-protocol host hosting-verb,--with-domain contract.d/$(d)) --out include $(if $(filter check-rendered,$@),--check)
 	@echo "the rendered headers are current"
 
 check-schema:
@@ -885,7 +884,7 @@ check-grouping-domain:
 test-protocol-domain:
 	python3 tests/protocol_domain_test.py
 
-# the C renders of this tree's own domains pin, estimate and probe (include/plugin-hostd/{pin,estimate,probe}_codes.h):
+# the C renders of this tree's own domains pin, estimate and probe (include/plugin-hostd-protocol/{pin,estimate,probe}_codes.h):
 # render-domains writes them, check-domain-renders holds them byte for byte (check-generated runs it). They read this
 # tree's contract.d first, then the contract directories render-verbs reads (OMX_CONTRACT_PATH, then the installed
 # one): the domain plugin-hostd-protocol names HOST_REPLY_CODES and HOSTING_VERB_HOSTS, which this tree's domains host and
@@ -896,7 +895,7 @@ render-domains check-domain-renders:
 	@command -v $(OMX_CONTRACT) >/dev/null || { echo "$@: no $(OMX_CONTRACT) command: install omx-contract" >&2; exit 1; }
 	@set -e; for p in $(DOMAIN_RENDERS); do \
 	  OMX_CONTRACT_PATH=$(abspath contract.d)$(if $(OMX_CONTRACT_PATH),:$(OMX_CONTRACT_PATH))$(if $(wildcard $(CONTRACTDIR)),:$(CONTRACTDIR)) \
-	    $(OMX_CONTRACT) render --target c --package $$p --installed --out include/plugin-hostd $(if $(filter check-domain-renders,$@),--check); \
+	    $(OMX_CONTRACT) render --target c --package $$p --installed --out include $(if $(filter check-domain-renders,$@),--check); \
 	done
 
 # check-domain-renders resolves the domain plugin-hostd-protocol's HOST_REPLY_CODES in this tree's domain host, with or

@@ -6,7 +6,7 @@
 ## What it is and where it runs
 
 `libplugin-hostd-protocol` is a library, not a daemon. A host (plugin-hostd, omx-clap-host, or any mod-host style
-host) links it, registers a backend (`include/host-backend.h`) and calls `socket_start()` or `socket_adopt()` and then
+host) links it, registers a backend (`include/plugin-hostd-protocol/host-backend.h`) and calls `socket_start()` or `socket_adopt()` and then
 `socket_run()` (`src/socket.c`). The library then owns the listening sockets, the framing, the parser
 (`src/protocol.c`) and the command dispatch (`src/host-dispatch.c`, `src/host-curve.c`); everything a command does
 past parsing is the backend's.
@@ -42,14 +42,14 @@ past parsing is the backend's.
 ## Trust boundary
 
 The boundary is the command port. Controllers are not authenticated (the comment on `socket_set_bind_address()` in
-`include/socket.h` says so), so anything that can open a TCP connection to the port can add and remove plugins,
+`include/plugin-hostd-protocol/socket.h` says so), so anything that can open a TCP connection to the port can add and remove plugins,
 set parameters and make the backend load or save state at a path it names. On the default loopback bind that is
 every local user and process; once a host binds `0.0.0.0` or a LAN address, it is every host on that network. The
 backend and the plugins it loads are inside the boundary: the library formats what they return without checks.
 
 ## What the code assumes and enforces
 
-- Command length: at most `SOCKET_MSG_MAX_SIZE` (16 MiB, `include/socket.h`) including the NUL. A longer command,
+- Command length: at most `SOCKET_MSG_MAX_SIZE` (16 MiB, `include/plugin-hostd-protocol/socket.h`) including the NUL. A longer command,
   finished or not, closes the connection (`socket_run()`). The receive buffer doubles as needed and stays under twice
   that limit.
 - An unterminated last command is still run when the client disconnects (`socket_run()`), as mod-host does.
@@ -73,7 +73,7 @@ backend and the plugins it loads are inside the boundary: the library formats wh
   backend; a connection's monitors end with it.
 - Paths and URIs: none. The `add` uri, preset uri, state directory and port names are handed to the backend as
   received; any path check is the backend's. `phd_add_uri()` only bounds the joined `clap:` uri to its buffer.
-- Refusals: the codes are in `include/host-errors.h` and the protocol's own in `include/plugin-hostd/protocol.h`;
+- Refusals: the codes are in `include/plugin-hostd-protocol/host-errors.h` and the protocol's own in `include/plugin-hostd-protocol/surface.h`;
   a missing backend entry answers -902 (`ERR_INVALID_OPERATION`).
 
 ## Fuzz coverage

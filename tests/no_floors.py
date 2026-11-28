@@ -29,7 +29,7 @@ PKG_CONFIG_VERSION = re.compile(r"--(atleast|exact|max)-version|(>=|<=|<|>) *[0-
 
 OUR = r"(?:omx-[a-z-]+|omxdsp|libomx[a-z-]*|plugin-hostd[a-z-]*|plugin-db[a-z-]*|plugin-qualif[a-z-]*|openmixer[a-z-]*)"
 PROSE_FLOOR = re.compile(r"\b%s[ -]+v?[0-9]+\.[0-9]+(?:\.[0-9]+)? +or +(?:later|newer|above)" % OUR, re.I)
-PROSE_GLOBS = ("include/*.h", "include/plugin-hostd/*.h", "src/*.c", "src/*.h", "tools/*.py", "tools/*.c",
+PROSE_GLOBS = ("include/*.h", "include/plugin-hostd-protocol/*.h", "src/*.c", "src/*.h", "tools/*.py", "tools/*.c",
                "contract.d/*/*.json", "protocol/*.json", "doc/*.md")
 
 
@@ -99,7 +99,7 @@ texts = {SPEC: spec, CONTROL: control, "Makefile": makefile}
 for pattern in PROSE_GLOBS:
     for path in sorted(glob.glob(os.path.join(ROOT, pattern))):
         texts[os.path.relpath(path, ROOT)] = read(os.path.relpath(path, ROOT))
-PROTOCOL_H = "include/plugin-hostd/protocol.h"
+PROTOCOL_H = "include/plugin-hostd-protocol/surface.h"
 domain = "contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json"
 as_map = json.loads(domains[domain])
 as_map["info"]["x-requires"] = {n: ">= 1.0.0" for n in as_map["info"].get("x-requires", ["host"])}
@@ -114,8 +114,8 @@ seen = all(problems(*f) for f in (
     (spec, control.replace("libomxdsp-dev,", "libomxdsp-dev (>= 0.34.0~),", 1), packages, False, makefile, domains),
     (spec, control, dict(packages, **{"package.json": packages["package.json"].replace('"@openmixer/omx-contract": "*"', '"@openmixer/omx-contract": ">=3.18.0"', 1)}), False, makefile, domains),
     (spec, control, packages, True, makefile, domains),
-    (spec, control, packages, False, makefile.replace("--cflags omxdsp ", "--cflags 'omxdsp >= 0.34.0' ", 1), domains),
-    (spec, control, packages, False, makefile.replace("--cflags omxdsp ", "--atleast-version=0.34.0 --cflags omxdsp ", 1), domains),
+    (spec, control, packages, False, makefile.replace("--cflags omx-dsp ", "--cflags 'omx-dsp >= 0.34.0' ", 1), domains),
+    (spec, control, packages, False, makefile.replace("--cflags omx-dsp ", "--atleast-version=0.34.0 --cflags omx-dsp ", 1), domains),
     (spec, control, packages, False, makefile, dict(domains, **{domain: json.dumps(as_map)})),
     (spec, control, packages, False, makefile, dict(domains, **{domain: json.dumps(as_empty)})),
     (spec, control, packages, False, makefile, domains, dict(texts, **{PROTOCOL_H: texts[PROTOCOL_H].replace(

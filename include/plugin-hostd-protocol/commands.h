@@ -27,8 +27,8 @@
  * @brief The declarations of protocol.h.
  */
 
-#ifndef PROTOCOL_H
-#define PROTOCOL_H
+#ifndef PLUGIN_HOSTD_PROTOCOL_COMMANDS_H
+#define PLUGIN_HOSTD_PROTOCOL_COMMANDS_H
 
 
 /*
@@ -37,8 +37,8 @@
 ************************************************************************************************************************
 */
 
-#include "utils.h"
-#include "socket.h"
+#include <plugin-hostd-protocol/utils.h>
+#include <plugin-hostd-protocol/socket.h>
 
 /*
 ************************************************************************************************************************

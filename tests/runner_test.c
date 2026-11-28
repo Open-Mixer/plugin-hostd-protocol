@@ -21,7 +21,7 @@
 #include <string.h>
 #include <unistd.h>
 
-#include <host-scenario.h>
+#include <plugin-hostd-protocol/host-scenario.h>
 
 static int g_failures;
 static int g_sent_guarded;

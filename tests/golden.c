@@ -36,12 +36,12 @@
 #include <sys/socket.h>
 #include <unistd.h>
 
-#include <host-backend.h>
-#include <host-dispatch.h>
-#include <host-errors.h>
-#include <host-scenario.h>
-#include <protocol.h>
-#include <socket.h>
+#include <plugin-hostd-protocol/host-backend.h>
+#include <plugin-hostd-protocol/host-dispatch.h>
+#include <plugin-hostd-protocol/host-errors.h>
+#include <plugin-hostd-protocol/host-scenario.h>
+#include <plugin-hostd-protocol/commands.h>
+#include <plugin-hostd-protocol/socket.h>
 
 #define GOLDEN_PORT_DEFAULT 15570
 #define GOLDEN_BUFFER_SIZE  65536

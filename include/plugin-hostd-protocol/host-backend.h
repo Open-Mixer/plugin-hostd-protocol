@@ -27,8 +27,8 @@
  * @brief The declarations of host-backend.h.
  */
 
-#ifndef HOST_BACKEND_H
-#define HOST_BACKEND_H
+#ifndef PLUGIN_HOSTD_PROTOCOL_HOST_BACKEND_H
+#define PLUGIN_HOSTD_PROTOCOL_HOST_BACKEND_H
 
 
 /*

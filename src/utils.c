@@ -23,8 +23,8 @@
 ************************************************************************************************************************
 */
 
-#include "utils.h"
-#include "plugin-hostd/protocol.h"
+#include <plugin-hostd-protocol/utils.h>
+#include "plugin-hostd-protocol/surface.h"
 #include <stdlib.h>
 #include <math.h>
 #include <string.h>

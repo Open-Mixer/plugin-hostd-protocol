@@ -5,7 +5,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "../include/socket.h"
+#include <plugin-hostd-protocol/socket.h>
 #include "../src/session.h"
 #include "fuzz.h"
 

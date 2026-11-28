@@ -8,7 +8,7 @@ PHD_PROBE_STEPS are generated from it, the meaning texts included (sorting pass 
 (a) golden: the three lists of protocol.h, expanded by tests/probe_words_dump.c, are the rows frozen from the hand-written
     header (tests/golden/probe-words.txt, 34 rows);
 (b) the domain holds exactly those rows: the word, the code (its place), the meaning (its description, first letter
-    lowered unless the first word has another capital, no final stop), and include/plugin-hostd/probe_codes.h is the render of its x-c-codes items;
+    lowered unless the first word has another capital, no final stop), and include/plugin-hostd-protocol/probe_codes.h is the render of its x-c-codes items;
 (c) sabotage, in a scratch copy of the tree: a word, or a meaning, changed in the domain makes tools/probe-words-gen.py
     --check fail, and writing it changes the macro the call expands to.
 
@@ -69,7 +69,7 @@ def main():
             r = subprocess.run(OMX + ["render", "--target", "c", "--package", "probe", "--installed",
                                       "--out", "include/plugin-hostd", "--check"], cwd=ROOT, env=render_env(ROOT),
                                      capture_output=True, text=True)
-            check(r.returncode == 0, "(b) include/plugin-hostd/probe_codes.h is the render of the domain: %s" % (r.stderr.strip() or r.stdout.strip())[-200:])
+            check(r.returncode == 0, "(b) include/plugin-hostd-protocol/probe_codes.h is the render of the domain: %s" % (r.stderr.strip() or r.stdout.strip())[-200:])
         gen = os.path.join(ROOT, "tools", "probe-words-gen.py")
         r = subprocess.run([sys.executable, gen, "--check"], cwd=ROOT, capture_output=True, text=True) if os.path.isfile(gen) else None
         check(r is not None and r.returncode == 0, "(b) protocol.h's three lists are the generator's output (--check)")

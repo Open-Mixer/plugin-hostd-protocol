@@ -13,11 +13,11 @@
 #include <stdio.h>
 #include <string.h>
 
-#include <host-backend.h>
-#include <host-dispatch.h>
-#include <host-errors.h>
-#include <host-scenario.h>
-#include <protocol.h>
+#include <plugin-hostd-protocol/host-backend.h>
+#include <plugin-hostd-protocol/host-dispatch.h>
+#include <plugin-hostd-protocol/host-errors.h>
+#include <plugin-hostd-protocol/host-scenario.h>
+#include <plugin-hostd-protocol/commands.h>
 
 static int g_failures;
 static char g_calls[64];

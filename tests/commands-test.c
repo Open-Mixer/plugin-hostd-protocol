@@ -8,7 +8,7 @@
  * Built against the installed headers and library: tests/install-check.sh.
  */
 
-#include <protocol.h>
+#include <plugin-hostd-protocol/commands.h>
 
 #include <stdio.h>
 

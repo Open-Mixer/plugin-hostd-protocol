@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 """tools/estimate-words-gen.py: PHD_ESTIMATE_VERDICT_*, PHD_ESTIMATE_REASON_*, PHD_ESTIMATE_VERDICTS,
-PHD_ESTIMATE_REASONS, PHD_ESTIMATE_VERDICT_PATTERN and PHD_ESTIMATE_REASON_PATTERN of include/plugin-hostd/protocol.h
+PHD_ESTIMATE_REASONS, PHD_ESTIMATE_VERDICT_PATTERN and PHD_ESTIMATE_REASON_PATTERN of include/plugin-hostd-protocol/surface.h
 written from this package's domain `estimate` (contract.d/estimate/estimate.json): one string define per word (the word
 is its `const`, the name its title in upper snake case), one X(id, word, meaning) row per word, in the order of its
 codes, and the pattern that matches one word of the item; the meaning is its `description` with the first letter
@@ -17,7 +17,7 @@ them: the domain is its one holder.
 import json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-HEADER = os.path.join(ROOT, "include", "plugin-hostd", "protocol.h")
+HEADER = os.path.join(ROOT, "include", "plugin-hostd-protocol", "surface.h")
 DOMAIN = os.path.join(ROOT, "contract.d", "estimate", "estimate.json")
 LISTS = (("PHD_ESTIMATE_VERDICTS", "PHD_ESTIMATE_VERDICT_", "ESTIMATE_VERDICTS"),
          ("PHD_ESTIMATE_REASONS", "PHD_ESTIMATE_REASON_", "ESTIMATE_REASONS"))
@@ -80,11 +80,11 @@ def main():
     if "--check" in sys.argv:
         hand = hand_defines(text)
         if hand:
-            print("estimate-words-gen: include/plugin-hostd/protocol.h defines %s by hand, outside the generated blocks: "
+            print("estimate-words-gen: include/plugin-hostd-protocol/surface.h defines %s by hand, outside the generated blocks: "
                   "the ceiling's one holder is ESTIMATE_CPU_CEILING of contract.d/estimate/estimate.json" % ", ".join(hand))
             return 1
         if out != text:
-            print("estimate-words-gen: include/plugin-hostd/protocol.h is not the render of contract.d/estimate/estimate.json: "
+            print("estimate-words-gen: include/plugin-hostd-protocol/surface.h is not the render of contract.d/estimate/estimate.json: "
                   "run make gen")
             return 1
         return 0

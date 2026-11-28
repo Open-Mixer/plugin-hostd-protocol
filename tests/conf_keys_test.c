@@ -11,7 +11,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "plugin-hostd/protocol.h"
+#include "plugin-hostd-protocol/surface.h"
 
 static int g_failures;
 

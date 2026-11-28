@@ -37,14 +37,14 @@
 #include <string.h>
 
 #include "host-curve.h"
-#include "host-dispatch.h"
-#include "host-errors.h"
-#include "mod-host.h"
+#include <plugin-hostd-protocol/host-dispatch.h>
+#include <plugin-hostd-protocol/host-errors.h>
+#include <plugin-hostd-protocol/mod-host.h>
 #include "session.h"
-#include "socket.h"
+#include <plugin-hostd-protocol/socket.h>
 // the bulk verbs, declared with the protocol's own (contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json)
-#include "plugin-hostd/plugin_hostd_protocol_host_verbs.h"
-#include "plugin-hostd/protocol.h"
+#include "plugin-hostd-protocol/host_verbs.h"
+#include "plugin-hostd-protocol/surface.h"
 
 
 /*

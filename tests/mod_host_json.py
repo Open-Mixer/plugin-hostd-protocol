@@ -35,11 +35,11 @@ def main():
     doc = json.loads(base)
     assert doc["protocol"] == "mod-host" and doc["commands"] and doc["protocol_errors"] and doc["host_errors"]
     with tempfile.TemporaryDirectory() as tmp:
-        for f in ("mod-host.h", "protocol.h", "host-errors.h"):
+        for f in ("mod-host.h", "commands.h", "host-errors.h"):
             shutil.copy(os.path.join(include, f), tmp)
         edit(os.path.join(tmp, "mod-host.h"), r'"remove %i"', '"destroy %i"')
-        edit(os.path.join(tmp, "protocol.h"), r"PROTOCOL_MANY_ARGUMENTS\s+\(-2\)", "PROTOCOL_MANY_ARGUMENTS     (-7)")
-        edit(os.path.join(tmp, "protocol.h"), r'"many arguments"', '"too many arguments"')
+        edit(os.path.join(tmp, "commands.h"), r"PROTOCOL_MANY_ARGUMENTS\s+\(-2\)", "PROTOCOL_MANY_ARGUMENTS     (-7)")
+        edit(os.path.join(tmp, "commands.h"), r'"many arguments"', '"too many arguments"')
         edit(os.path.join(tmp, "host-errors.h"), r"ERR_INVALID_OPERATION = -902", "ERR_INVALID_OPERATION = -909")
         rc, moved, err = gen(tmp)
         assert rc == 0, err

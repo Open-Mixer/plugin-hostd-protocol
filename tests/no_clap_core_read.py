@@ -14,7 +14,7 @@ here. Refused, by file and line:
   - a Makefile line (not a comment) or a workflow line that names omx-clap-core, its package or its contract
     (omx-clap, omx_clap, contract.d/omx-clap, CLAP_CORE_REF, clap-core-ref); the worker's name omx-clap-host is a
     word of the protocol, not a read, and so is this check's own name;
-  - a header rendered from omx-clap's package (include/plugin-hostd/omx_clap_*.h), or a C file that includes one;
+  - a header rendered from omx-clap's package (include/plugin-hostd-protocol/omx_clap_*.h), or a C file that includes one;
   - a source of the table protocol/plugin-hostd-protocol.json that is no file of this tree.
 Usage: no_clap_core_read.py [root]. Each fault is planted in memory, and must be seen, as a finding the tree itself does not have, before the tree is
 trusted.
@@ -55,7 +55,7 @@ def tree():
                 "protocol/plugin-hostd-protocol.json"]:
         files[rel] = read(rel)
     for pattern in ["contract.d/*/*.json", ".github/workflows/*.yml", "src/*.c", "src/*.h", "include/*.h",
-                    "include/plugin-hostd/*.h", "tests/*.c", "tools/*.c", "fuzz/*.c"]:
+                    "include/plugin-hostd-protocol/*.h", "tests/*.c", "tools/*.c", "fuzz/*.c"]:
         for path in sorted(glob.glob(os.path.join(ROOT, pattern))):
             files[os.path.relpath(path, ROOT)] = read(os.path.relpath(path, ROOT))
     return files
@@ -88,7 +88,7 @@ def problems(files):
             if CLAP_WORD.search(line):
                 out.append("%s:%d: names omx-clap-core: %s" % (rel, n, line.strip()[:160]))
     for rel in sorted(files):
-        if re.match(r"include/plugin-hostd/omx_clap_[^/]*\.h$", rel):
+        if re.match(r"include/plugin-hostd-protocol/omx_clap_[^/]*\.h$", rel):
             out.append("%s: a header rendered from omx-clap's package" % rel)
         elif rel.endswith((".c", ".h")):
             for n, line in enumerate(files[rel].splitlines(), 1):
@@ -150,7 +150,7 @@ faults = {
                                  + "\t$(OMX_CONTRACT) render --target c --package omx-clap --installed --out x\n"),
     "a workflow clone": planted(files, ".github/workflows/ci.yml", files.get(".github/workflows/ci.yml", "")
                                 + "          url=https://github.com/Open-Mixer/omx-clap-core\n"),
-    "a rendered header": planted(files, "include/plugin-hostd/omx_clap_vocabulary.h", "/* rendered */\n"),
+    "a rendered header": planted(files, "include/plugin-hostd-protocol/omx_clap_vocabulary.h", "/* rendered */\n"),
     "an include": planted(files, "src/protocol.c", '#include "plugin-hostd/omx_clap_host_verbs.h"\n'
                           + files["src/protocol.c"]),
     "a table source": planted(files, "protocol/plugin-hostd-protocol.json", json.dumps(table)),

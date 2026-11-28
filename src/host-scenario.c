@@ -37,14 +37,14 @@
 #include <netinet/in.h>
 #include <arpa/inet.h>
 
-#include "host-scenario.h"
-#include "host-dispatch.h"
-#include "host-errors.h"
-#include "protocol.h"
-#include "socket.h"
-#include "utils.h"
+#include <plugin-hostd-protocol/host-scenario.h>
+#include <plugin-hostd-protocol/host-dispatch.h>
+#include <plugin-hostd-protocol/host-errors.h>
+#include <plugin-hostd-protocol/commands.h>
+#include <plugin-hostd-protocol/socket.h>
+#include <plugin-hostd-protocol/utils.h>
 // the declared verbs and what each host owes them (contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json)
-#include "plugin-hostd/plugin_hostd_protocol_host_verbs.h"
+#include "plugin-hostd-protocol/host_verbs.h"
 
 
 /*

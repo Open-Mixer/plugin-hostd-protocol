@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 """tools/pin-words-gen.py: PHD_PIN_VERDICT_*, PHD_PIN_POOL_*, PHD_PIN_KEY_*, PHD_PIN_CHANGED_* and the lists
-PHD_PIN_VERDICTS, PHD_PIN_POOLS, PHD_PIN_KEYS and PHD_PIN_CHANGES of include/plugin-hostd/protocol.h written from this
+PHD_PIN_VERDICTS, PHD_PIN_POOLS, PHD_PIN_KEYS and PHD_PIN_CHANGES of include/plugin-hostd-protocol/surface.h written from this
 package's domain `pin` (contract.d/pin/pin.json): one string define per
 word (the word is its `const`, the name its title in upper snake case) and one X(id, word, meaning) row per word, in the
 order of its codes; the meaning is its `description` with the first letter lowered and no final stop. Each item's defines
@@ -14,7 +14,7 @@ and rows sit between BEGIN and END GENERATED markers.
 import json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-HEADER = os.path.join(ROOT, "include", "plugin-hostd", "protocol.h")
+HEADER = os.path.join(ROOT, "include", "plugin-hostd-protocol", "surface.h")
 DOMAIN = os.path.join(ROOT, "contract.d", "pin", "pin.json")
 LISTS = (("PHD_PIN_VERDICTS", "PHD_PIN_VERDICT_", "PIN_VERDICTS"), ("PHD_PIN_POOLS", "PHD_PIN_POOL_", "PIN_POOLS"),
          ("PHD_PIN_KEYS", "PHD_PIN_KEY_", "PIN_KEYS"), ("PHD_PIN_CHANGES", "PHD_PIN_CHANGED_", "PIN_CHANGES"))
@@ -53,7 +53,7 @@ def main():
     out = render(text, doc)
     if "--check" in sys.argv:
         if out != text:
-            print("pin-words-gen: include/plugin-hostd/protocol.h is not the render of contract.d/pin/pin.json: run make gen")
+            print("pin-words-gen: include/plugin-hostd-protocol/surface.h is not the render of contract.d/pin/pin.json: run make gen")
             return 1
         return 0
     open(HEADER, "w").write(out)

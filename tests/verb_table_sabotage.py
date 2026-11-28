@@ -6,7 +6,7 @@
 import os, shutil, subprocess, sys, tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-HEADER = os.path.join("include", "plugin-hostd", "protocol.h")
+HEADER = os.path.join("include", "plugin-hostd-protocol", "surface.h")
 
 # (what is broken, the text, its replacement)
 ARMS = [

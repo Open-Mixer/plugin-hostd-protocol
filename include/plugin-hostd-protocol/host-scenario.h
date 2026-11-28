@@ -27,8 +27,8 @@
  * @brief The declarations of host-scenario.h.
  */
 
-#ifndef HOST_SCENARIO_H
-#define HOST_SCENARIO_H
+#ifndef PLUGIN_HOSTD_PROTOCOL_HOST_SCENARIO_H
+#define PLUGIN_HOSTD_PROTOCOL_HOST_SCENARIO_H
 
 
 /*
@@ -38,7 +38,7 @@
 */
 
 #include <stddef.h>
-#include "host-backend.h"
+#include <plugin-hostd-protocol/host-backend.h>
 
 
 /*

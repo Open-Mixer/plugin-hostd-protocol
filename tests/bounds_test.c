@@ -7,7 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "plugin-hostd/protocol.h"
+#include "plugin-hostd-protocol/surface.h"
 
 #define GUARD 'G'
 

@@ -36,9 +36,9 @@ arm() {
 
 fresh
 if check; then echo "ok   control: the copy as it is passes"; else echo "FAIL control: the copy as it is fails"; cat "$work/log"; failed=1; fi
-arm "plugin-hostd's verbs header by hand" include/plugin-hostd/plugin_hostd_protocol_host_verbs.h '"chain_get %i"' '"chain_get %s"'
-arm "the reply codes header by hand" include/plugin-hostd/plugin_hostd_protocol_vocabulary.h '(-522)' '(-599)'
-arm "the shared verbs by hand" include/plugin-hostd/plugin_hostd_protocol_host_verbs.h '"note_on %i %i %i %i"' '"note_on %i %i %i"'
+arm "plugin-hostd's verbs header by hand" include/plugin-hostd-protocol/host_verbs.h '"chain_get %i"' '"chain_get %s"'
+arm "the reply codes header by hand" include/plugin-hostd-protocol/vocabulary.h '(-522)' '(-599)'
+arm "the shared verbs by hand" include/plugin-hostd-protocol/host_verbs.h '"note_on %i %i %i %i"' '"note_on %i %i %i"'
 arm "the domain host not rendered" contract.d/host/host.json '"x-resp": -109' '"x-resp": -199'
 arm "the domain hosting-verb not rendered" contract.d/hosting-verb/hosting-verb.json '"const": "mod-host"' '"const": "mod-hostd"'
 arm "the domain not rendered" contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json '"x-format": "chain_get %i"' '"x-format": "chain_get %i %i"'

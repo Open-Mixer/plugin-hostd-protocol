@@ -29,7 +29,7 @@ The commands and the error codes: [doc/protocol.md](protocol.md).
 
 What plugin-hostd declares of the protocol is installed with the development package, so no consumer keeps a copy:
 
-- `<plugin-hostd/protocol.h>` (under `<includedir>/plugin-hostd-protocol/`, found with this package's Cflags): the
+- `<plugin-hostd-protocol/surface.h>` (under `<includedir>/plugin-hostd-protocol/`, found with this package's Cflags): the
   verbs, the placement, the reply codes, the events, the host verb table and the settings, with the headers omx-contract
   renders from the domains `plugin-hostd-protocol`, `host` and `hosting-verb` of this tree (`contract.d`:
   `plugin_hostd_protocol_host_verbs.h`, `plugin_hostd_protocol_vocabulary.h`: the verbs plugin-hostd adds, the ones
@@ -223,7 +223,7 @@ The library's code (`src/`, the headers at the top of `include/`) is mod-host's
 contributors, taken from OpenMixer's fork ([Open-Mixer/mod-host](https://github.com/Open-Mixer/mod-host), branch
 `freemixer`, 013ac7d): upstream 12335c2 with the pull requests that made it a library (#81, #82, #98, #100, #101, #104
 to #109, #112, #113, #116 and the bind address of FreeMixer/mod-host#12). The files that come from it keep mod-host's
-copyright and licence lines. The declared protocol (`include/plugin-hostd/`, `data/`, `protocol/`, `grammar/`,
+copyright and licence lines. The declared protocol (`include/plugin-hostd-protocol/`, `data/`, `protocol/`, `grammar/`,
 `tools/`) came from plugin-hostd.
 
 ## Licence

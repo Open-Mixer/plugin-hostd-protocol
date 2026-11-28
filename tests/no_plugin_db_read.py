@@ -11,7 +11,7 @@ from plugin-db's own header. Refused, by file and line:
     Requires) or of debian/control (Build-Depends, Depends);
   - a Makefile line (not a comment) or a workflow line that names plugin-db's package, its contract or its header
     (plugin-db, plugin_db, PLUGIN_DB);
-  - a header rendered from plugin-db's package (include/plugin-hostd/plugin_db_*.h), or a C file or a header that
+  - a header rendered from plugin-db's package (include/plugin-hostd-protocol/plugin_db_*.h), or a C file or a header that
     includes one;
   - a file installed from this tree under the name of plugin-db's header (tests/install-check.sh's list).
 Usage: no_plugin_db_read.py [root]. Each fault is planted in memory, and must be seen, as a finding the tree itself
@@ -50,7 +50,7 @@ def tree():
     files = {}
     for rel in ["packaging/plugin-hostd-protocol.spec", "debian/control", "Makefile", "tests/install-check.sh"]:
         files[rel] = read(rel)
-    for pattern in [".github/workflows/*.yml", "src/*.c", "src/*.h", "include/*.h", "include/plugin-hostd/*.h",
+    for pattern in [".github/workflows/*.yml", "src/*.c", "src/*.h", "include/*.h", "include/plugin-hostd-protocol/*.h",
                     "tests/*.c", "tools/*.c", "fuzz/*.c"]:
         for path in sorted(glob.glob(os.path.join(ROOT, pattern))):
             files[os.path.relpath(path, ROOT)] = read(os.path.relpath(path, ROOT))
@@ -76,7 +76,7 @@ def problems(files):
         if "plugin_db_" in line:
             out.append("tests/install-check.sh:%d: installs a header of plugin-db's: %s" % (n, line.strip()[:160]))
     for rel in sorted(files):
-        if re.match(r"include/plugin-hostd/plugin_db_[^/]*\.h$", rel):
+        if re.match(r"include/plugin-hostd-protocol/plugin_db_[^/]*\.h$", rel):
             out.append("%s: a header rendered from plugin-db's package" % rel)
         elif rel.endswith((".c", ".h")):
             for n, line in enumerate(files[rel].splitlines(), 1):
@@ -102,9 +102,9 @@ faults = {
                                  + "\t$(OMX_CONTRACT) render --target c --package plugin-db --installed --out x\n"),
     "a workflow install": planted(files, ".github/workflows/ci.yml", files.get(".github/workflows/ci.yml", "")
                                   + "          dnf -y install omx-contract plugin-db-contract\n"),
-    "a rendered header": planted(files, "include/plugin-hostd/plugin_db_vocabulary.h", "/* rendered */\n"),
-    "an include": planted(files, "include/plugin-hostd/protocol.h", '#include "plugin_db_vocabulary.h"\n'
-                          + files["include/plugin-hostd/protocol.h"]),
+    "a rendered header": planted(files, "include/plugin-hostd-protocol/plugin_db_vocabulary.h", "/* rendered */\n"),
+    "an include": planted(files, "include/plugin-hostd-protocol/surface.h", '#include "plugin_db_vocabulary.h"\n'
+                          + files["include/plugin-hostd-protocol/surface.h"]),
     "an installed header": planted(files, "tests/install-check.sh", files["tests/install-check.sh"]
                                    + "for h in plugin_db_vocabulary.h; do :; done\n"),
 }

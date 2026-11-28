@@ -11,8 +11,8 @@ runner=${datadir}/plugin-hostd-protocol/host_scenarios.c
 codecfixtures=${datadir}/plugin-hostd-protocol/codec-fixtures.json
 # the commands, replies and error codes (doc/protocol.md)
 protocoldoc=${datadir}/plugin-hostd-protocol/protocol.md
-# the declared protocol: the one verb table, the grammar of a line (ABNF), what plugin-hostd/protocol.h declares as JSON
-# and its schema, and mod-host's commands and codes as JSON. The headers are <plugin-hostd/protocol.h> and the ones it
+# the declared protocol: the one verb table, the grammar of a line (ABNF), what plugin-hostd-protocol/surface.h declares as JSON
+# and its schema, and mod-host's commands and codes as JSON. The headers are <plugin-hostd-protocol/surface.h> and the ones it
 # includes, found with the Cflags below; the domain plugin-hostd-protocol (contract.d/plugin-hostd-protocol) is its words in omx-contract's
 # contract directory.
 protocoldir=${datadir}/plugin-hostd-protocol
@@ -31,6 +31,6 @@ shapesdir=${protocoldir}/shapes
 Name: plugin-hostd-protocol
 Description: The plugin-hostd protocol: socket server, line protocol and command dispatch, a superset of mod-host's
 Version: @VERSION@
-Cflags: -I${includedir}/plugin-hostd-protocol
+Cflags: -I${includedir}
 Libs: -L${libdir} -lplugin-hostd-protocol
 Libs.private: -lpthread -lm

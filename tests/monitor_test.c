@@ -21,11 +21,11 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <host-backend.h>
-#include <host-dispatch.h>
-#include <host-errors.h>
-#include <protocol.h>
-#include <socket.h>
+#include <plugin-hostd-protocol/host-backend.h>
+#include <plugin-hostd-protocol/host-dispatch.h>
+#include <plugin-hostd-protocol/host-errors.h>
+#include <plugin-hostd-protocol/commands.h>
+#include <plugin-hostd-protocol/socket.h>
 
 #include "test-client.h"
 

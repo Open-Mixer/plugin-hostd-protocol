@@ -96,7 +96,7 @@ jobs:
             apt-get -o Dpkg::Options::=--force-unsafe-io build-dep -y --no-install-recommends ./
           fi
           pkg-config --exists omx-contract
-          pkg-config --exists omxdsp
+          pkg-config --exists omx-dsp
       - name: Trust the checkout
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - name: Build

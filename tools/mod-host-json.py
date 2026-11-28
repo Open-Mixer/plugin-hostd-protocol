@@ -7,7 +7,7 @@
 # host-errors.h, read from the headers this daemon compiles against (the include directory given,
 # which the Makefile takes from pkg-config mod-host-protocol or MOD_HOST_DIR/src).
 #
-#   tools/mod-host-json.py <include dir>      prints protocol/mod-host.json
+#   tools/mod-host-json.py <include dir>      prints protocol/mod-host.json (the dir holds mod-host.h, commands.h, host-errors.h)
 import json
 import re
 import sys
@@ -98,7 +98,7 @@ def main():
     sections = [
         ("commands", cmds),
         ("feedback", feedback),
-        ("protocol_errors", protocol_errors(read("protocol.h"))),
+        ("protocol_errors", protocol_errors(read("commands.h"))),
         ("host_errors", host_errors(read("host-errors.h"))),
     ]
     out = ["{", '  "protocol": "mod-host",', '  "version": 1,', f'  "headers": {line(HEADERS)},']

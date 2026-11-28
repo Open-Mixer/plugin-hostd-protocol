@@ -7,7 +7,7 @@
  * installed), relayed as the worker wrote them: their formats are the two written here. */
 #include <stdio.h>
 
-#include "plugin-hostd/protocol.h"
+#include "plugin-hostd-protocol/surface.h"
 
 int main(void)
 {

@@ -1,7 +1,7 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Checks `make install` the way a consumer meets it: the library, its soname link and development link, the headers,
-# the scenario corpus, the declared protocol (plugin-hostd/protocol.h and the headers it includes, the verb table, the
+# the scenario corpus, the declared protocol (plugin-hostd-protocol/surface.h and the headers it includes, the verb table, the
 # grammar and the JSON documents) and plugin-hostd-protocol.pc, installed with no source tree in reach. A program built from
 # `pkg-config --cflags --libs plugin-hostd-protocol` alone must compile against every header, link and run; the
 # framing (mod-audio/mod-host#113), command-table (mod-audio/mod-host#116) and bind-address checks run against the
@@ -75,7 +75,7 @@ for f in shapes/*.schema.json; do
 done
 [ "$(find "$prefix/share/$name/shapes" -type f | wc -l)" = "$(find shapes -type f | wc -l)" ] || fail "shapesdir holds a file shapes/ does not"
 cat > "$work/declared.c" <<'C'
-#include <plugin-hostd/protocol.h>
+#include <plugin-hostd-protocol/surface.h>
 #include <stdio.h>
 int main(void)
 {
@@ -87,8 +87,8 @@ int main(void)
 }
 C
 # shellcheck disable=SC2086
-$CC -std=c99 -Wall -Wextra -Werror $cflags -o "$work/declared" "$work/declared.c" || fail "a consumer of plugin-hostd/protocol.h does not build"
-"$work/declared" >/dev/null || fail "a consumer of plugin-hostd/protocol.h does not read the declared chain verb"
+$CC -std=c99 -Wall -Wextra -Werror $cflags -o "$work/declared" "$work/declared.c" || fail "a consumer of plugin-hostd-protocol/surface.h does not build"
+"$work/declared" >/dev/null || fail "a consumer of plugin-hostd-protocol/surface.h does not read the declared chain verb"
 
 # a consumer built from pkg-config alone links the library and runs from it
 cat > "$work/consumer.c" <<'C'

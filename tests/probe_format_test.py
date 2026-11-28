@@ -11,7 +11,7 @@
 import os, re, sys
 
 ROOT = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-HEADER = os.path.join(ROOT, "include/plugin-hostd/protocol.h")
+HEADER = os.path.join(ROOT, "include/plugin-hostd-protocol/surface.h")
 WANT = (2, 0)
 
 

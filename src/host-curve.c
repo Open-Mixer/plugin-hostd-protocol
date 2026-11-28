@@ -16,16 +16,16 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <omxdsp/omx_curve.h>
-#include <omxdsp/omxdsp_definitions.h>
+#include <omx-dsp/curve.h>
+#include <omx-dsp/definitions.h>
 
 #include "host-curve.h"
-#include "host-dispatch.h"
-#include "host-errors.h"
-#include "mod-host.h"
-#include "plugin-hostd/protocol.h"
-#include "plugin-hostd/plugin_hostd_protocol_host_verbs.h"
-#include "plugin-hostd/plugin_hostd_protocol_vocabulary.h"
+#include <plugin-hostd-protocol/host-dispatch.h>
+#include <plugin-hostd-protocol/host-errors.h>
+#include <plugin-hostd-protocol/mod-host.h>
+#include "plugin-hostd-protocol/surface.h"
+#include "plugin-hostd-protocol/host_verbs.h"
+#include "plugin-hostd-protocol/vocabulary.h"
 
 /* mod-host's remove of every instance */
 #define CURVE_REMOVE_ALL (-1)

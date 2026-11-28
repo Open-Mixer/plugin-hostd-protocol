@@ -31,13 +31,13 @@
 #include <unistd.h>
 #endif
 
-#include "protocol.h"
-#include "utils.h"
-#include "host-errors.h"
+#include <plugin-hostd-protocol/commands.h>
+#include <plugin-hostd-protocol/utils.h>
+#include <plugin-hostd-protocol/host-errors.h>
 #include "session.h"
 #include "reply-words.h"
 // the declared protocol: the protocol version, hello's line and the extensions it grants (contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json)
-#include "plugin-hostd/protocol.h"
+#include "plugin-hostd-protocol/surface.h"
 
 
 /*

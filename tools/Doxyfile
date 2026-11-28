@@ -1,9 +1,9 @@
 # The documentation gate (tools/doxygen_gate.sh): doxygen warns for each public symbol of the installed headers without a
 # doc block, and for each parameter without @param. Nothing is generated.
 PROJECT_NAME           = plugin-hostd-protocol
-INPUT                  = include/host-backend.h include/host-dispatch.h include/host-errors.h include/mod-host.h \
-                         include/host-scenario.h include/protocol.h include/socket.h include/utils.h \
-                         include/plugin-hostd/protocol.h include/plugin-hostd/search_paths.h
+INPUT                  = include/plugin-hostd-protocol/host-backend.h include/plugin-hostd-protocol/host-dispatch.h include/plugin-hostd-protocol/host-errors.h include/plugin-hostd-protocol/mod-host.h \
+                         include/plugin-hostd-protocol/host-scenario.h include/plugin-hostd-protocol/commands.h include/plugin-hostd-protocol/socket.h include/plugin-hostd-protocol/utils.h \
+                         include/plugin-hostd-protocol/surface.h include/plugin-hostd-protocol/search_paths.h
 FILE_PATTERNS          = *.h
 # X is the local list macro a function defines for one table expansion and undefines after it (phd_track_kind): not
 # API, so not documented

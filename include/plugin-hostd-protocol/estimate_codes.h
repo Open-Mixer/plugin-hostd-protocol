@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
-#ifndef OMX_ESTIMATE_CODES_H
-#define OMX_ESTIMATE_CODES_H
+#ifndef PLUGIN_HOSTD_PROTOCOL_ESTIMATE_CODES_H
+#define PLUGIN_HOSTD_PROTOCOL_ESTIMATE_CODES_H
 /*
  * GENERATED: DO NOT EDIT BY HAND.
  * Produced by `omx-contract render --target c --package estimate` from the domain estimate: the codes of its items marked
@@ -26,4 +26,4 @@
 #define OMX_ESTIMATE_REASONS_WITHIN 6u
 #define OMX_ESTIMATE_REASONS_COUNT 7u
 
-#endif /* OMX_ESTIMATE_CODES_H */
+#endif /* PLUGIN_HOSTD_PROTOCOL_ESTIMATE_CODES_H */

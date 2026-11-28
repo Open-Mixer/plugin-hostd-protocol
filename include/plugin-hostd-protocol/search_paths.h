@@ -22,8 +22,8 @@
  * @brief The declarations of search_paths.h.
  */
 
-#ifndef PLUGIN_HOSTD_SEARCH_PATHS_H
-#define PLUGIN_HOSTD_SEARCH_PATHS_H
+#ifndef PLUGIN_HOSTD_PROTOCOL_SEARCH_PATHS_H
+#define PLUGIN_HOSTD_PROTOCOL_SEARCH_PATHS_H
 
 /* Where plugins are looked for when nothing says otherwise: the only place these lists are written. protocol.h takes
  * the defaults of lv2_path and clap_path from here, and tools/search-paths.py prints them (one directory per line) for

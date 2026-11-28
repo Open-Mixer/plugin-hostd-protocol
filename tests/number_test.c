@@ -7,7 +7,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "plugin-hostd/protocol.h"
+#include "plugin-hostd-protocol/surface.h"
 
 #define NOTE_INSTANCE_MAX (1 << 20) /* the hi phd_note_valid gives its instance word */
 

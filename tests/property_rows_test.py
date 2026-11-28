@@ -26,7 +26,7 @@ def check(ok, what):
 
 table = json.load(open(os.path.join(ROOT, "protocol", "plugin-hostd.json")))
 grammar = open(os.path.join(ROOT, "grammar", "plugin-hostd-protocol.abnf")).read()
-header = open(os.path.join(ROOT, "include", "plugin-hostd", "plugin_hostd_protocol_host_verbs.h")).read()
+header = open(os.path.join(ROOT, "include", "plugin-hostd-protocol", "host_verbs.h")).read()
 
 VERBS = ["property_list", "property_info", "property_get", "property_set"]
 for v in VERBS:

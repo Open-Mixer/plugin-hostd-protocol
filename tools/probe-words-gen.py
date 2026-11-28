@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
-"""tools/probe-words-gen.py: PHD_PROBE_REASONS, PHD_PROBE_OUTCOMES and PHD_PROBE_STEPS of include/plugin-hostd/protocol.h
+"""tools/probe-words-gen.py: PHD_PROBE_REASONS, PHD_PROBE_OUTCOMES and PHD_PROBE_STEPS of include/plugin-hostd-protocol/surface.h
 written from this package's domain `probe` (contract.d/probe/probe.json): one X(id, word, meaning) row per word, in the
 order of its codes. The id is the word's title in upper snake case (an outcome's without its leading PROBE_), the word its
 `const`, the meaning its `description` with the first letter lowered (unless the first word has another capital: NaN) and no final stop.
@@ -13,7 +13,7 @@ The rows sit between BEGIN and END GENERATED markers; the doc comment above each
 import json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-HEADER = os.path.join(ROOT, "include", "plugin-hostd", "protocol.h")
+HEADER = os.path.join(ROOT, "include", "plugin-hostd-protocol", "surface.h")
 DOMAIN = os.path.join(ROOT, "contract.d", "probe", "probe.json")
 LISTS = (("PHD_PROBE_REASONS", "PROBE_REASONS", False), ("PHD_PROBE_OUTCOMES", "PROBE_OUTCOMES", True),
          ("PHD_PROBE_STEPS", "PROBE_STEPS", False))
@@ -60,7 +60,7 @@ def main():
     out = render(text, doc)
     if "--check" in sys.argv:
         if out != text:
-            print("probe-words-gen: include/plugin-hostd/protocol.h is not the render of contract.d/probe/probe.json: run make gen")
+            print("probe-words-gen: include/plugin-hostd-protocol/surface.h is not the render of contract.d/probe/probe.json: run make gen")
             return 1
         return 0
     open(HEADER, "w").write(out)

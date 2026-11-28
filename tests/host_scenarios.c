@@ -31,7 +31,7 @@
 #include <string.h>
 #include <unistd.h>
 
-#include "host-scenario.h"
+#include <plugin-hostd-protocol/host-scenario.h>
 
 int main(int argc, char **argv)
 {

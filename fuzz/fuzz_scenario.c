@@ -5,7 +5,7 @@
    comment, with the command and the reply it holds for each line (-1 when a line has no "=>", a guard has no
    command, or there are more lines than the list holds). */
 #include "fuzz.h"
-#include "../include/host-scenario.h"
+#include <plugin-hostd-protocol/host-scenario.h>
 #include <stdio.h>
 
 static const char g_path[] = "fuzz-scenario.txt";

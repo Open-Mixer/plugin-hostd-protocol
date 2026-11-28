@@ -8,7 +8,7 @@
 #ifndef HOST_CURVE_INTERNAL_H
 #define HOST_CURVE_INTERNAL_H
 
-#include "host-backend.h"
+#include <plugin-hostd-protocol/host-backend.h>
 
 /* the instance remove names: its bindings go with it; -1 (mod-host's remove of every instance) drops them all */
 void host_curve_forget(int instance) __attribute__((visibility("hidden")));

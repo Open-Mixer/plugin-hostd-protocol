@@ -55,7 +55,7 @@ libmod-host-protocol's, so a host built against mod-host-protocol changes only
 the package name it asks pkg-config for.
 Its documentation is on openmixer.org.
 
-It also carries the declared protocol: plugin-hostd/protocol.h and the headers
+It also carries the declared protocol: plugin-hostd-protocol/surface.h and the headers
 it includes, the one verb table, the grammar of a line in ABNF, and the
 protocol as JSON, each named by a pkg-config variable.
 

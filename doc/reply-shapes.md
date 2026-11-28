@@ -65,7 +65,7 @@ of `plugin_hostd_protocol`. A consumer that wants the TypedDicts or the X-macros
 ## What the console deletes
 
 The console's declarations package reads this protocol through two consumer-side generators:
-`plugin-hostd-protocol-gen.mjs` (537 lines, reading the C macro tables of `plugin-hostd/protocol.h`) and
+`plugin-hostd-protocol-gen.mjs` (537 lines, reading the C macro tables of `plugin-hostd-protocol/surface.h`) and
 `mod-host-protocol-gen.mjs` (116 lines, reading `mod-host.json`), and writes `plugin-hostd-protocol.generated.ts` and
 `mod-host-protocol.generated.ts` with them. The reply types of this package replace the ones the console's engine writes by
 hand for the parsed replies (`WorkerRecord`, `InstanceInfo`, the words of `ModHostResponse`). The two generators also write the verb and constant

@@ -14,7 +14,7 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-HEADER = os.path.join(ROOT, "include", "plugin-hostd", "search_paths.h")
+HEADER = os.path.join(ROOT, "include", "plugin-hostd-protocol", "search_paths.h")
 failures = []
 
 

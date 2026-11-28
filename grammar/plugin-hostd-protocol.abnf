@@ -201,103 +201,103 @@ command          = cmd-add
                  / cmd-param-get-many
                  / cmd-param-set-many
 
-; mod-host: include/mod-host.h EFFECT_ADD; extended by plugin-hostd
+; mod-host: include/plugin-hostd-protocol/mod-host.h EFFECT_ADD; extended by plugin-hostd
 ; form 1: mod-host; form 2: plugin-hostd; form 3: plugin-hostd; form 4: plugin-hostd; form 5: plugin-hostd; form 6: plugin-hostd; form 7: plugin-hostd; form 8: plugin-hostd; form 9: plugin-hostd
 cmd-add                  = (%s"add" SP word SP int tail) / (%s"add" SP word SP int) / (%s"add" SP word SP int SP word) / (%s"add" SP word SP int SP word) / (%s"add" SP word SP int SP word SP word) / (%s"add" SP word SP int SP (%s"ask" / %s"no-ask")) / (%s"add" SP word SP int SP word SP (%s"ask" / %s"no-ask")) / (%s"add" SP word SP int SP word SP (%s"ask" / %s"no-ask")) / (%s"add" SP word SP int SP word SP word SP (%s"ask" / %s"no-ask"))
-; mod-host: include/mod-host.h BUNDLE_ADD
+; mod-host: include/plugin-hostd-protocol/mod-host.h BUNDLE_ADD
 cmd-bundle-add           = %s"bundle_add" SP word
-; mod-host: include/mod-host.h BUNDLE_REMOVE
+; mod-host: include/plugin-hostd-protocol/mod-host.h BUNDLE_REMOVE
 cmd-bundle-remove        = %s"bundle_remove" SP word SP word
-; mod-host: include/mod-host.h EFFECT_BYPASS
+; mod-host: include/plugin-hostd-protocol/mod-host.h EFFECT_BYPASS
 cmd-bypass               = %s"bypass" SP int SP int
-; mod-host: include/mod-host.h CC_MAP
+; mod-host: include/plugin-hostd-protocol/mod-host.h CC_MAP
 cmd-cc-map               = %s"cc_map" SP int SP word SP int SP int SP word SP float SP float SP float SP int SP int SP word SP int tail
-; mod-host: include/mod-host.h CC_UNMAP
+; mod-host: include/plugin-hostd-protocol/mod-host.h CC_UNMAP
 cmd-cc-unmap             = %s"cc_unmap" SP int SP word
-; mod-host: include/mod-host.h CC_VALUE_SET
+; mod-host: include/plugin-hostd-protocol/mod-host.h CC_VALUE_SET
 cmd-cc-value-set         = %s"cc_value_set" SP int SP word SP float
-; mod-host: include/mod-host.h EFFECT_CONNECT
+; mod-host: include/plugin-hostd-protocol/mod-host.h EFFECT_CONNECT
 cmd-connect              = %s"connect" SP word SP word
-; mod-host: include/mod-host.h CPU_LOAD
+; mod-host: include/plugin-hostd-protocol/mod-host.h CPU_LOAD
 cmd-cpu-load             = %s"cpu_load"
-; mod-host: include/mod-host.h CV_MAP
+; mod-host: include/plugin-hostd-protocol/mod-host.h CV_MAP
 cmd-cv-map               = %s"cv_map" SP int SP word SP word SP float SP float SP word
-; mod-host: include/mod-host.h CV_UNMAP
+; mod-host: include/plugin-hostd-protocol/mod-host.h CV_UNMAP
 cmd-cv-unmap             = %s"cv_unmap" SP int SP word
-; mod-host: include/mod-host.h EFFECT_DISCONNECT
+; mod-host: include/plugin-hostd-protocol/mod-host.h EFFECT_DISCONNECT
 cmd-disconnect           = %s"disconnect" SP word SP word
-; mod-host: include/mod-host.h FEATURE_ENABLE
+; mod-host: include/plugin-hostd-protocol/mod-host.h FEATURE_ENABLE
 cmd-feature-enable       = %s"feature_enable" SP word SP int
-; mod-host: include/mod-host.h HELP
+; mod-host: include/plugin-hostd-protocol/mod-host.h HELP
 cmd-help                 = %s"help"
-; mod-host: include/mod-host.h HMI_MAP
+; mod-host: include/plugin-hostd-protocol/mod-host.h HMI_MAP
 cmd-hmi-map              = %s"hmi_map" SP int SP word SP int SP int SP int SP int SP int SP word SP float SP float SP int
-; mod-host: include/mod-host.h HMI_UNMAP
+; mod-host: include/plugin-hostd-protocol/mod-host.h HMI_UNMAP
 cmd-hmi-unmap            = %s"hmi_unmap" SP int SP word
-; mod-host: include/mod-host.h EFFECT_LICENSEE
+; mod-host: include/plugin-hostd-protocol/mod-host.h EFFECT_LICENSEE
 cmd-licensee             = %s"licensee" SP int
-; mod-host: include/mod-host.h LOAD_COMMANDS
+; mod-host: include/plugin-hostd-protocol/mod-host.h LOAD_COMMANDS
 cmd-load                 = %s"load" SP word
-; mod-host: include/mod-host.h MIDI_LEARN
+; mod-host: include/plugin-hostd-protocol/mod-host.h MIDI_LEARN
 cmd-midi-learn           = %s"midi_learn" SP int SP word SP float SP float
-; mod-host: include/mod-host.h MIDI_MAP
+; mod-host: include/plugin-hostd-protocol/mod-host.h MIDI_MAP
 cmd-midi-map             = %s"midi_map" SP int SP word SP int SP int SP float SP float
-; mod-host: include/mod-host.h MIDI_UNMAP
+; mod-host: include/plugin-hostd-protocol/mod-host.h MIDI_UNMAP
 cmd-midi-unmap           = %s"midi_unmap" SP int SP word
-; mod-host: include/mod-host.h MONITOR_ADDR_SET
+; mod-host: include/plugin-hostd-protocol/mod-host.h MONITOR_ADDR_SET
 cmd-monitor              = %s"monitor" SP word SP int SP int
-; mod-host: include/mod-host.h MONITOR_MIDI_PROGRAM
+; mod-host: include/plugin-hostd-protocol/mod-host.h MONITOR_MIDI_PROGRAM
 cmd-monitor-midi-program = %s"monitor_midi_program" SP int SP int
-; mod-host: include/mod-host.h MONITOR_OUTPUT
+; mod-host: include/plugin-hostd-protocol/mod-host.h MONITOR_OUTPUT
 cmd-monitor-output       = %s"monitor_output" SP int SP word
-; mod-host: include/mod-host.h OUTPUT_DATA_READY
+; mod-host: include/plugin-hostd-protocol/mod-host.h OUTPUT_DATA_READY
 cmd-output-data-ready    = %s"output_data_ready"
-; mod-host: include/mod-host.h EFFECT_PARAM_GET
+; mod-host: include/plugin-hostd-protocol/mod-host.h EFFECT_PARAM_GET
 cmd-param-get            = %s"param_get" SP int SP word
-; mod-host: include/mod-host.h PARAM_INFO; extended by omx-clap
+; mod-host: include/plugin-hostd-protocol/mod-host.h PARAM_INFO; extended by omx-clap
 cmd-param-info           = %s"param_info" SP int SP word
-; mod-host: include/mod-host.h EFFECT_PARAM_MON
+; mod-host: include/plugin-hostd-protocol/mod-host.h EFFECT_PARAM_MON
 cmd-param-monitor        = %s"param_monitor" SP int SP word SP word SP float
-; mod-host: include/mod-host.h EFFECT_PARAM_SET
+; mod-host: include/plugin-hostd-protocol/mod-host.h EFFECT_PARAM_SET
 cmd-param-set            = %s"param_set" SP int SP word SP word
-; mod-host: include/mod-host.h EFFECT_PATCH_GET
+; mod-host: include/plugin-hostd-protocol/mod-host.h EFFECT_PATCH_GET
 cmd-patch-get            = %s"patch_get" SP int SP word
-; mod-host: include/mod-host.h EFFECT_PATCH_SET
+; mod-host: include/plugin-hostd-protocol/mod-host.h EFFECT_PATCH_SET
 cmd-patch-set            = %s"patch_set" SP int SP word SP word
-; mod-host: include/mod-host.h EFFECT_PRESET_LOAD
+; mod-host: include/plugin-hostd-protocol/mod-host.h EFFECT_PRESET_LOAD
 cmd-preset-load          = %s"preset_load" SP int SP word
-; mod-host: include/mod-host.h EFFECT_PRESET_SAVE
+; mod-host: include/plugin-hostd-protocol/mod-host.h EFFECT_PRESET_SAVE
 cmd-preset-save          = %s"preset_save" SP int SP word SP word SP word
-; mod-host: include/mod-host.h EFFECT_PRESET_SHOW
+; mod-host: include/plugin-hostd-protocol/mod-host.h EFFECT_PRESET_SHOW
 ; form 1: mod-host; form 2: plugin-hostd (contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json PLUGIN_HOSTD_PROTOCOL_DAEMON_VERBS.presetShow)
 cmd-preset-show          = (%s"preset_show" SP word) / (%s"preset_show" SP int SP word)
-; mod-host: include/mod-host.h QUIT
+; mod-host: include/plugin-hostd-protocol/mod-host.h QUIT
 cmd-quit                 = %s"quit"
-; mod-host: include/mod-host.h REMOTE_PAGE_GET; extended by omx-clap
+; mod-host: include/plugin-hostd-protocol/mod-host.h REMOTE_PAGE_GET; extended by omx-clap
 cmd-remote-page-get      = %s"remote_page_get" SP int SP int
-; mod-host: include/mod-host.h REMOTE_PAGES; extended by omx-clap
+; mod-host: include/plugin-hostd-protocol/mod-host.h REMOTE_PAGES; extended by omx-clap
 cmd-remote-pages         = %s"remote_pages" SP int
-; mod-host: include/mod-host.h EFFECT_REMOVE
+; mod-host: include/plugin-hostd-protocol/mod-host.h EFFECT_REMOVE
 cmd-remove               = %s"remove" SP int
-; mod-host: include/mod-host.h SAVE_COMMANDS
+; mod-host: include/plugin-hostd-protocol/mod-host.h SAVE_COMMANDS
 cmd-save                 = %s"save" SP word
-; mod-host: include/mod-host.h EFFECT_SET_BPB
+; mod-host: include/plugin-hostd-protocol/mod-host.h EFFECT_SET_BPB
 cmd-set-bpb              = %s"set_bpb" SP float
-; mod-host: include/mod-host.h EFFECT_SET_BPM
+; mod-host: include/plugin-hostd-protocol/mod-host.h EFFECT_SET_BPM
 cmd-set-bpm              = %s"set_bpm" SP float
-; mod-host: include/mod-host.h SHOW_EXTERNAL_UI
+; mod-host: include/plugin-hostd-protocol/mod-host.h SHOW_EXTERNAL_UI
 cmd-show-external-ui     = %s"show_external_ui" SP int
-; mod-host: include/mod-host.h STATE_LOAD
+; mod-host: include/plugin-hostd-protocol/mod-host.h STATE_LOAD
 cmd-state-load           = %s"state_load" SP word
-; mod-host: include/mod-host.h STATE_SAVE
+; mod-host: include/plugin-hostd-protocol/mod-host.h STATE_SAVE
 cmd-state-save           = %s"state_save" SP word
-; mod-host: include/mod-host.h STATE_TMPDIR
+; mod-host: include/plugin-hostd-protocol/mod-host.h STATE_TMPDIR
 cmd-state-tmpdir         = %s"state_tmpdir" SP word
-; mod-host: include/mod-host.h TRACK_INFO; extended by omx-clap
+; mod-host: include/plugin-hostd-protocol/mod-host.h TRACK_INFO; extended by omx-clap
 cmd-track-info           = %s"track_info" SP int SP word SP word tail
-; mod-host: include/mod-host.h TRANSPORT
+; mod-host: include/plugin-hostd-protocol/mod-host.h TRANSPORT
 cmd-transport            = %s"transport" SP int SP float SP float
-; mod-host: include/mod-host.h TRANSPORT_SYNC
+; mod-host: include/plugin-hostd-protocol/mod-host.h TRANSPORT_SYNC
 cmd-transport-sync       = %s"transport_sync" SP word
 ; omx-clap: contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json PLUGIN_HOSTD_PROTOCOL_SHARED_VERBS.allNotesOff
 cmd-all-notes-off        = %s"all_notes_off" SP int
