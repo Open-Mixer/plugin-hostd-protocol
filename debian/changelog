@@ -1,3 +1,12 @@
+plugin-hostd-protocol (0.22.0) unstable; urgency=medium
+
+  * config: pin_file leaves the settings table; the pins come from the
+    qualification store, pin_set and pins_dir
+  * ci: the add-openmixer steps read the wave's devel channel and its base
+  * ci: Debian is trixie only
+
+ -- Pau Aliagas <linuxnow@gmail.com>  Sat, 28 Nov 2026 16:12:27 +0100
+
 plugin-hostd-protocol (0.21.7) unstable; urgency=medium
 
   * nodejs-plugin-hostd-protocol: the #! files of the packed tree stay
