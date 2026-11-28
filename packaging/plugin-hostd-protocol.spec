@@ -1,5 +1,5 @@
 Name: plugin-hostd-protocol
-Version: 0.22.0
+Version: 0.22.1
 Release: 1%{?dist}
 License: GPL-3.0-or-later
 Summary: The plugin-hostd protocol library, a superset of mod-host's text protocol
@@ -298,6 +298,15 @@ shows the English source sentence.
 # END langpacks
 
 %changelog
+* Sun Nov 29 2026 Pau Aliagas <linuxnow@gmail.com> - 0.22.1-1
+- docs: no document cites an issue under the organisation's former name
+- docs: the packages are built for Fedora 45 (x86_64, aarch64) and Debian
+  trixie (amd64, arm64)
+- README, overview: the npm package as nodejs-plugin-hostd-protocol, an rpm
+  and a deb
+- docs: the mod-host fork is cited by its commit, not by the branch's former
+  name
+
 * Sat Nov 28 2026 Pau Aliagas <linuxnow@gmail.com> - 0.22.0-1
 - config: pin_file leaves the settings table; the pins come from the
   qualification store, pin_set and pins_dir
