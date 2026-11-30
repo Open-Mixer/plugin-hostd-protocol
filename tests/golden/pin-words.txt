@@ -1,8 +1,8 @@
 verdicts 0 IN_PROCESS in-process qualified to run in a worker that other plugins share
 verdicts 1 ISOLATED isolated qualified to run, in a worker of its own
 verdicts 2 REFUSED refused failed qualification: the pin records the bytes, a host should not load them
-pools 0 CORES cores its worker starts with the thread pool on, one helper per core of its cpu set but one, and no other plugin shares the worker
-pools 1 OFF off measured, and not faster or not safe with the pool: the worker keeps no option
+pools 0 CORES cores its worker starts with the thread pool on, one helper per core of its cpu set but one: a worker it runs in alone, or a chain's worker that holds it; a pool's worker never
+pools 1 OFF off measured, and not faster or not safe with the pool: its worker keeps no option, and so does a chain's worker that holds it
 keys 0 VERDICT verdict the qualification verdict of the pinned bytes, a word of PIN_VERDICTS
 keys 1 POOL pool the thread pool word of the pinned bytes, a word of PIN_POOLS
 changes 0 FILES files a pinned file is gone, or its bytes no longer have the digest the pin holds

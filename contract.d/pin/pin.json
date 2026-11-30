@@ -4,7 +4,7 @@
   "x-omx-contract": "0.23",
   "info": {
     "title": "The words of a pin line",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "x-owner": "plugin-hostd-protocol",
     "x-stability": "experimental"
   },
@@ -46,16 +46,16 @@
           {
             "const": "cores",
             "title": "cores",
-            "description": "Its worker starts with the thread pool on, one helper per core of its cpu set but one, and no other plugin shares the worker.",
+            "description": "Its worker starts with the thread pool on, one helper per core of its cpu set but one: a worker it runs in alone, or a chain's worker that holds it; a pool's worker never.",
             "x-code": 0,
-            "x-text": "Its worker starts with the thread pool on, one helper per core of its cpu set but one, and no other plugin shares the worker."
+            "x-text": "Its worker starts with the thread pool on, one helper per core of its cpu set but one: a worker it runs in alone, or a chain's worker that holds it; a pool's worker never."
           },
           {
             "const": "off",
             "title": "off",
-            "description": "Measured, and not faster or not safe with the pool: the worker keeps no option.",
+            "description": "Measured, and not faster or not safe with the pool: its worker keeps no option, and so does a chain's worker that holds it.",
             "x-code": 1,
-            "x-text": "Measured, and not faster or not safe with the pool: the worker keeps no option."
+            "x-text": "Measured, and not faster or not safe with the pool: its worker keeps no option, and so does a chain's worker that holds it."
           }
         ]
       },

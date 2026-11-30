@@ -884,18 +884,18 @@ static inline int phd_pin_path_decode(const char *word, char *out, size_t size)
  * omx-clap) real-time safe and faster at the quantum; a plugin with no word runs serial.
  */
 #define PHD_PIN_POOL_KEY   PHD_PIN_KEY_POOL "="
-/* The pool words of a pin and what each means; cores: no other plugin shares the worker. The words are the domain pin's
+/* The pool words of a pin and what each means; cores: alone or in a chain, never in a pool (#355). The words are the domain pin's
  * (contract.d/pin). */
 /* BEGIN GENERATED PHD_PIN_POOLS: tools/pin-words-gen.py, from contract.d/pin/pin.json */
-#define PHD_PIN_POOL_CORES "cores" ///< its worker starts with the thread pool on, one helper per core of its cpu set but one, and no other plugin shares the worker
-#define PHD_PIN_POOL_OFF "off" ///< measured, and not faster or not safe with the pool: the worker keeps no option
+#define PHD_PIN_POOL_CORES "cores" ///< its worker starts with the thread pool on, one helper per core of its cpu set but one: a worker it runs in alone, or a chain's worker that holds it; a pool's worker never
+#define PHD_PIN_POOL_OFF "off" ///< measured, and not faster or not safe with the pool: its worker keeps no option, and so does a chain's worker that holds it
 /** @brief the rows of the list: X(id, word, meaning)
  *
  * @param X the macro each row is passed to.
  */
 #define PHD_PIN_POOLS(X) \
-    X(CORES, PHD_PIN_POOL_CORES, "its worker starts with the thread pool on, one helper per core of its cpu set but one, and no other plugin shares the worker") \
-    X(OFF, PHD_PIN_POOL_OFF, "measured, and not faster or not safe with the pool: the worker keeps no option")
+    X(CORES, PHD_PIN_POOL_CORES, "its worker starts with the thread pool on, one helper per core of its cpu set but one: a worker it runs in alone, or a chain's worker that holds it; a pool's worker never") \
+    X(OFF, PHD_PIN_POOL_OFF, "measured, and not faster or not safe with the pool: its worker keeps no option, and so does a chain's worker that holds it")
 /* END GENERATED PHD_PIN_POOLS */
 
 /* What the pin_changed event names as changed: only the plugin's files and its parameter layout change a pin. The words
@@ -2319,7 +2319,9 @@ static inline int phd_is_note_verb(const char *verb)
 #define PHD_WORKER_ARGUMENTS "-n -p <command port> -f <feedback port>"
 /** @brief the option a worker of a plugin whose pin carries pool=cores is started with, after those
  *
- * Every other worker keeps no option, the worker's qualified, which grants the pool to no plugin. worker_list names
+ * The worker of such a plugin alone, or a chain's worker that holds one and no member whose pin says pool=off
+ * (plugin-hostd#355); omx-clap-host's on serves every member that asks for clap.thread-pool. Every other worker keeps no
+ * option, the worker's qualified, which grants the pool to no plugin; a pool's worker never has it. worker_list names
  * which with these words.
  */
 #define PHD_WORKER_THREAD_POOL_ON "--thread-pool=on"
