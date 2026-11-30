@@ -1,5 +1,5 @@
 Name: plugin-hostd-protocol
-Version: 0.22.1
+Version: 0.22.2
 Release: 1%{?dist}
 License: GPL-3.0-or-later
 Summary: The plugin-hostd protocol library, a superset of mod-host's text protocol
@@ -298,6 +298,14 @@ shows the English source sentence.
 # END langpacks
 
 %changelog
+* Mon Nov 30 2026 Pau Aliagas <linuxnow@gmail.com> - 0.22.2-1
+- The placement words of the owner's ruling of 2026-11-30: the modes auto,
+  own, chain and pool[:<name>], the reasons a placement reply gives, the
+  refusal -546 placement-refused, add's to <rack> and place=<mode>, and the
+  verbs place, rack_set and rack_get (#216)
+- own, pool:<name>, chain:<chain> and default of add, and the verbs chain
+  and plan, are aliases for one release, removed in 0.23.0
+
 * Sun Nov 29 2026 Pau Aliagas <linuxnow@gmail.com> - 0.22.1-1
 - docs: no document cites an issue under the organisation's former name
 - docs: the packages are built for Fedora 45 (x86_64, aarch64) and Debian

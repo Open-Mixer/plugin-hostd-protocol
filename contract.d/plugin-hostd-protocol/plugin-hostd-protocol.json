@@ -4,7 +4,7 @@
   "x-omx-contract": "0.23",
   "info": {
     "title": "The words of the plugin-hostd protocol",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "x-owner": "plugin-hostd-protocol",
     "x-stability": "experimental",
     "x-requires": [
@@ -413,6 +413,20 @@
             "x-args": [],
             "x-name": "outputNotMonitored",
             "x-resp": -543
+          },
+          {
+            "const": "reply.plugin-hostd.placement-refused",
+            "title": "placementRefused",
+            "description": "a placement the plugin's qualification forbids, a safety conflict: the verdict requires isolation, or the plugin is not qualified for a shared worker, and the add or the place named chain or pool; answered resp -546 <mode> <required> <reason>, and nothing is added or moved",
+            "x-code": 39,
+            "x-text": "REFUSED placement {mode}: plugin requires {required} ({reason}).",
+            "x-args": [
+              "mode",
+              "required",
+              "reason"
+            ],
+            "x-name": "placementRefused",
+            "x-resp": -546
           }
         ]
       },
@@ -425,7 +439,7 @@
           {
             "const": "worker_list",
             "title": "workerList",
-            "description": "The workers, one record each: <core> is always -: the setting placement pins a worker to the whole set of audio cores, never to one core of its own, so no worker has a core to report; <pool> is on for a worker started with the CLAP thread pool (the pin of its plugin carries pool=cores, and no other plugin shares the worker), qualified for every other.",
+            "description": "The workers, one record each: <core> is always -: the setting placement pins a worker to the whole set of audio cores, never to one core of its own, so no worker has a core to report; <pool> is on for a worker started with the CLAP thread pool (the pin of a plugin it holds carries pool=cores, and it holds that plugin alone or as a member of a chain; a pool:<name> worker never), qualified for every other.",
             "x-code": 0,
             "x-format": "worker_list",
             "x-reply": "resp <n> <worker>:<pid>:<format>:<state>:<core>:<pool>:<place>:<i>,<i>,...",
@@ -717,7 +731,7 @@
           {
             "const": "chain",
             "title": "chain",
-            "description": "The instances, in this order, are one chain run in one worker: <chain> <instance> [<instance> ...]; a worker that runs chains in one client is sent the line with the members it holds.",
+            "description": "An alias of add ... to <chain> place=chain for one release, removed in plugin-hostd-protocol 0.23.0 (PHD_PLACEMENT_ALIASES): the instances, in this order, are one chain run in one worker: <chain> <instance> [<instance> ...]; a worker that runs chains in one client is sent the line with the members it holds.",
             "x-code": 14,
             "x-format": "chain %i %i ...",
             "x-reply": "resp 0",
@@ -987,7 +1001,7 @@
           {
             "const": "plan",
             "title": "plan",
-            "description": "The instances, in signal order, are planned into the fewest workers their pins and costs allow: <chain> <instance> [<instance> ...]. Each run of consecutive members that may share a worker becomes a chain of place chain:<chain>.<k>, the others stay alone in a worker of their own; the reply names the segments in order, the members of a segment joined by commas and the segments by semicolons, then the same with each member replaced by -, the core field, which the setting placement leaves empty because it pins a worker to the whole set of audio cores and not to one core. With the setting grouping off the plan is answered and kept, and nothing moves.",
+            "description": "An alias of add ... to <rack> place=auto for one release, removed in plugin-hostd-protocol 0.23.0 (PHD_PLACEMENT_ALIASES): The instances, in signal order, are planned into the fewest workers their pins and costs allow: <chain> <instance> [<instance> ...]. Each run of consecutive members that may share a worker becomes a chain of place chain:<chain>.<k>, the others stay alone in a worker of their own; the reply names the segments in order, the members of a segment joined by commas and the segments by semicolons, then the same with each member replaced by -, the core field, which the setting placement leaves empty because it pins a worker to the whole set of audio cores and not to one core. With the setting grouping off the plan is answered and kept, and nothing moves.",
             "x-code": 24,
             "x-format": "plan %i %i ...",
             "x-reply": "resp 0 <instance>,...;<instance>,...;... <core>,...;<core>,...;...",
@@ -1136,6 +1150,75 @@
             "x-implemented-by": {
               "plugin-hostd": "required"
             }
+          },
+          {
+            "const": "place",
+            "title": "place",
+            "description": "Move a running plugin: <instance> <mode>, the mode auto | own | chain | pool[:<name>], decided as add decides it, its state, ledger and links replayed where it lands. The reply names the placement, its reasons (PLUGIN_HOSTD_PROTOCOL_PLACEMENT_REASONS) and restart when the plugin was restarted to move, a short gap in its audio, or unchanged when it already ran there; the mode is kept as the member's request in its rack. -546 for a mode the qualification forbids, and nothing moves; -501 for chain of an instance in no rack.",
+            "x-code": 30,
+            "x-format": "place %i %s",
+            "x-reply": "resp 0 <placement> <reasons> <restart>",
+            "x-codes": [
+              {
+                "ref": "PLUGIN_HOSTD_PROTOCOL_REPLY_CODES.placementRefused"
+              },
+              {
+                "ref": "PLUGIN_HOSTD_PROTOCOL_REPLY_CODES.placementInvalid"
+              },
+              {
+                "ref": "HOST_REPLY_CODES.instanceNonExists"
+              },
+              {
+                "ref": "HOST_REPLY_CODES.memoryAllocation"
+              },
+              {
+                "ref": "HOST_REPLY_CODES.invalidOperation"
+              }
+            ],
+            "x-implemented-by": {
+              "plugin-hostd": "required"
+            },
+            "x-since": "0.1.1"
+          },
+          {
+            "const": "rack_set",
+            "title": "rackSet",
+            "description": "A rack's default placement: <rack> placement=<mode>, the mode of every later add to the rack that names no place= (reason rack-default); a member's own place= overrides it. A rack no line named has the default auto.",
+            "x-code": 31,
+            "x-format": "rack_set %i %s",
+            "x-reply": "resp 0",
+            "x-codes": [
+              {
+                "ref": "HOST_REPLY_CODES.memoryAllocation"
+              },
+              {
+                "ref": "HOST_REPLY_CODES.invalidOperation"
+              }
+            ],
+            "x-implemented-by": {
+              "plugin-hostd": "required"
+            },
+            "x-since": "0.1.1"
+          },
+          {
+            "const": "rack_get",
+            "title": "rackGet",
+            "description": "Read a rack back: <rack>, answered with its default placement, then its members in signal order, each <instance>/<request>/<placed>, joined by commas (- for none): the mode the add or place asked for, which is what persists in the rack (an explicit mode as it is, auto as auto, decided again when the rack is loaded), and the placement it runs in now.",
+            "x-code": 32,
+            "x-format": "rack_get %i",
+            "x-reply": "resp 0 <placement> <instance>/<request>/<placed>,...",
+            "x-codes": [
+              {
+                "ref": "HOST_REPLY_CODES.memoryAllocation"
+              },
+              {
+                "ref": "HOST_REPLY_CODES.invalidOperation"
+              }
+            ],
+            "x-implemented-by": {
+              "plugin-hostd": "required"
+            },
+            "x-since": "0.1.1"
           }
         ]
       },
@@ -1814,6 +1897,124 @@
         ],
         "x-kind": "verbs",
         "x-file": "verbs.json"
+      },
+      "PLUGIN_HOSTD_PROTOCOL_PLACEMENTS": {
+        "description": "The placement modes of add's place=<mode>, of place and of a rack's placement=<mode> (the owner's ruling of 2026-11-30, plugin-hostd docs/groupings.md, Placement: one add command). A controller offers these and writes none of its own.",
+        "x-since": "0.1.1",
+        "x-kind": "words",
+        "x-file": "verbs.json",
+        "oneOf": [
+          {
+            "const": "auto",
+            "title": "auto",
+            "description": "plugin-hostd decides from the qualification store: the plugin's pin, its isolation verdict and its cost; the default, decided again at every load of the rack",
+            "x-code": 0
+          },
+          {
+            "const": "own",
+            "title": "own",
+            "description": "a worker of its own: the safest, the most memory and context switches",
+            "x-code": 1
+          },
+          {
+            "const": "chain",
+            "title": "chain",
+            "description": "the rack's one chain worker, in signal order: the cheapest, one crash stops the chain",
+            "x-code": 2
+          },
+          {
+            "const": "pool",
+            "title": "pool",
+            "description": "a shared worker: bare, the rack's own pool, rack<rack>; pool:<name> a named one",
+            "x-code": 3
+          }
+        ]
+      },
+      "PLUGIN_HOSTD_PROTOCOL_PLACEMENT_REASONS": {
+        "description": "The reasons a placement reply gives, under auto too, joined by commas, a value after a colon where the word says so (needs-isolation:<date>, measured-cost:<cost>). The first reasons say who chose (person-choice, rack-default, or none for auto), the next what the qualification store said. A controller shows them and writes no reason word of its own.",
+        "x-since": "0.1.1",
+        "x-kind": "words",
+        "x-file": "verbs.json",
+        "oneOf": [
+          {
+            "const": "person-choice",
+            "title": "personChoice",
+            "description": "the add or place named the mode; a reason after it notes what the store weighs against it, the measured cost of a performance conflict",
+            "x-code": 0
+          },
+          {
+            "const": "rack-default",
+            "title": "rackDefault",
+            "description": "the rack's placement=<mode> named the mode",
+            "x-code": 1
+          },
+          {
+            "const": "no-rack",
+            "title": "noRack",
+            "description": "auto for a plugin added to no rack: it has no neighbour to share with, so it runs own",
+            "x-code": 2
+          },
+          {
+            "const": "pins-off",
+            "title": "pinsOff",
+            "description": "require_pins is off: no verdict is read, and auto lets the plugin share",
+            "x-code": 3
+          },
+          {
+            "const": "pinned",
+            "title": "pinned",
+            "description": "the plugin's pin was read, and its verdict decided; the verdict's reason follows",
+            "x-code": 4
+          },
+          {
+            "const": "needs-isolation",
+            "title": "needsIsolation",
+            "description": "the verdict keeps the plugin alone (isolated, or a refused plugin the user accepted); :<date> the date of the verdict when the store names one",
+            "x-code": 5
+          },
+          {
+            "const": "not-qualified-shared",
+            "title": "notQualifiedShared",
+            "description": "no verdict lets the plugin share a worker: no pin, a pin with no verdict yet, or a format whose pin holds only in a world of its own",
+            "x-code": 6
+          },
+          {
+            "const": "qualified-shared",
+            "title": "qualifiedShared",
+            "description": "the verdict lets the plugin share a worker (in-process)",
+            "x-code": 7
+          },
+          {
+            "const": "history",
+            "title": "history",
+            "description": "its history on this machine (it crashed, or it raises xruns) keeps it alone",
+            "x-code": 8
+          },
+          {
+            "const": "cost-over",
+            "title": "costOver",
+            "description": "its measured cost is above group_cost_max: auto runs it own; a person's chain or pool is kept and noted",
+            "x-code": 9
+          },
+          {
+            "const": "measured-cost",
+            "title": "measuredCost",
+            "description": ":<cost> the measured cost, a fraction of one core at the daemon's rate and quantum",
+            "x-code": 10
+          },
+          {
+            "const": "cost-unknown",
+            "title": "costUnknown",
+            "description": "no cost was measured for it",
+            "x-code": 11
+          },
+          {
+            "const": "thread-pool",
+            "title": "threadPool",
+            "description": "its worker runs the CLAP thread pool: the plugin's pin grants it (pool=cores)",
+            "x-code": 12
+          }
+        ]
       },
       "PLUGIN_HOSTD_PROTOCOL_EXTENSIONS": {
         "description": "The extensions hello can grant, each a word a client names after its version. A session that was granted none is answered as mod-host answers it.",

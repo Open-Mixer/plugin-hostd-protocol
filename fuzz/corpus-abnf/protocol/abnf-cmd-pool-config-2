@@ -1,1 +1,1 @@
-pool_config "\"\\" 18
+pool_config "^!" -80

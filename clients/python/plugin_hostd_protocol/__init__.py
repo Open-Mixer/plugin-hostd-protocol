@@ -277,6 +277,35 @@ RETRY_REASONS = (GroupingReason.NO_VERDICT, GroupingReason.PLAN_REFUSED)
 # END GENERATED grouping-reasons
 
 
+# BEGIN GENERATED placement-words (tools/placement-words.py, from this package's domain plugin-hostd-protocol): do not edit
+class PlacementMode:
+    """Each word of PLUGIN_HOSTD_PROTOCOL_PLACEMENTS: a placement mode of add's place=, place and a rack's placement=. A controller compares against these and writes none of its own."""
+
+    AUTO = "auto"
+    OWN = "own"
+    CHAIN = "chain"
+    POOL = "pool"
+
+
+class PlacementReason:
+    """Each word of PLUGIN_HOSTD_PROTOCOL_PLACEMENT_REASONS: a reason a placement reply gives, a value after ':' where the word has one. A controller compares against these and writes none of its own."""
+
+    PERSON_CHOICE = "person-choice"
+    RACK_DEFAULT = "rack-default"
+    NO_RACK = "no-rack"
+    PINS_OFF = "pins-off"
+    PINNED = "pinned"
+    NEEDS_ISOLATION = "needs-isolation"
+    NOT_QUALIFIED_SHARED = "not-qualified-shared"
+    QUALIFIED_SHARED = "qualified-shared"
+    HISTORY = "history"
+    COST_OVER = "cost-over"
+    MEASURED_COST = "measured-cost"
+    COST_UNKNOWN = "cost-unknown"
+    THREAD_POOL = "thread-pool"
+# END GENERATED placement-words
+
+
 class Names:
     """The names a table declares, each an attribute valued with what it names (plugin-hostd-protocol#24): a client
     compares what it decoded against one, never a literal it writes. A name the table does not declare is an

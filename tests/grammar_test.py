@@ -360,8 +360,12 @@ else:
         fail(f"description_get answers {desc['codes']}, without -529 and -530")
     if desc["levels"].get("console") != "required" or desc["sent_by"] != "controller":
         fail(f"description_get is {desc['sent_by']} {desc['levels']}, not a controller's verb the console requires")
+# every form of the daemon's own add, the placement aliases and the forms of to <rack> and place=<mode> (#216), has its twin
+# with the ask word last, and no other form ends in it
 ask_forms = [f for f in rows["add"]["forms"] if (f.get("names") or [None])[-1] == "ask"]
-if sorted(len(f["args"]) for f in ask_forms) != [3, 4, 4, 5] or any(f["args"][-1] != "ask|no-ask" for f in ask_forms):
+plain_forms = [f for f in rows["add"]["forms"] if f["origin"] == "plugin-hostd" and (f.get("names") or [None])[-1] != "ask"]
+if (sorted(f["args"][:-1] for f in ask_forms) != sorted(f["args"] for f in plain_forms) or len(ask_forms) != 10
+        or any(f["args"][-1] != "ask|no-ask" for f in ask_forms)):
     fail(f"add's forms with the ask word are {[f['args'] for f in ask_forms]}, not each plain form and ask|no-ask")
 changed = [f_ for f_ in table["feedback"] if f_["line"] == "description_changed"]
 if [(f_["args"], f_.get("names"), f_["origin"]) for f_ in changed] != [(["word"], ["uri"], "plugin-hostd")]:

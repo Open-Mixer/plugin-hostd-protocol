@@ -78,6 +78,36 @@ export type GroupingReasonWord = (typeof GroupingReason)[keyof typeof GroupingRe
 export const RETRY_REASONS: readonly string[] = [GroupingReason.noVerdict, GroupingReason.planRefused];
 // END GENERATED grouping-reasons
 
+// BEGIN GENERATED placement-words (tools/placement-words.py, from this package's domain plugin-hostd-protocol): do not edit
+/** Each word of PLUGIN_HOSTD_PROTOCOL_PLACEMENTS: a placement mode of add's place=, place and a rack's placement=. A controller compares against these and writes none of its own. */
+export const PlacementMode = {
+  auto: 'auto',
+  own: 'own',
+  chain: 'chain',
+  pool: 'pool',
+} as const;
+/** One word of PLUGIN_HOSTD_PROTOCOL_PLACEMENTS. */
+export type PlacementModeWord = (typeof PlacementMode)[keyof typeof PlacementMode];
+/** Each word of PLUGIN_HOSTD_PROTOCOL_PLACEMENT_REASONS: a reason a placement reply gives, a value after ':' where the word has one. A controller compares against these and writes none of its own. */
+export const PlacementReason = {
+  personChoice: 'person-choice',
+  rackDefault: 'rack-default',
+  noRack: 'no-rack',
+  pinsOff: 'pins-off',
+  pinned: 'pinned',
+  needsIsolation: 'needs-isolation',
+  notQualifiedShared: 'not-qualified-shared',
+  qualifiedShared: 'qualified-shared',
+  history: 'history',
+  costOver: 'cost-over',
+  measuredCost: 'measured-cost',
+  costUnknown: 'cost-unknown',
+  threadPool: 'thread-pool',
+} as const;
+/** One word of PLUGIN_HOSTD_PROTOCOL_PLACEMENT_REASONS. */
+export type PlacementReasonWord = (typeof PlacementReason)[keyof typeof PlacementReason];
+// END GENERATED placement-words
+
 /** A member of a plan that has a reason: the word of PLUGIN_HOSTD_GROUPING_REASONS, the code a plan-refused carries. */
 export interface PlanReason {
   readonly instance: number;

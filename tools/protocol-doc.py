@@ -289,7 +289,7 @@ def verdict(verb):
 # ---- the groups of the verbs mod-host does not have ----
 
 OURS_GROUPS = [
-    ("Placement and supervision", r"^(worker_|instance_info$|supervisor_|quarantine_|policy_set$|pool_|lv2_worker_set$)"),
+    ("Placement and supervision", r"^(place$|rack_|worker_|instance_info$|supervisor_|quarantine_|policy_set$|pool_|lv2_worker_set$)"),
     ("Pins and qualification", r"^pin_"),
     ("Chains and plans", r"^((chain|plan)(_|$)|estimate$)"),
     ("Descriptors, panels, descriptions and the running history", r"^(descriptor_|panel_|description_|history_)"),
@@ -301,6 +301,18 @@ OURS_GROUPS = [
 
 # the prose a group opens with, before its table
 GROUP_NOTES = {
+    "Placement and supervision": (
+        "A plugin is placed by one add (the owner's ruling of 2026-11-30, plugin-hostd docs/groupings.md): "
+        "`add <uri> <instance> to <rack> [place=auto|own|chain|pool[:<name>]]`. `auto`, the default, decides from the "
+        "qualification store, the plugin's pin, isolation verdict and cost; every reply names the placement and its "
+        "reasons, words of `PLUGIN_HOSTD_PROTOCOL_PLACEMENT_REASONS` (`resp 7 own pinned,needs-isolation:2026-11-29`). A "
+        "mode the person names wins a performance conflict and the reasons note the cost; one the qualification forbids is "
+        "refused, `resp -546 chain own needs-isolation` (REFUSED placement chain: plugin requires own). `place <instance> "
+        "<mode>` moves a running plugin and says `restart`, a short gap in its audio. `rack_set <rack> placement=<mode>` "
+        "is a rack's default and `rack_get <rack>` reads each member's request back, the mode that persists in the rack. "
+        "The placement words `own`, `pool:<name>`, `chain:<chain>` and `default` of add, and the verbs `chain` and `plan`, "
+        "are aliases for one release (`PHD_PLACEMENT_ALIASES`, removed in 0.23.0): each use is written to stderr as "
+        "`deprecated:`."),
     "The node's name in the graph": (
         "A hosted node's client stays `effect_<instance>`; its pretty-name, JACK metadata on the client's uuid, is "
         "`<plugin name> (<instance>)` (`node_metadata`). `node_label <instance> <label words>` makes it "

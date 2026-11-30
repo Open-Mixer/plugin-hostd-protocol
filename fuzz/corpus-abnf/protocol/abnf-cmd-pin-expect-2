@@ -1,1 +1,1 @@
-pin_expect -5 ""
+pin_expect -6 "'"

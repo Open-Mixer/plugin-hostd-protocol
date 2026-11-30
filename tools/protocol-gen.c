@@ -132,7 +132,54 @@ static void json(void)
     jstr(PHD_POOL_NAME_PATTERN);
     printf(", \"class\": ");
     jstr(PHD_POOL_NAME_CLASS);
-    printf(", \"min\": %d, \"max\": %d}\n  },\n", PHD_POOL_NAME_MIN, PHD_POOL_NAME_MAX);
+    printf(", \"min\": %d, \"max\": %d},\n    \"modes\": [", PHD_POOL_NAME_MIN, PHD_POOL_NAME_MAX);
+    sep = "";
+#define X(code, word, name) printf("%s", sep); jstr(word); sep = ", ";
+    OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS(X)
+#undef X
+    printf("],\n    \"mode_syntax\": ");
+    jstr(PHD_PLACE_MODE_SYNTAX);
+    printf(",\n    \"add_to\": ");
+    jstr(PHD_ADD_TO);
+    printf(",\n    \"place_key\": ");
+    jstr(PHD_PLACE_KEY);
+    printf(",\n    \"rack_placement_key\": ");
+    jstr(PHD_RACK_PLACEMENT_KEY);
+    printf(",\n    \"rack_pool_prefix\": ");
+    jstr(PHD_RACK_POOL_PREFIX);
+    printf(",\n    \"reasons\": [");
+    sep = "";
+#define X(code, word, name) printf("%s", sep); jstr(word); sep = ", ";
+    OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENT_REASONS(X)
+#undef X
+    printf("],\n    \"reason_separator\": ");
+    jstr(PHD_PLACE_REASON_SEPARATOR);
+    printf(",\n    \"reason_value_separator\": ");
+    jstr(PHD_PLACE_REASON_VALUE_SEPARATOR);
+    printf(",\n    \"restart\": ");
+    jstr(PHD_PLACE_RESTART);
+    printf(",\n    \"unchanged\": ");
+    jstr(PHD_PLACE_UNCHANGED);
+    printf(",\n    \"rack_member_separator\": ");
+    jstr(PHD_RACK_MEMBER_SEPARATOR);
+    printf(",\n    \"deprecated_word\": ");
+    jstr(PHD_DEPRECATED_WORD);
+    printf(",\n    \"aliases\": {\"since\": ");
+    jstr(PHD_PLACEMENT_ALIASES_SINCE);
+    printf(", \"removed_in\": ");
+    jstr(PHD_PLACEMENT_ALIASES_REMOVED_IN);
+    printf(", \"rows\": [");
+    sep = "\n";
+#define X(id, alias, of) \
+    printf("%s      {\"alias\": ", sep); \
+    jstr(alias); \
+    printf(", \"of\": "); \
+    jstr(of); \
+    printf("}"); \
+    sep = ",\n";
+    PHD_PLACEMENT_ALIASES(X)
+#undef X
+    printf("\n    ]}\n  },\n");
     printf("  \"formats\": [");
     sep = "";
 #define X(id, name) printf("%s\"%s\"", sep, name); sep = ", ";

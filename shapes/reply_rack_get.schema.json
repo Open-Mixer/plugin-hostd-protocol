@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openmixer.org/schema/plugin-hostd-protocol/reply_rack_get.schema.json",
+  "title": "RackGetReply",
+  "description": "The parsed form of a rack_get reply (a rack's default placement and its members): one property per word of the reply, a list an array, a record an object, a whole number or a decimal one a number.",
+  "type": "object",
+  "properties": {
+    "placement": {
+      "type": "string",
+      "pattern": "^(?:auto|own|chain|pool(?::[A-Za-z0-9_-]{1,32})?)$",
+      "description": "The rack's default placement mode."
+    },
+    "members": {
+      "type": "array",
+      "description": "The rack's members, in signal order.",
+      "items": {
+        "type": "object",
+        "title": "RackMember",
+        "description": "A member of a rack: its instance, the mode it asked for, which persists, and the placement it runs in now.",
+        "properties": {
+          "instance": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "The member's instance number."
+          },
+          "request": {
+            "type": "string",
+            "pattern": "^(?:auto|own|chain|pool(?::[A-Za-z0-9_-]{1,32})?)$",
+            "description": "The mode the add or place asked for: what persists in the rack."
+          },
+          "placed": {
+            "type": "string",
+            "pattern": "^(?:own|chain|pool:[A-Za-z0-9_-]{1,32})$",
+            "description": "The placement it runs in now."
+          }
+        },
+        "required": [
+          "instance",
+          "request",
+          "placed"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "placement",
+    "members"
+  ],
+  "additionalProperties": false
+}

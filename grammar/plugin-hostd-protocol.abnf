@@ -183,6 +183,7 @@ command          = cmd-add
                  / cmd-pin-layout
                  / cmd-pin-reload
                  / cmd-pin-set
+                 / cmd-place
                  / cmd-plan
                  / cmd-plan-clear
                  / cmd-plan-get
@@ -191,6 +192,8 @@ command          = cmd-add
                  / cmd-preset-get
                  / cmd-preset-list
                  / cmd-quarantine-clear
+                 / cmd-rack-get
+                 / cmd-rack-set
                  / cmd-supervisor-reset
                  / cmd-worker-env
                  / cmd-worker-list
@@ -202,8 +205,8 @@ command          = cmd-add
                  / cmd-param-set-many
 
 ; mod-host: include/mod-host.h EFFECT_ADD; extended by plugin-hostd
-; form 1: mod-host; form 2: plugin-hostd; form 3: plugin-hostd; form 4: plugin-hostd; form 5: plugin-hostd; form 6: plugin-hostd; form 7: plugin-hostd; form 8: plugin-hostd; form 9: plugin-hostd
-cmd-add                  = (%s"add" SP word SP int tail) / (%s"add" SP word SP int) / (%s"add" SP word SP int SP word) / (%s"add" SP word SP int SP word) / (%s"add" SP word SP int SP word SP word) / (%s"add" SP word SP int SP (%s"ask" / %s"no-ask")) / (%s"add" SP word SP int SP word SP (%s"ask" / %s"no-ask")) / (%s"add" SP word SP int SP word SP (%s"ask" / %s"no-ask")) / (%s"add" SP word SP int SP word SP word SP (%s"ask" / %s"no-ask"))
+; form 1: mod-host; form 2: plugin-hostd; form 3: plugin-hostd; form 4: plugin-hostd; form 5: plugin-hostd; form 6: plugin-hostd; form 7: plugin-hostd; form 8: plugin-hostd; form 9: plugin-hostd; form 10: plugin-hostd; form 11: plugin-hostd; form 12: plugin-hostd; form 13: plugin-hostd; form 14: plugin-hostd; form 15: plugin-hostd; form 16: plugin-hostd; form 17: plugin-hostd; form 18: plugin-hostd; form 19: plugin-hostd; form 20: plugin-hostd; form 21: plugin-hostd
+cmd-add                  = (%s"add" SP word SP int tail) / (%s"add" SP word SP int) / (%s"add" SP word SP int SP word) / (%s"add" SP word SP int SP word) / (%s"add" SP word SP int SP word SP word) / (%s"add" SP word SP int SP (%s"ask" / %s"no-ask")) / (%s"add" SP word SP int SP word SP (%s"ask" / %s"no-ask")) / (%s"add" SP word SP int SP word SP (%s"ask" / %s"no-ask")) / (%s"add" SP word SP int SP word SP word SP (%s"ask" / %s"no-ask")) / (%s"add" SP word SP int SP %s"to" SP word) / (%s"add" SP word SP int SP %s"to" SP word SP (%s"ask" / %s"no-ask")) / (%s"add" SP word SP int SP %s"to" SP word SP word) / (%s"add" SP word SP int SP %s"to" SP word SP word SP (%s"ask" / %s"no-ask")) / (%s"add" SP word SP int SP %s"to" SP word SP word) / (%s"add" SP word SP int SP %s"to" SP word SP word SP (%s"ask" / %s"no-ask")) / (%s"add" SP word SP int SP %s"to" SP word SP word SP word) / (%s"add" SP word SP int SP %s"to" SP word SP word SP word SP (%s"ask" / %s"no-ask")) / (%s"add" SP word SP int SP word) / (%s"add" SP word SP int SP word SP (%s"ask" / %s"no-ask")) / (%s"add" SP word SP int SP word SP word) / (%s"add" SP word SP int SP word SP word SP (%s"ask" / %s"no-ask"))
 ; mod-host: include/mod-host.h BUNDLE_ADD
 cmd-bundle-add           = %s"bundle_add" SP word
 ; mod-host: include/mod-host.h BUNDLE_REMOVE
@@ -365,6 +368,8 @@ cmd-pin-layout           = %s"pin_layout" SP int
 cmd-pin-reload           = %s"pin_reload"
 ; plugin-hostd: contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json PLUGIN_HOSTD_PROTOCOL_DAEMON_VERBS.pinSet
 cmd-pin-set              = %s"pin_set" SP word SP word SP word tail
+; plugin-hostd: contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json PLUGIN_HOSTD_PROTOCOL_DAEMON_VERBS.place
+cmd-place                = %s"place" SP int SP word
 ; plugin-hostd: contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json PLUGIN_HOSTD_PROTOCOL_DAEMON_VERBS.plan
 cmd-plan                 = %s"plan" SP int SP int tail
 ; plugin-hostd: contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json PLUGIN_HOSTD_PROTOCOL_DAEMON_VERBS.planClear
@@ -381,6 +386,10 @@ cmd-preset-get           = %s"preset_get" SP int SP int
 cmd-preset-list          = %s"preset_list" SP int
 ; plugin-hostd: contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json PLUGIN_HOSTD_PROTOCOL_DAEMON_VERBS.quarantineClear
 cmd-quarantine-clear     = %s"quarantine_clear" SP word
+; plugin-hostd: contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json PLUGIN_HOSTD_PROTOCOL_DAEMON_VERBS.rackGet
+cmd-rack-get             = %s"rack_get" SP int
+; plugin-hostd: contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json PLUGIN_HOSTD_PROTOCOL_DAEMON_VERBS.rackSet
+cmd-rack-set             = %s"rack_set" SP int SP word
 ; plugin-hostd: contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json PLUGIN_HOSTD_PROTOCOL_DAEMON_VERBS.supervisorReset
 ; form 1: plugin-hostd; form 2: plugin-hostd; form 3: plugin-hostd
 cmd-supervisor-reset     = (%s"supervisor_reset") / (%s"supervisor_reset" SP word) / (%s"supervisor_reset" SP %s"all")
@@ -492,10 +501,12 @@ typed-reply      = rp-preset-show
                  / rp-instance-info
                  / rp-panel-get
                  / rp-pin-layout
+                 / rp-place
                  / rp-plan
                  / rp-plan-get
                  / rp-preset-get
                  / rp-preset-list
+                 / rp-rack-get
                  / rp-worker-list
                  / rp-curve-points
                  / rp-hello
@@ -518,10 +529,12 @@ rp-history-get     = %s"resp" SP %s"0" SP word
 rp-instance-info   = %s"resp" SP %s"0" SP word SP int SP word SP word SP word
 rp-panel-get       = %s"resp" SP %s"0" SP quoted
 rp-pin-layout      = %s"resp" SP %s"0" SP word
+rp-place           = %s"resp" SP %s"0" SP word SP word SP (%s"restart" / %s"unchanged")
 rp-plan            = %s"resp" SP %s"0" SP word SP word
 rp-plan-get        = %s"resp" SP %s"0" SP word SP word SP word
 rp-preset-get      = %s"resp" SP %s"0" SP word tail
 rp-preset-list     = %s"resp" SP int
+rp-rack-get        = %s"resp" SP %s"0" SP word SP word
 rp-worker-list     = %s"resp" SP int *(SP word)
 rp-curve-points    = %s"resp" SP %s"0" SP word SP word *(SP word)
 rp-hello           = %s"resp" SP %s"0" SP int *(SP word)
@@ -601,6 +614,7 @@ error-reply      = %s"resp -1 reply.host.instance-invalid"
                  / %s"resp -543 reply.plugin-hostd.output-not-monitored"
                  / %s"resp -544 reply.plugin-hostd.preset-not-applied"
                  / %s"resp -545 reply.plugin-hostd.label-invalid"
+                 / %s"resp -546 reply.plugin-hostd.placement-refused"
                  / %s"resp -901 reply.host.memory-allocation"
                  / %s"resp -902 reply.host.invalid-operation"
 

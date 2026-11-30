@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openmixer.org/schema/plugin-hostd-protocol/reply_place.schema.json",
+  "title": "PlaceReply",
+  "description": "The parsed form of a place reply (where a moved plugin runs, why, and whether it was restarted): one property per word of the reply, a list an array, a record an object, a whole number or a decimal one a number.",
+  "type": "object",
+  "properties": {
+    "placement": {
+      "type": "string",
+      "pattern": "^(?:own|chain|pool:[A-Za-z0-9_-]{1,32})$",
+      "description": "The placement the plugin runs in: own, chain or pool:<name>."
+    },
+    "reasons": {
+      "type": "array",
+      "description": "The reasons of the placement, words of PLUGIN_HOSTD_PROTOCOL_PLACEMENT_REASONS, each with its value after a colon where the word has one.",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z]+(?:-[a-z]+)*(?::[^ ,]+)?$",
+        "description": "One item: a reason word, and its value after ':' where the word has one."
+      }
+    },
+    "outcome": {
+      "type": "string",
+      "enum": [
+        "restart",
+        "unchanged"
+      ],
+      "description": "restart when the plugin was restarted to move (a short gap in its audio), unchanged when it already ran there."
+    }
+  },
+  "required": [
+    "placement",
+    "reasons",
+    "outcome"
+  ],
+  "additionalProperties": false
+}

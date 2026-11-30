@@ -145,6 +145,9 @@ What each host profile owes each verb a controller sends:
 | `plan` | daemon | required | required | required | required |
 | `plan_get` | daemon | required | required | required | required |
 | `plan_clear` | daemon | required | required | required | required |
+| `place` | daemon | required | required | required | required |
+| `rack_set` | daemon | required | required | required | required |
+| `rack_get` | daemon | required | required | required | required |
 | `descriptor_get` | daemon | required | required | required | required |
 | `panel_get` | daemon | required | required | required | required |
 | `description_get` | daemon | required | required | required | required |
