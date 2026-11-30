@@ -157,7 +157,7 @@ test-doc-gates:
 
 test: test-protocol test-protocol-commands test-utils test-socket test-bind test-adopt test-golden test-golden-modhost \
       test-fixes test-fixes-sabotage test-forms test-forms-sabotage test-hello test-curve test-monitor test-runner test-runner-quiet test-hello-sabotage test-bind-sabotage test-install test-abi version-check \
-      check-generated test-probe-words test-pin-words test-param-scales test-grouping-reasons test-estimate-words test-protocol-domain test-domain-renders check-protocol-doc test-feedback-args test-transient-codes test-search-paths test-property-rows test-reply-args test-verb-table test-mod-host-json test-generated-sabotage test-default-lv2-worker test-ask-unknown test-code-text test-client test-codec test-nul test-no-floors test-requires-list test-probe-format test-no-clap-core-read test-no-plugin-db-read test-bounds test-number test-no-epoch test-no-backcompat test-no-fedora44 test-same-pass \
+      check-generated test-probe-words test-pin-words test-param-scales test-grouping-reasons test-placement-words test-estimate-words test-protocol-domain test-domain-renders check-protocol-doc test-feedback-args test-transient-codes test-search-paths test-property-rows test-reply-args test-verb-table test-mod-host-json test-generated-sabotage test-default-lv2-worker test-ask-unknown test-code-text test-client test-codec test-nul test-no-floors test-requires-list test-probe-format test-no-clap-core-read test-no-plugin-db-read test-bounds test-number test-no-epoch test-no-backcompat test-no-fedora44 test-same-pass \
       test-fuzz-record-lines \
       test-client-installed \
       test-curve-words \
@@ -429,6 +429,7 @@ gen: $(GEN)
 	python3 tools/pin-words-gen.py
 	python3 tools/param-scales-gen.py
 	python3 tools/estimate-words-gen.py
+	python3 tools/placement-words.py
 	$(MAKE) --no-print-directory render-domains
 	$(GEN) splice doc/overview.md > doc/overview.md.new && mv doc/overview.md.new doc/overview.md
 	$(MAKE) --no-print-directory protocol-doc
@@ -444,6 +445,7 @@ check-generated: $(GEN)
 	python3 tools/param-scales-gen.py --check; \
 	python3 tools/pin-words-gen.py --check; \
 	python3 tools/estimate-words-gen.py --check; \
+	python3 tools/placement-words.py --check; \
 	$(MAKE) --no-print-directory check-domain-renders; \
 	$(GEN) splice doc/overview.md > $$tmp/readme; cmp $$tmp/readme doc/overview.md; \
 	sha256sum -c --quiet $(ABNF_CORPUS)/GRAMMAR.sha256 || { echo "$(ABNF_CORPUS) is not written from this grammar: run make fuzz-abnf-corpus"; exit 1; }; \
@@ -873,6 +875,12 @@ test-param-scales:
 #   grouping-reasons         writes both blocks from the installed domain (OMX_CONTRACT_PATH, then the installed directory)
 #   check-grouping-domain    both blocks are what the INSTALLED domain gives; not part of `make test`: plugin-hostd builds against
 #                            this package, so the installed plugin-hostd-contract carries the domain only after plugin-hostd's release
+# PlacementMode and PlacementReason of both clients are written by tools/placement-words.py from this tree's domain
+# plugin-hostd-protocol (make gen; check-generated holds them); the test holds the check red on a changed copy (#216)
+.PHONY: test-placement-words
+test-placement-words:
+	python3 tests/placement_words_test.py
+
 .PHONY: test-grouping-reasons grouping-reasons check-grouping-domain
 test-grouping-reasons:
 	OMX_CONTRACT_PATH='$(CURDIR)/tests/fixtures/contract.d' python3 tests/grouping_reasons_test.py
