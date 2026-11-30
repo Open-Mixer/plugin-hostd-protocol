@@ -70,6 +70,7 @@ static const struct reply_word { int resp; const char *code; } g_reply_words[] =
     { -543, "reply.plugin-hostd.output-not-monitored" },
     { -544, "reply.plugin-hostd.preset-not-applied" },
     { -545, "reply.plugin-hostd.label-invalid" },
+    { -546, "reply.plugin-hostd.placement-refused" },
     { -901, "reply.host.memory-allocation" },
     { -902, "reply.host.invalid-operation" },
 };

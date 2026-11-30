@@ -1,0 +1,10 @@
+place -50 "" => resp 0 ! 1ѹR unchanged
+place 45 ; => resp 0 "q" Ќȱ̠ restart
+place -73 "Q\\" => resp 0 "Á" "" unchanged
+place 9 !xʑ => resp 0 !4g "\\" unchanged
+place -528 "ĉ\\" => resp 0 3ɝ hʣ unchanged
+place 19 !Δϐ => resp 0 "" "N\\" restart
+place 164 !! => resp 0 ɹ} "!" unchanged
+place 880 "" => resp 0 Ѫš 4AY restart
+place 28 "\\" => resp 0 о¶ ! restart
+place 038 ! => resp 0 !!K ! unchanged

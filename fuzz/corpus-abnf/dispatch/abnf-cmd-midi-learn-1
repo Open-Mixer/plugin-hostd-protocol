@@ -1,1 +1,1 @@
-midi_learn -803 "" +infinity infinity
+midi_learn 5 !i -infinity 800.17e9

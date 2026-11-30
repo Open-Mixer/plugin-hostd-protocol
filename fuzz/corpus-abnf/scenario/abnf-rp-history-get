@@ -1,10 +1,10 @@
-history_get !ǧΔ => resp 0 !
-history_get "Ƙ\\" => resp 0 !Ē
-history_get "ɽ\\" => resp 0 Тј!
-history_get "Č" => resp 0 "϶\""
-history_get ! => resp 0 ĕ
-history_get !Щ => resp 0 /(=
-history_get "\"" => resp 0 p
-history_get "\"" => resp 0 9
-history_get &N => resp 0 "\\"
-history_get "g" => resp 0 "\\\\"
+history_get Ɏ!! => resp 0 1j
+history_get ʮЌ! => resp 0 "p"
+history_get !!Ŭ => resp 0 !
+history_get " \\" => resp 0 "k"
+history_get o! => resp 0 v
+history_get "\"\\" => resp 0 ]U
+history_get ]ȥ => resp 0 ѹ̵̢
+history_get "" => resp 0 !ˋ!
+history_get ´! => resp 0 ġ
+history_get "" => resp 0 "\"]"

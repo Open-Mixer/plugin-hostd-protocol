@@ -99,6 +99,94 @@
             "max"
           ],
           "additionalProperties": false
+        },
+        "modes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z]+(-[a-z]+)*$"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "mode_syntax": {
+          "type": "string"
+        },
+        "add_to": {
+          "type": "string"
+        },
+        "place_key": {
+          "type": "string"
+        },
+        "rack_placement_key": {
+          "type": "string"
+        },
+        "rack_pool_prefix": {
+          "type": "string"
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z]+(-[a-z]+)*$"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "reason_separator": {
+          "type": "string"
+        },
+        "reason_value_separator": {
+          "type": "string"
+        },
+        "restart": {
+          "type": "string"
+        },
+        "unchanged": {
+          "type": "string"
+        },
+        "rack_member_separator": {
+          "type": "string"
+        },
+        "deprecated_word": {
+          "type": "string"
+        },
+        "aliases": {
+          "type": "object",
+          "properties": {
+            "since": {
+              "type": "string"
+            },
+            "removed_in": {
+              "type": "string"
+            },
+            "rows": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "alias": {
+                    "type": "string"
+                  },
+                  "of": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "alias",
+                  "of"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "since",
+            "removed_in",
+            "rows"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
@@ -107,7 +195,21 @@
         "pool_prefix",
         "pool_sibling_separator",
         "syntax",
-        "pool_name"
+        "pool_name",
+        "modes",
+        "mode_syntax",
+        "add_to",
+        "place_key",
+        "rack_placement_key",
+        "rack_pool_prefix",
+        "reasons",
+        "reason_separator",
+        "reason_value_separator",
+        "restart",
+        "unchanged",
+        "rack_member_separator",
+        "deprecated_word",
+        "aliases"
       ],
       "additionalProperties": false
     },

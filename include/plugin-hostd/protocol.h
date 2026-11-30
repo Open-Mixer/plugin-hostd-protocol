@@ -153,6 +153,74 @@ static inline int phd_has_display(void)
 #define PHD_PLACEMENT_SYNTAX \
     PHD_PLACE_OWN " | " PHD_PLACE_POOL_PREFIX "<name> | " PHD_PLACE_CHAIN_PREFIX "<chain> | " PHD_PLACE_DEFAULT
 
+/* The one add of the owner's ruling of 2026-11-30 (plugin-hostd docs/groupings.md, "Placement: one add command"):
+ * add <uri> <instance> to <rack> [place=<mode>], the mode one of PLUGIN_HOSTD_PROTOCOL_PLACEMENTS (auto, own, chain,
+ * pool, pool:<name>), and place <instance> <mode> to move a running plugin. The words of the modes and of the reasons
+ * a reply gives are the domain plugin-hostd-protocol's (OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS_*,
+ * OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENT_REASONS_*); the header spells only how they are written on a line. */
+
+/** @brief add's word before the rack: add \<uri\> \<instance\> to \<rack\> */
+#define PHD_ADD_TO "to"
+/** @brief the key of add's placement word: place=\<mode\> */
+#define PHD_PLACE_KEY "place="
+/** @brief the key of a rack's default placement: rack_set \<rack\> placement=\<mode\> */
+#define PHD_RACK_PLACEMENT_KEY "placement="
+/** @brief between a pool mode and its name, pool:\<name\>; a bare pool is the rack's own pool */
+#define PHD_PLACE_MODE_NAME_SEPARATOR ":"
+/** @brief the name of the pool a bare pool mode of a rack opens: rack\<rack\> */
+#define PHD_RACK_POOL_PREFIX "rack"
+/** @brief between a reason word and its value, needs-isolation:\<date\>, measured-cost:\<cost\> */
+#define PHD_PLACE_REASON_VALUE_SEPARATOR ":"
+/** @brief between the reasons of one reply */
+#define PHD_PLACE_REASON_SEPARATOR ","
+/** @brief place's last reply word when the plugin was restarted to move it: a short gap in its audio */
+#define PHD_PLACE_RESTART   "restart"
+/** @brief place's last reply word when the plugin already ran where the mode puts it: nothing was restarted */
+#define PHD_PLACE_UNCHANGED "unchanged"
+/** @brief the separator of the fields of a member of rack_get, \<instance\>/\<request\>/\<placed\> */
+#define PHD_RACK_MEMBER_SEPARATOR "/"
+/** @brief the placement modes add and place take, as text */
+#define PHD_PLACE_MODE_SYNTAX \
+    OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS_AUTO " | " OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS_OWN " | " \
+    OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS_CHAIN " | " OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS_POOL "[" \
+    PHD_PLACE_MODE_NAME_SEPARATOR "<name>]"
+/** @brief a placement mode as a pattern: auto | own | chain | pool[:\<name\>] */
+#define PHD_PLACE_MODE_PATTERN \
+    "(?:" OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS_AUTO "|" OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS_OWN "|" \
+    OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS_CHAIN "|" OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS_POOL "(?:" \
+    PHD_PLACE_MODE_NAME_SEPARATOR "[" PHD_POOL_NAME_CLASS "]{" PHD_STR(PHD_POOL_NAME_MIN) "," \
+    PHD_STR(PHD_POOL_NAME_MAX) "})?)"
+
+/** @brief the plugin-hostd-protocol release the aliases came in, the first that has place= */
+#define PHD_PLACEMENT_ALIASES_SINCE      "0.22.2"
+/** @brief the plugin-hostd-protocol release that removes the aliases: they are kept ONE release (the rename rule) */
+#define PHD_PLACEMENT_ALIASES_REMOVED_IN "0.23.0"
+/** @brief the first word of the line a daemon writes to stderr each time a line uses an alias, before the alias and
+ * what it is an alias of */
+#define PHD_DEPRECATED_WORD "deprecated:"
+/** @brief the placement words and verbs that are aliases of add and place for one release, as rows X(id, alias, of)
+ *
+ * Each still works as it did; the daemon writes PHD_DEPRECATED_WORD, the alias and what it is an alias of to stderr
+ * each time a line uses it. They are removed in PHD_PLACEMENT_ALIASES_REMOVED_IN.
+ *
+ * @param X the macro each row is passed to.
+ */
+#define PHD_PLACEMENT_ALIASES(X) \
+    X(OWN, PHD_VERB_ADD " <uri> <instance> " PHD_PLACE_OWN, \
+      PHD_VERB_ADD " <uri> <instance> " PHD_PLACE_KEY OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS_OWN) \
+    X(POOL, PHD_VERB_ADD " <uri> <instance> " PHD_PLACE_POOL_PREFIX "<name>", \
+      PHD_VERB_ADD " <uri> <instance> " PHD_PLACE_KEY OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS_POOL \
+      PHD_PLACE_MODE_NAME_SEPARATOR "<name>") \
+    X(CHAIN_WORD, PHD_VERB_ADD " <uri> <instance> " PHD_PLACE_CHAIN_PREFIX "<chain>", \
+      PHD_VERB_ADD " <uri> <instance> " PHD_ADD_TO " <chain> " PHD_PLACE_KEY OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS_CHAIN) \
+    X(DEFAULT, PHD_VERB_ADD " <uri> <instance> " PHD_PLACE_DEFAULT, \
+      PHD_VERB_ADD " <uri> <instance> " PHD_ADD_TO " <rack>, which takes the rack's " PHD_RACK_PLACEMENT_KEY) \
+    X(CHAIN, OMX_VERB_CHAIN " <chain> <instance> ...", \
+      OMX_VERB_PLACE " <instance> " OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS_CHAIN " of each member, added " PHD_ADD_TO \
+      " <chain>") \
+    X(PLAN, OMX_VERB_PLAN " <chain> <instance> ...", \
+      PHD_VERB_ADD " <uri> <instance> " PHD_ADD_TO " <rack> " PHD_PLACE_KEY OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS_AUTO)
+
 /** @brief turns its argument into a string literal without expanding it first; use PHD_STR
  *
  * @param x the tokens to turn into a string.
@@ -552,7 +620,13 @@ static inline int phd_pool_name_valid(const char *name)
                            "connection did not monitor: a monitor ends with the connection that set it, and only " \
                            "that connection ends it earlier") \
     X(LABEL_INVALID, OMX_REPLY_PLUGIN_HOSTD_LABEL_INVALID_RESP, OMX_VERB_NODE_LABEL " of a label longer than " \
-                     "PHD_NODE_LABEL_MAX bytes or not UTF-8: the node keeps the label it had")
+                     "PHD_NODE_LABEL_MAX bytes or not UTF-8: the node keeps the label it had") \
+    X(PLACEMENT_REFUSED, OMX_REPLY_PLUGIN_HOSTD_PLACEMENT_REFUSED_RESP, "a placement a plugin's qualification forbids " \
+                         "(a safety conflict): the verdict requires isolation, or the plugin is not qualified for a " \
+                         "shared worker, and the add or the place named " OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS_CHAIN \
+                         " or " OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS_POOL ". Answered resp <code> <mode> <required> " \
+                         "<reason>, the mode asked for, the placement the qualification requires and the reason word " \
+                         "that requires it; nothing is added and nothing moves")
 
 /* ---------------------------------------------------------------- verbs */
 
@@ -918,11 +992,27 @@ static inline int phd_pin_path_decode(const char *word, char *out, size_t size)
  * @param X the macro each row is passed to.
  */
 #define PHD_VERBS(X) \
-    X(ADD, PHD_VERB_ADD, "<uri> <instance> [" PHD_PLACEMENT_SYNTAX "] [client_name] [" PHD_ADD_ASK " | " \
-      PHD_ADD_NO_ASK "]", "resp <instance>", \
-      "mod-host's add with a placement; a token after the instance that is not a placement is the jack client name; " \
-      "a last word " PHD_ADD_ASK " or " PHD_ADD_NO_ASK " asks, or does not ask, for that add, for the qualification and " \
-      "the description of a plugin no layer of the descriptions store holds, whatever ask_unknown says") \
+    X(ADD, PHD_VERB_ADD, "<uri> <instance> [" PHD_ADD_TO " <rack>] [" PHD_PLACE_KEY PHD_PLACE_MODE_SYNTAX "] " \
+      "[client_name] [" PHD_ADD_ASK " | " PHD_ADD_NO_ASK "]", "resp <instance> [<placement> <reasons>]", \
+      "mod-host's add with a placement (the owner's ruling of 2026-11-30): " PHD_ADD_TO " <rack> adds the instance " \
+      "at the end of the rack, a number the controller chooses, in signal order; " PHD_PLACE_KEY "<mode> says where " \
+      "it runs: " OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS_AUTO " (the default, or the rack's " PHD_RACK_PLACEMENT_KEY \
+      ") decides from the qualification store, its pin, isolation verdict and cost, at every add, so a new verdict " \
+      "or cost moves it the next time the rack is loaded; " OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS_OWN " a worker of its " \
+      "own; " OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS_CHAIN " the rack's one chain worker (place " PHD_PLACE_CHAIN_PREFIX \
+      "<rack>); " OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS_POOL " the rack's pool (" PHD_PLACE_POOL_PREFIX \
+      PHD_RACK_POOL_PREFIX "<rack>), " OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS_POOL PHD_PLACE_MODE_NAME_SEPARATOR \
+      "<name> a named one. A line that names a rack or a place= is answered with the placement chosen and its " \
+      "reasons, words of PLUGIN_HOSTD_PROTOCOL_PLACEMENT_REASONS joined by '" PHD_PLACE_REASON_SEPARATOR "', a value " \
+      "after '" PHD_PLACE_REASON_VALUE_SEPARATOR "' (needs-isolation:<date>, measured-cost:<cost>), under " \
+      OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS_AUTO " too. A mode the person names wins over a performance conflict, and " \
+      "the reasons note the measured cost; one the qualification forbids (a safety conflict: the verdict requires " \
+      "isolation, or the plugin is not qualified for a shared worker) is refused with -546, never placed elsewhere; " \
+      OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS_CHAIN " with no rack is -501. The placement words " PHD_PLACEMENT_SYNTAX \
+      " in place of " PHD_PLACE_KEY " are aliases for one release (PHD_PLACEMENT_ALIASES), answered resp <instance> " \
+      "alone; a token after the instance that is not a placement is the jack client name; a last word " PHD_ADD_ASK \
+      " or " PHD_ADD_NO_ASK " asks, or does not ask, for that add, for the qualification and the description of a " \
+      "plugin no layer of the descriptions store holds, whatever ask_unknown says") \
     X(WORKER_LIST, OMX_VERB_WORKER_LIST, "", OMX_VERB_WORKER_LIST_REPLY, "the workers, one record each") \
     X(INSTANCE_INFO, OMX_VERB_INSTANCE_INFO, "<instance>", OMX_VERB_INSTANCE_INFO_REPLY, \
       "where an instance lives and what it has cost") \
@@ -974,7 +1064,8 @@ static inline int phd_pin_path_decode(const char *word, char *out, size_t size)
       "checks after init and before activate; any other reply than resp 0 refuses the add with that code, and the " \
       "add is never forwarded") \
     X(CHAIN, OMX_VERB_CHAIN, "<chain> <instance> [<instance> ...]", OMX_VERB_CHAIN_REPLY, \
-      "the instances, in this order, are one chain, run in one worker of place " PHD_PLACE_CHAIN_PREFIX "<chain>: each " \
+      "an alias for one release (PHD_PLACEMENT_ALIASES): the instances, in this order, are one chain, run in one " \
+      "worker of place " PHD_PLACE_CHAIN_PREFIX "<chain>: each " \
       "member's state is saved, it is removed from the worker it was in and replayed in the chain's. A chain already " \
       "declared takes the new order, and a member left out of it goes back to a worker of its own; while its worker " \
       "is up that worker is kept: a new member joins it (its add, the order, its state, its ledger, its connections) " \
@@ -998,7 +1089,8 @@ static inline int phd_pin_path_decode(const char *word, char *out, size_t size)
       "members its worker runs now in their order (" PHD_WORD_NONE " for none); a quarantined member is declared and " \
       "not running; -522 for a chain no " OMX_VERB_CHAIN " declared, -902 for a chain that is not a number") \
     X(PLAN, OMX_VERB_PLAN, "<chain> <instance> [<instance> ...]", OMX_VERB_PLAN_REPLY, \
-      "the instances, in signal order, are planned (the grouping-planner design note): the daemon decides, from the " \
+      "an alias for one release (PHD_PLACEMENT_ALIASES): the instances, in signal order, are planned (the " \
+      "grouping-planner design note): the daemon decides, from the " \
       "pin and the cost of each, which runs of consecutive members share a worker. A run of two or more is declared " \
       "as a chain of place " PHD_PLACE_CHAIN_PREFIX "<chain>" PHD_PLACE_PLAN_SEPARATOR "<k>, k counting segments from 0; " \
       "a member that shares with no neighbour is placed " PHD_PLACE_OWN ". The reply names the segments in order, " \
@@ -1021,6 +1113,24 @@ static inline int phd_pin_path_decode(const char *word, char *out, size_t size)
       "them; -532 for a chain no " OMX_VERB_PLAN " planned, -902 for a chain that is not a number") \
     X(PLAN_CLEAR, OMX_VERB_PLAN_CLEAR, "<chain>", OMX_VERB_PLAN_CLEAR_REPLY, \
       "forget the plan: each member goes to a worker of its own; -532 for a chain no " OMX_VERB_PLAN " planned") \
+    X(PLACE, OMX_VERB_PLACE, "<instance> " PHD_PLACE_MODE_SYNTAX, OMX_VERB_PLACE_REPLY, \
+      "move a running plugin to the placement the mode gives, decided as add decides it, its state, ledger and " \
+      "links replayed where it lands. The reply names the placement, its reasons as add gives them, then " \
+      PHD_PLACE_RESTART " when the plugin was restarted to move, a short gap in its audio, which a controller warns " \
+      "of before it sends the line, or " PHD_PLACE_UNCHANGED " when it already ran there. The mode is kept as the " \
+      "member's request in its rack (" OMX_VERB_RACK_GET "). -546 for a mode the qualification forbids, and nothing " \
+      "moves; -501 for " OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS_CHAIN " of an instance in no rack; -1 for an instance " \
+      "no add made; -902 for a line that is not an instance and a mode") \
+    X(RACK_SET, OMX_VERB_RACK_SET, "<rack> " PHD_RACK_PLACEMENT_KEY "<mode>", OMX_VERB_RACK_SET_REPLY, \
+      "the rack's default placement, the mode of every later add to the rack that names no " PHD_PLACE_KEY \
+      " (reason rack-default); a member's own " PHD_PLACE_KEY " overrides it. A rack no line named has the default " \
+      OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS_AUTO ". -902 for a rack that is not a number or a mode that is not one") \
+    X(RACK_GET, OMX_VERB_RACK_GET, "<rack>", OMX_VERB_RACK_GET_REPLY, \
+      "read a rack back: its default placement, then its members in signal order, each <instance>" \
+      PHD_RACK_MEMBER_SEPARATOR "<request>" PHD_RACK_MEMBER_SEPARATOR "<placed>, joined by ',' (" PHD_WORD_NONE \
+      " for none): the mode the add or place asked for, which is what persists in the rack (an explicit mode as it " \
+      "is, " OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS_AUTO " as " OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS_AUTO ", decided " \
+      "again when the rack is loaded), and the placement it runs in now. -902 for a rack that is not a number") \
     X(DESCRIPTOR_GET, OMX_VERB_DESCRIPTOR_GET, "<uri>", OMX_VERB_DESCRIPTOR_GET_REPLY, \
       "the scanned descriptor of the plugin, answered from descriptor_dir: the file named for its binary as it is now " \
       "(" PHD_DESCRIPTOR_NAME_SYNTAX "), written by the scan the plugin's add ran. -529 when there is none, -530 while " \
@@ -1609,6 +1719,9 @@ static inline int phd_is_note_verb(const char *verb)
     X(OMX_VERB_PLAN, DAEMON, REQUIRED, REQUIRED, REQUIRED, REQUIRED) \
     X(OMX_VERB_PLAN_GET, DAEMON, REQUIRED, REQUIRED, REQUIRED, REQUIRED) \
     X(OMX_VERB_PLAN_CLEAR, DAEMON, REQUIRED, REQUIRED, REQUIRED, REQUIRED) \
+    X(OMX_VERB_PLACE, DAEMON, REQUIRED, REQUIRED, REQUIRED, REQUIRED) \
+    X(OMX_VERB_RACK_SET, DAEMON, REQUIRED, REQUIRED, REQUIRED, REQUIRED) \
+    X(OMX_VERB_RACK_GET, DAEMON, REQUIRED, REQUIRED, REQUIRED, REQUIRED) \
     X(OMX_VERB_DESCRIPTOR_GET, DAEMON, REQUIRED, REQUIRED, REQUIRED, REQUIRED) \
     X(OMX_VERB_PANEL_GET, DAEMON, REQUIRED, REQUIRED, REQUIRED, REQUIRED) \
     X(OMX_VERB_DESCRIPTION_GET, DAEMON, REQUIRED, REQUIRED, REQUIRED, REQUIRED) \
@@ -1818,6 +1931,20 @@ static inline int phd_is_note_verb(const char *verb)
       PHD_PLACE_CHAIN_PREFIX "[0-9]+(?:\\" PHD_PLACE_PLAN_SEPARATOR "[0-9]+)?", 0, \
       "where a worker runs: a placement, a full pool's sibling <name>" PHD_POOL_SIBLING_SEPARATOR "<n>, or a plan's " \
       "segment chain:<plan>" PHD_PLACE_PLAN_SEPARATOR "<k>") \
+    X(PLACE_MODE, "place-mode", PHD_PLACE_MODE_PATTERN, 0, "a placement mode, " PHD_PLACE_MODE_SYNTAX) \
+    X(PLACE_KEYED, "place-keyed", PHD_PLACE_KEY PHD_PLACE_MODE_PATTERN, 0, \
+      "add's placement, " PHD_PLACE_KEY "<mode>, the mode " PHD_PLACE_MODE_SYNTAX) \
+    X(RACK_PLACEMENT, "rack-placement", PHD_RACK_PLACEMENT_KEY PHD_PLACE_MODE_PATTERN, 0, \
+      "a rack's default placement, " PHD_RACK_PLACEMENT_KEY "<mode>") \
+    X(PLACED, "placed", OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS_OWN "|" OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS_CHAIN "|" \
+      OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS_POOL PHD_PLACE_MODE_NAME_SEPARATOR "[" PHD_POOL_NAME_CLASS "]{" \
+      PHD_STR(PHD_POOL_NAME_MIN) "," PHD_STR(PHD_POOL_NAME_MAX) "}", 0, \
+      "the placement a plugin runs in: " OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS_OWN ", " \
+      OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS_CHAIN " or " OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS_POOL \
+      PHD_PLACE_MODE_NAME_SEPARATOR "<name>, never " OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS_AUTO) \
+    X(PLACE_REASON, "place-reason", "[a-z]+(?:-[a-z]+)*(?:" PHD_PLACE_REASON_VALUE_SEPARATOR "[^ ,]+)?", 0, \
+      "a word of PLUGIN_HOSTD_PROTOCOL_PLACEMENT_REASONS, and its value after '" PHD_PLACE_REASON_VALUE_SEPARATOR \
+      "' where the word has one") \
     X(AMOUNT, "amount", PHD_WORD_NONE "|[0-9]+", 0, "a whole amount (bytes), or " PHD_WORD_NONE " when there is none") \
     X(CORE, "core", PHD_WORD_NONE "|[0-9]+", 0, "an audio core, or " PHD_WORD_NONE " for a worker pinned to none") \
     X(NUMBER, "number", "-?[0-9]+(?:\\.[0-9]+)?(?:[eE][-+]?[0-9]+)?", 0, "a decimal number") \
@@ -1848,6 +1975,18 @@ static inline int phd_is_note_verb(const char *verb)
     X(PHD_VERB_ADD, "uri:word instance:int placement:placement ask:" PHD_ADD_ASK_TYPE) \
     X(PHD_VERB_ADD, "uri:word instance:int client:word ask:" PHD_ADD_ASK_TYPE) \
     X(PHD_VERB_ADD, "uri:word instance:int placement:placement client:word ask:" PHD_ADD_ASK_TYPE) \
+    X(PHD_VERB_ADD, "uri:word instance:int to:" PHD_ADD_TO " rack:uint") \
+    X(PHD_VERB_ADD, "uri:word instance:int to:" PHD_ADD_TO " rack:uint ask:" PHD_ADD_ASK_TYPE) \
+    X(PHD_VERB_ADD, "uri:word instance:int to:" PHD_ADD_TO " rack:uint client:word") \
+    X(PHD_VERB_ADD, "uri:word instance:int to:" PHD_ADD_TO " rack:uint client:word ask:" PHD_ADD_ASK_TYPE) \
+    X(PHD_VERB_ADD, "uri:word instance:int to:" PHD_ADD_TO " rack:uint place:place-keyed") \
+    X(PHD_VERB_ADD, "uri:word instance:int to:" PHD_ADD_TO " rack:uint place:place-keyed ask:" PHD_ADD_ASK_TYPE) \
+    X(PHD_VERB_ADD, "uri:word instance:int to:" PHD_ADD_TO " rack:uint place:place-keyed client:word") \
+    X(PHD_VERB_ADD, "uri:word instance:int to:" PHD_ADD_TO " rack:uint place:place-keyed client:word ask:" PHD_ADD_ASK_TYPE) \
+    X(PHD_VERB_ADD, "uri:word instance:int place:place-keyed") \
+    X(PHD_VERB_ADD, "uri:word instance:int place:place-keyed ask:" PHD_ADD_ASK_TYPE) \
+    X(PHD_VERB_ADD, "uri:word instance:int place:place-keyed client:word") \
+    X(PHD_VERB_ADD, "uri:word instance:int place:place-keyed client:word ask:" PHD_ADD_ASK_TYPE) \
     X(OMX_VERB_SUPERVISOR_RESET, "") \
     X(OMX_VERB_SUPERVISOR_RESET, "worker:worker") \
     X(OMX_VERB_SUPERVISOR_RESET, "target:" PHD_WORD_ALL) \
@@ -1863,7 +2002,9 @@ static inline int phd_is_note_verb(const char *verb)
     X("int", "3") X("uint", "2") X("hex", "0x28") X("word", "gain") X("worker", "w3") X("instances", "3,4") \
     X("instance-or-none", "8") X("status", "signal:11") X("suspect", "suspect:12") X("chain", "4.1") \
     X("reasons", "7:budget") X("placement", "own") X("member", "7" PHD_WORKER_PIN_REFUSED) X("worker-or-none", "w2") \
-    X("state", "up") X("place", "chain:4.1") X("amount", "1024") X("number", "-6.02") \
+    X("state", "up") X("place", "chain:4.1") X("place-mode", "pool:fx") X("place-keyed", "place=auto") \
+    X("rack-placement", "placement=chain") X("placed", "own") X("place-reason", "needs-isolation:2026-11-29") \
+    X("amount", "1024") X("number", "-6.02") \
     X("sha256", "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08") X("quoted", "\"/var/lib/x.json\"") X("quoted-escaped", "\"Sala \\\"A\\\" \\\\ 1\"") \
     X("key", "crashed") X("value", "0") X("line", "{\"name\":\"warm\"}") X("core", "2") \
     X("estimate-verdict", PHD_ESTIMATE_VERDICT_WARN) X("estimate-reason", PHD_ESTIMATE_REASON_RAM_UNKNOWN)
@@ -1886,6 +2027,8 @@ static inline int phd_is_note_verb(const char *verb)
     X("segments", "instance-list", ";", "", "a plan's segments, each its instances") \
     X("core-segments", "core-list", ";", "", "each segment's cores") \
     X("reason-list", "reason", ",", PHD_WORD_NONE, "each member's reason") \
+    X("place-reasons", "place-reason", PHD_PLACE_REASON_SEPARATOR, PHD_WORD_NONE, "the reasons of a placement") \
+    X("rack-members", "rack-member", ",", PHD_WORD_NONE, "a rack's members, in signal order") \
     X("marks", "mark", ";", PHD_WORD_NONE, "the marks of a curve, the bands a corrector planted, in band order") \
     X("member-codes", "member-code", ",", PHD_WORD_NONE, "each member with no figure: its position and its code") \
     X("history", "history-entry", ",", PHD_WORD_NONE "|" PHD_WORD_UNAVAILABLE, \
@@ -1902,6 +2045,8 @@ static inline int phd_is_note_verb(const char *verb)
       " state:state core:" PHD_WORD_NONE " pool:" PHD_WORKER_POOL_ON "|" PHD_WORKER_POOL_QUALIFIED \
       " place:place instances:members", "a worker of worker_list") \
     X("reason", ":", "instance:int reason:word", "a member and its reason") \
+    X("rack-member", PHD_RACK_MEMBER_SEPARATOR, "instance:uint request:place-mode placed:placed", \
+      "a member of a rack: its instance, the mode it asked for and the placement it runs in") \
     X("member-code", ":", "position:uint code:int", "a member's position in the line and its code") \
     X("layout", PHD_PIN_SCHEME_SEPARATOR, "scheme:word sha256:sha256", "a layout pin, <scheme>:<sha256>") \
     X("point", ",", "x:number y:number", "a point of a curve") \
@@ -1935,6 +2080,8 @@ static inline int phd_is_note_verb(const char *verb)
     X(OMX_VERB_HISTORY_GET, "0", "history:history") \
     X(OMX_VERB_PLAN, "0", "segments:segments cores:core-segments") \
     X(OMX_VERB_PLAN_GET, "0", "segments:segments reasons:reason-list cores:core-segments") \
+    X(OMX_VERB_PLACE, "0", "placement:placed reasons:place-reasons outcome:" PHD_PLACE_RESTART "|" PHD_PLACE_UNCHANGED) \
+    X(OMX_VERB_RACK_GET, "0", "placement:place-mode members:rack-members") \
     X(OMX_VERB_ESTIMATE, "0", "latency_frames:uint cpu_percent:number ram_bytes:amount workers:uint unknown_count:uint " \
       "unknown:member-codes ram_used_bytes:amount ram_added_bytes:amount ram_budget_bytes:amount ram_unknown_count:uint " \
       "verdict:estimate-verdict reason:estimate-reason") \
