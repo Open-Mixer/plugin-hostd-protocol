@@ -39,7 +39,7 @@ struct omx_host_verb {
 };
 #endif /* OMX_HOST_VERB_TYPES_H */
 
-/* PLUGIN_HOSTD_PROTOCOL_DAEMON_VERBS.workerList (contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json): The workers, one record each: <core> is always -: the setting placement pins a worker to the whole set of audio cores, never to one core of its own, so no worker has a core to report; <pool> is on for a worker started with the CLAP thread pool (the pin of its plugin carries pool=cores, and no other plugin shares the worker), qualified for every other. */
+/* PLUGIN_HOSTD_PROTOCOL_DAEMON_VERBS.workerList (contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json): The workers, one record each: <core> is always -: the setting placement pins a worker to the whole set of audio cores, never to one core of its own, so no worker has a core to report; <pool> is on for a worker started with the CLAP thread pool (the pin of a plugin it holds carries pool=cores, and it holds that plugin alone or as a member of a chain; a pool:<name> worker never), qualified for every other. */
 #define OMX_VERB_WORKER_LIST "worker_list"
 #define OMX_VERB_WORKER_LIST_FMT "worker_list"
 #define OMX_VERB_WORKER_LIST_REPLY "resp <n> <worker>:<pid>:<format>:<state>:<core>:<pool>:<place>:<i>,<i>,..."
@@ -135,7 +135,7 @@ struct omx_host_verb {
 #define OMX_VERB_LV2_WORKER_SET_CODES_COUNT 2u
 #define OMX_VERB_LV2_WORKER_SET_CODES_INIT { -901, -902 } /* reply.host.memory-allocation, reply.host.invalid-operation */
 
-/* PLUGIN_HOSTD_PROTOCOL_DAEMON_VERBS.chain (contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json): The instances, in this order, are one chain run in one worker: <chain> <instance> [<instance> ...]; a worker that runs chains in one client is sent the line with the members it holds. */
+/* PLUGIN_HOSTD_PROTOCOL_DAEMON_VERBS.chain (contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json): An alias of add ... to <chain> place=chain for one release, removed in plugin-hostd-protocol 0.23.0 (PHD_PLACEMENT_ALIASES): the instances, in this order, are one chain run in one worker: <chain> <instance> [<instance> ...]; a worker that runs chains in one client is sent the line with the members it holds. */
 #define OMX_VERB_CHAIN "chain"
 #define OMX_VERB_CHAIN_FMT "chain %i %i ..."
 #define OMX_VERB_CHAIN_REPLY "resp 0"
@@ -205,7 +205,7 @@ struct omx_host_verb {
 #define OMX_VERB_HISTORY_CLEAR_CODES_COUNT 4u
 #define OMX_VERB_HISTORY_CLEAR_CODES_INIT { -901, -902, -540, -541 } /* reply.host.memory-allocation, reply.host.invalid-operation, reply.plugin-hostd.durable-write-failed, reply.plugin-hostd.writer-queue-full */
 
-/* PLUGIN_HOSTD_PROTOCOL_DAEMON_VERBS.plan (contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json): The instances, in signal order, are planned into the fewest workers their pins and costs allow: <chain> <instance> [<instance> ...]. Each run of consecutive members that may share a worker becomes a chain of place chain:<chain>.<k>, the others stay alone in a worker of their own; the reply names the segments in order, the members of a segment joined by commas and the segments by semicolons, then the same with each member replaced by -, the core field, which the setting placement leaves empty because it pins a worker to the whole set of audio cores and not to one core. With the setting grouping off the plan is answered and kept, and nothing moves. */
+/* PLUGIN_HOSTD_PROTOCOL_DAEMON_VERBS.plan (contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json): An alias of add ... to <rack> place=auto for one release, removed in plugin-hostd-protocol 0.23.0 (PHD_PLACEMENT_ALIASES): The instances, in signal order, are planned into the fewest workers their pins and costs allow: <chain> <instance> [<instance> ...]. Each run of consecutive members that may share a worker becomes a chain of place chain:<chain>.<k>, the others stay alone in a worker of their own; the reply names the segments in order, the members of a segment joined by commas and the segments by semicolons, then the same with each member replaced by -, the core field, which the setting placement leaves empty because it pins a worker to the whole set of audio cores and not to one core. With the setting grouping off the plan is answered and kept, and nothing moves. */
 #define OMX_VERB_PLAN "plan"
 #define OMX_VERB_PLAN_FMT "plan %i %i ..."
 #define OMX_VERB_PLAN_REPLY "resp 0 <instance>,...;<instance>,...;... <core>,...;<core>,...;..."
@@ -246,6 +246,27 @@ struct omx_host_verb {
 #define OMX_VERB_DESCRIPTION_GET_REPLY "resp 0 <sha256> <format> <uri> <layer>"
 #define OMX_VERB_DESCRIPTION_GET_CODES_COUNT 4u
 #define OMX_VERB_DESCRIPTION_GET_CODES_INIT { -529, -530, -901, -902 } /* reply.plugin-hostd.descriptor-absent, reply.plugin-hostd.descriptor-pending, reply.host.memory-allocation, reply.host.invalid-operation */
+
+/* PLUGIN_HOSTD_PROTOCOL_DAEMON_VERBS.place (contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json): Move a running plugin: <instance> <mode>, the mode auto | own | chain | pool[:<name>], decided as add decides it, its state, ledger and links replayed where it lands. The reply names the placement, its reasons (PLUGIN_HOSTD_PROTOCOL_PLACEMENT_REASONS) and restart when the plugin was restarted to move, a short gap in its audio, or unchanged when it already ran there; the mode is kept as the member's request in its rack. -546 for a mode the qualification forbids, and nothing moves; -501 for chain of an instance in no rack. */
+#define OMX_VERB_PLACE "place"
+#define OMX_VERB_PLACE_FMT "place %i %s"
+#define OMX_VERB_PLACE_REPLY "resp 0 <placement> <reasons> <restart>"
+#define OMX_VERB_PLACE_CODES_COUNT 5u
+#define OMX_VERB_PLACE_CODES_INIT { -546, -501, -3, -901, -902 } /* reply.plugin-hostd.placement-refused, reply.plugin-hostd.placement-invalid, reply.host.instance-non-exists, reply.host.memory-allocation, reply.host.invalid-operation */
+
+/* PLUGIN_HOSTD_PROTOCOL_DAEMON_VERBS.rackSet (contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json): A rack's default placement: <rack> placement=<mode>, the mode of every later add to the rack that names no place= (reason rack-default); a member's own place= overrides it. A rack no line named has the default auto. */
+#define OMX_VERB_RACK_SET "rack_set"
+#define OMX_VERB_RACK_SET_FMT "rack_set %i %s"
+#define OMX_VERB_RACK_SET_REPLY "resp 0"
+#define OMX_VERB_RACK_SET_CODES_COUNT 2u
+#define OMX_VERB_RACK_SET_CODES_INIT { -901, -902 } /* reply.host.memory-allocation, reply.host.invalid-operation */
+
+/* PLUGIN_HOSTD_PROTOCOL_DAEMON_VERBS.rackGet (contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json): Read a rack back: <rack>, answered with its default placement, then its members in signal order, each <instance>/<request>/<placed>, joined by commas (- for none): the mode the add or place asked for, which is what persists in the rack (an explicit mode as it is, auto as auto, decided again when the rack is loaded), and the placement it runs in now. */
+#define OMX_VERB_RACK_GET "rack_get"
+#define OMX_VERB_RACK_GET_FMT "rack_get %i"
+#define OMX_VERB_RACK_GET_REPLY "resp 0 <placement> <instance>/<request>/<placed>,..."
+#define OMX_VERB_RACK_GET_CODES_COUNT 2u
+#define OMX_VERB_RACK_GET_CODES_INIT { -901, -902 } /* reply.host.memory-allocation, reply.host.invalid-operation */
 
 /* PLUGIN_HOSTD_PROTOCOL_LIBRARY_VERBS.hello (contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json): Open a session: <version> [<extension> ...], the protocol version the client speaks and the extensions it asks for. The reply is the daemon's protocol version and, of the extensions asked for, the ones it grants, in the order of PLUGIN_HOSTD_PROTOCOL_EXTENSIONS; an extension the daemon does not know is not granted and is no error. Each hello replaces what the one before it granted, and a new connection starts with none. -902 for a version that is not a whole number of 1 or more, and nothing changes. */
 #define OMX_VERB_HELLO "hello"
@@ -422,7 +443,7 @@ struct omx_host_verb {
 #define OMX_VERB_NOTE_OUT_DROPS_CODES_COUNT 1u
 #define OMX_VERB_NOTE_OUT_DROPS_CODES_INIT { -3 } /* reply.host.instance-non-exists */
 
-#define PLUGIN_HOSTD_PROTOCOL_HOST_VERB_COUNT 55u
+#define PLUGIN_HOSTD_PROTOCOL_HOST_VERB_COUNT 58u
 
 /* Every verb, in the order of its items, with what each host owes it. */
 static inline const struct omx_host_verb *plugin_hostd_protocol_host_verbs(void) {
@@ -457,6 +478,9 @@ static inline const struct omx_host_verb *plugin_hostd_protocol_host_verbs(void)
     { OMX_VERB_ESTIMATE, OMX_VERB_ESTIMATE_FMT, OMX_VERB_ESTIMATE_REPLY, { OMX_HOST_VERB_REQUIRED, OMX_HOST_VERB_UNSUPPORTED, OMX_HOST_VERB_UNSUPPORTED } },
     { OMX_VERB_NODE_LABEL, OMX_VERB_NODE_LABEL_FMT, OMX_VERB_NODE_LABEL_REPLY, { OMX_HOST_VERB_OPTIONAL, OMX_HOST_VERB_OPTIONAL, OMX_HOST_VERB_UNSUPPORTED } },
     { OMX_VERB_DESCRIPTION_GET, OMX_VERB_DESCRIPTION_GET_FMT, OMX_VERB_DESCRIPTION_GET_REPLY, { OMX_HOST_VERB_REQUIRED, OMX_HOST_VERB_UNSUPPORTED, OMX_HOST_VERB_UNSUPPORTED } },
+    { OMX_VERB_PLACE, OMX_VERB_PLACE_FMT, OMX_VERB_PLACE_REPLY, { OMX_HOST_VERB_REQUIRED, OMX_HOST_VERB_UNSUPPORTED, OMX_HOST_VERB_UNSUPPORTED } },
+    { OMX_VERB_RACK_SET, OMX_VERB_RACK_SET_FMT, OMX_VERB_RACK_SET_REPLY, { OMX_HOST_VERB_REQUIRED, OMX_HOST_VERB_UNSUPPORTED, OMX_HOST_VERB_UNSUPPORTED } },
+    { OMX_VERB_RACK_GET, OMX_VERB_RACK_GET_FMT, OMX_VERB_RACK_GET_REPLY, { OMX_HOST_VERB_REQUIRED, OMX_HOST_VERB_UNSUPPORTED, OMX_HOST_VERB_UNSUPPORTED } },
     { OMX_VERB_HELLO, OMX_VERB_HELLO_FMT, OMX_VERB_HELLO_REPLY, { OMX_HOST_VERB_OPTIONAL, OMX_HOST_VERB_OPTIONAL, OMX_HOST_VERB_UNSUPPORTED } },
     { OMX_VERB_PARAM_GET_MANY, OMX_VERB_PARAM_GET_MANY_FMT, OMX_VERB_PARAM_GET_MANY_REPLY, { OMX_HOST_VERB_OPTIONAL, OMX_HOST_VERB_OPTIONAL, OMX_HOST_VERB_UNSUPPORTED } },
     { OMX_VERB_PARAM_SET_MANY, OMX_VERB_PARAM_SET_MANY_FMT, OMX_VERB_PARAM_SET_MANY_REPLY, { OMX_HOST_VERB_OPTIONAL, OMX_HOST_VERB_OPTIONAL, OMX_HOST_VERB_UNSUPPORTED } },

@@ -159,6 +159,12 @@
     "reply.plugin-hostd.writer-queue-full": {
       "text": "Hi ha massa canvis esperant per desar-se i aquest no s'ha fet; espereu un moment i torneu-ho a provar.",
       "by": "human"
+    },
+    "reply.plugin-hostd.placement-refused": {
+      "text": "REBUTJAT: ubicació {mode}: el plugin requereix {required} ({reason}).",
+      "by": "machine",
+      "model": "draft-prose",
+      "source": "542eeb2304c20bbf7173601a4f6b0c1b416718f689c2599aad45e44c69758c75"
     }
   }
 }
