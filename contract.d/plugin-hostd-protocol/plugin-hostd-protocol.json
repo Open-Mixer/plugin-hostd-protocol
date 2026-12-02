@@ -4,7 +4,7 @@
   "x-omx-contract": "0.23",
   "info": {
     "title": "The words of the plugin-hostd protocol",
-    "version": "0.1.1",
+    "version": "0.1.2",
     "x-owner": "plugin-hostd-protocol",
     "x-stability": "experimental",
     "x-requires": [
@@ -2013,6 +2013,12 @@
             "title": "threadPool",
             "description": "its worker runs the CLAP thread pool: the plugin's pin grants it (pool=cores)",
             "x-code": 12
+          },
+          {
+            "const": "chain-refused",
+            "title": "chainRefused",
+            "description": "the rack's chain was asked for, and its worker would not run the plugin as a member (an instrument with no audio input, a plugin wider than the chain's walk): it runs own; :<code> the worker's answer. No safety conflict, so it is no refusal",
+            "x-code": 13
           }
         ]
       },
