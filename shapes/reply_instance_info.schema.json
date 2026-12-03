@@ -7,17 +7,17 @@
   "properties": {
     "worker": {
       "type": "string",
-      "pattern": "^w[0-9]+$",
-      "description": "The worker the instance lives on, w<k>."
+      "pattern": "^(?:-|w[0-9]+)$",
+      "description": "The worker the instance lives on, w<k>, or - for an instance no worker holds."
     },
     "pid": {
       "type": "integer",
-      "description": "The worker's process id."
+      "description": "The worker's process id, 0 for an instance no worker holds."
     },
     "state": {
       "type": "string",
-      "pattern": "^(?:up|starting|backoff|given-up)$",
-      "description": "The worker's state, a name of the table's worker_states."
+      "pattern": "^(?:up|starting|backoff|given-up|no-verdict|refused)$",
+      "description": "The worker's state, a name of the table's worker_states, or for an instance no worker holds (held bypassed while its plugin's check runs, R-112) a name of the table's instance_states."
     },
     "crashes": {
       "type": "integer",

@@ -55,6 +55,7 @@ for t in test-reply-shapes check-shapes-render; do
 done
 arm "a property dropped from a schema" test-reply-shapes shapes/reply_instance_info.schema.json '"crashes": {' '"crashes_": {' "are not the names ['worker', 'pid', 'state', 'crashes', 'quarantined']"
 arm "a state word the table does not declare" test-reply-shapes shapes/reply_instance_info.schema.json 'up|starting|backoff|given-up' 'up|starting|backoff|sleeping' "are not the table's worker_states"
+arm "a held instance's state the schema drops" test-reply-shapes shapes/reply_instance_info.schema.json 'given-up|no-verdict|refused' 'given-up|refused' "are not the table's worker_states and instance_states"
 arm "a schema left open" test-reply-shapes shapes/reply_hello.schema.json '"additionalProperties": false' '"additionalProperties": true' "FAIL hello: not closed (additionalProperties)"
 arm "a pid typed as a word" test-reply-shapes shapes/reply_instance_info.schema.json '"type": "integer"' '"type": "string"' "is not of type 'string' at pid"
 arm "a record key renamed" test-reply-shapes shapes/reply_worker_list.schema.json '"place": {' '"where": {' "FAIL worker_list.workers: not the record worker-record of the table"

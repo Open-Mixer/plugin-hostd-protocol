@@ -200,6 +200,15 @@ static void json(void)
     sep = ",\n";
     PHD_WORKER_STATES(X)
 #undef X
+    printf("\n  ],\n  \"instance_states\": [");
+    sep = "\n";
+#define X(id, name, meaning) \
+    printf("%s    {\"name\": \"%s\", \"meaning\": ", sep, name); \
+    jstr(meaning); \
+    printf("}"); \
+    sep = ",\n";
+    PHD_INSTANCE_STATES(X)
+#undef X
     printf("\n  ],\n  \"errors\": [");
     sep = "\n";
 #define X(id, resp, meaning) \

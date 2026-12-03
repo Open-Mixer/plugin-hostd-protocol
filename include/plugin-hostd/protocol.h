@@ -297,6 +297,24 @@ static inline int phd_has_display(void)
     X(BACKOFF, "backoff", "dead, waiting to be respawned") \
     X(GIVEN_UP, "given-up", "the storm bound is spent for its placement")
 
+/** @brief the state of an instance held bypassed while the check of its plugin runs, a name of PHD_INSTANCE_STATES */
+#define PHD_INSTANCE_STATE_NO_VERDICT "no-verdict"
+/** @brief the states of an instance no worker holds, as rows X(id, name, meaning): what instance_info answers in the
+ * place of a worker's state, with the worker - and the pid 0
+ *
+ * Under require_pins with pin_mode first-use an instance of a plugin with no verdict is held bypassed while its check
+ * runs (R-112): no worker holds it and its insert passes dry. A controller that connects late reads the reason here, not
+ * the qualify_requested event it missed. The names are the words of the plugin's verdict: no-verdict while it has none
+ * yet, the pin's refused when the check refused it.
+ *
+ * @param X the macro each row is passed to.
+ */
+#define PHD_INSTANCE_STATES(X) \
+    X(NO_VERDICT, PHD_INSTANCE_STATE_NO_VERDICT, "held bypassed while the check of its plugin runs: it goes live by " \
+      "itself once a verdict that admits it lands, or on the person's pin_accept") \
+    X(REFUSED, PHD_PIN_VERDICT_REFUSED, "held bypassed because the check refused its plugin: only the person's " \
+      "pin_accept loads it")
+
 /* ---------------------------------------------------------------- the probe output
  *
  * What plugin-hostd-probe writes about one plugin binary and one offer: facts only, no verdict. The document's schema
@@ -1015,7 +1033,9 @@ static inline int phd_pin_path_decode(const char *word, char *out, size_t size)
       "plugin no layer of the descriptions store holds, whatever ask_unknown says") \
     X(WORKER_LIST, OMX_VERB_WORKER_LIST, "", OMX_VERB_WORKER_LIST_REPLY, "the workers, one record each") \
     X(INSTANCE_INFO, OMX_VERB_INSTANCE_INFO, "<instance>", OMX_VERB_INSTANCE_INFO_REPLY, \
-      "where an instance lives and what it has cost") \
+      "where an instance lives and what it has cost; an instance no worker holds, held bypassed while the check of its " \
+      "plugin runs or because it refused it (R-112), is answered with the worker " PHD_WORD_NONE ", the pid 0 and a " \
+      "state of PHD_INSTANCE_STATES, never -503") \
     X(SUPERVISOR_RESET, OMX_VERB_SUPERVISOR_RESET, "[<worker> | " PHD_WORD_ALL "]", OMX_VERB_SUPERVISOR_RESET_REPLY, \
       "re-arm the storm bound and the backoff of a given-up placement") \
     X(QUARANTINE_CLEAR, OMX_VERB_QUARANTINE_CLEAR, "<instance> | " PHD_WORD_ALL, OMX_VERB_QUARANTINE_CLEAR_REPLY, \
@@ -1890,6 +1910,9 @@ static inline int phd_is_note_verb(const char *verb)
 #define PHD_STATE_ALTERNATIVE(id, name, meaning) name "|"
 /** @brief the pattern of the state type, written from PHD_WORKER_STATES: each name an alternative */
 #define PHD_STATE_PATTERN "(?:" PHD_WORKER_STATES(PHD_STATE_ALTERNATIVE) "(?!))"
+/** @brief the pattern of the instance-state type: a name of PHD_WORKER_STATES or of PHD_INSTANCE_STATES */
+#define PHD_INSTANCE_STATE_PATTERN \
+    "(?:" PHD_WORKER_STATES(PHD_STATE_ALTERNATIVE) PHD_INSTANCE_STATES(PHD_STATE_ALTERNATIVE) "(?!))"
 
 /** @brief how a worker ended, the third word of worker_died: exit:\<status\> or signal:\<number\> */
 #define PHD_EVENT_EXIT_PREFIX   "exit:"
@@ -1926,6 +1949,9 @@ static inline int phd_is_note_verb(const char *verb)
       "an instance a worker holds, followed by " PHD_WORKER_PIN_REFUSED " when the pins read again refuse its files") \
     X(WORKER_OR_NONE, "worker-or-none", PHD_WORD_NONE "|w[0-9]+", 0, "a worker, w<k>, or " PHD_WORD_NONE " for none") \
     X(STATE, "state", PHD_STATE_PATTERN, 0, "a worker's state, a name of PHD_WORKER_STATES") \
+    X(INSTANCE_STATE, "instance-state", PHD_INSTANCE_STATE_PATTERN, 0, \
+      "the state of an instance: its worker's, a name of PHD_WORKER_STATES, or for an instance no worker holds a name " \
+      "of PHD_INSTANCE_STATES") \
     X(PLACE, "place", PHD_PLACE_OWN "|" PHD_PLACE_DEFAULT "|" PHD_PLACE_POOL_PREFIX "[" PHD_POOL_NAME_CLASS "]{" \
       PHD_STR(PHD_POOL_NAME_MIN) "," PHD_STR(PHD_POOL_NAME_MAX) "}(?:" PHD_POOL_SIBLING_SEPARATOR "[0-9]+)?|" \
       PHD_PLACE_CHAIN_PREFIX "[0-9]+(?:\\" PHD_PLACE_PLAN_SEPARATOR "[0-9]+)?", 0, \
@@ -2002,7 +2028,7 @@ static inline int phd_is_note_verb(const char *verb)
     X("int", "3") X("uint", "2") X("hex", "0x28") X("word", "gain") X("worker", "w3") X("instances", "3,4") \
     X("instance-or-none", "8") X("status", "signal:11") X("suspect", "suspect:12") X("chain", "4.1") \
     X("reasons", "7:budget") X("placement", "own") X("member", "7" PHD_WORKER_PIN_REFUSED) X("worker-or-none", "w2") \
-    X("state", "up") X("place", "chain:4.1") X("place-mode", "pool:fx") X("place-keyed", "place=auto") \
+    X("state", "up") X("instance-state", PHD_INSTANCE_STATE_NO_VERDICT) X("place", "chain:4.1") X("place-mode", "pool:fx") X("place-keyed", "place=auto") \
     X("rack-placement", "placement=chain") X("placed", "own") X("place-reason", "needs-isolation:2026-11-29") \
     X("amount", "1024") X("number", "-6.02") \
     X("sha256", "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08") X("quoted", "\"/var/lib/x.json\"") X("quoted-escaped", "\"Sala \\\"A\\\" \\\\ 1\"") \
@@ -2065,7 +2091,7 @@ static inline int phd_is_note_verb(const char *verb)
  */
 #define PHD_REPLY_ARGS(X) \
     X(OMX_VERB_WORKER_LIST, "count", "workers:worker-record...") \
-    X(OMX_VERB_INSTANCE_INFO, "0", "worker:worker pid:int state:state crashes:uint quarantined:uint") \
+    X(OMX_VERB_INSTANCE_INFO, "0", "worker:worker-or-none pid:int state:instance-state crashes:uint quarantined:uint") \
     X(OMX_VERB_PIN_LAYOUT, "0", "layout:layout") \
     X(OMX_VERB_CHAIN_GET, "0", "worker:worker-or-none members:instance-list running:instance-list") \
     X(OMX_VERB_DESCRIPTOR_GET, "0", "path:quoted") \

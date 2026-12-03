@@ -1,3 +1,11 @@
+plugin-hostd-protocol (0.22.4) unstable; urgency=medium
+
+  * instance_info answers the state of an instance no worker holds: no-
+    verdict while its first-use check runs, refused when the check refused
+    it (PHD_INSTANCE_STATES, R-112, #221).
+
+ -- Pau Aliagas <linuxnow@gmail.com>  Thu, 03 Dec 2026 12:31:19 +0100
+
 plugin-hostd-protocol (0.22.3) unstable; urgency=medium
 
   * The protocol words the Zynthian smoke test needed: add_timeout_ms (adds
