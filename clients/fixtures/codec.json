@@ -126,6 +126,8 @@
     {"op": "read_reply", "in": ["worker_list", ["w1:4242:clap:up:-:qualified:pool:fx#2:7,8!", "w2:4243:lv2:backoff:-:on:chain:4.1:-"], 2], "expect": {"workers": [{"worker": "w1", "pid": 4242, "format": "clap", "state": "up", "core": "-", "pool": "qualified", "place": "pool:fx#2", "instances": ["7", "8!"]}, {"worker": "w2", "pid": 4243, "format": "lv2", "state": "backoff", "core": "-", "pool": "on", "place": "chain:4.1", "instances": []}]}},
     {"op": "read_reply", "in": ["worker_list", [], 0], "expect": {"workers": []}},
     {"op": "read_reply", "in": ["instance_info", ["w3", "4242", "given-up", "2", "1"], 0], "expect": {"worker": "w3", "pid": 4242, "state": "given-up", "crashes": 2, "quarantined": 1}},
+    {"op": "read_reply", "in": ["instance_info", ["-", "0", "no-verdict", "0", "0"], 0], "expect": {"worker": "-", "pid": 0, "state": "no-verdict", "crashes": 0, "quarantined": 0}},
+    {"op": "read_reply", "in": ["instance_info", ["-", "0", "refused", "0", "0"], 0], "expect": {"worker": "-", "pid": 0, "state": "refused", "crashes": 0, "quarantined": 0}},
     {"op": "read_reply", "in": ["plan_get", ["7,8;9", "7:budget,9:plan-refused:-501", "-,-;-"], 0], "expect": {"segments": [[7, 8], [9]], "reasons": [{"instance": 7, "reason": "budget"}, {"instance": 9, "reason": "plan-refused:-501"}], "cores": [[null, null], [null]]}},
     {"op": "read_reply", "in": ["plan", ["7,8;9", "2,-;3"], 0], "expect": {"segments": [[7, 8], [9]], "cores": [[2, null], [3]]}},
     {"op": "read_reply", "in": ["chain_get", ["-", "7,8", "-"], 0], "expect": {"worker": "-", "members": [7, 8], "running": []}},

@@ -9,7 +9,7 @@ arg_types, which may be a list (items of a type joined by a separator, or a none
 by a separator), or literal words a|b. One sample reply per form, written from its types, decodes into its names, and
 the prose layout names as many words as the form does. Planted faults must not decode: a record a field short, a list
 with another separator, a count that is not the number of words. The worker-state words a type spells are the
-table's worker_states."""
+table's worker_states, and instance_info's instance-state words those and the table's instance_states (R-112)."""
 import json
 import re
 import sys
@@ -142,6 +142,14 @@ def main():
     state_words = set(re.sub(r"^\(\?:|\)$", "", types.get("state", {}).get("pattern", "")).split("|")) - {"(?!)"}
     if types.get("state") and state_words != states:
         failures.append("the state type's words are not the table's worker_states %s" % sorted(states))
+    # the instance-state type's, instance_info's, are the worker states and the states of an instance no worker holds
+    held = {s["name"] for s in table.get("instance_states", [])}
+    instance_words = set(re.sub(r"^\(\?:|\)$", "", types.get("instance-state", {}).get("pattern", "")).split("|")) - {"(?!)"}
+    if not held:
+        failures.append("the table declares no instance_states (R-112)")
+    if types.get("instance-state") and instance_words != states | held:
+        failures.append("the instance-state type's words are not the table's worker_states and instance_states %s"
+                        % sorted(states | held))
     wl = next((c for c in ours if c["verb"] == "worker_list"), None)
     if wl and wl.get("reply_forms"):
         good = sample_reply(wl["reply_forms"][0], types)

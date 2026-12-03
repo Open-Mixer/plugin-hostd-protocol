@@ -124,14 +124,18 @@ def main():
             if p is None:
                 continue  # named above
             walk(p.get("items", {}) if longest["repeat"] and n == longest["names"][-1] else p, k, types, "%s.%s" % (v, n), failures)
-    # the worker states of the table are the words the state property takes
-    states = {s["name"] for s in table["worker_states"]}
+    # the worker states of the table are the words a worker's state property takes; instance_info's takes the instance
+    # states too, the state of an instance no worker holds (R-112)
+    worker_states = {s["name"] for s in table["worker_states"]}
+    instance_states = {s["name"] for s in table["instance_states"]}
     for v in ("instance_info", "worker_list"):
         s = schemas.get(v)
         if s:
             p = s["properties"]["state"] if v == "instance_info" else s["properties"]["workers"]["items"]["properties"]["state"]
+            states, named = (worker_states | instance_states, "worker_states and instance_states") if v == "instance_info" \
+                else (worker_states, "worker_states")
             if set(re.sub(r"^\^\(\?:|\)\$$", "", p["pattern"]).split("|")) != states:
-                failures.append("%s: the state words of %s are not the table's worker_states %s" % (v, p["pattern"], sorted(states)))
+                failures.append("%s: the state words of %s are not the table's %s %s" % (v, p["pattern"], named, sorted(states)))
     validators = {v: jsonschema.Draft202012Validator(s) for v, s in schemas.items()}
 
     def validate(v, line, what):
@@ -203,6 +207,7 @@ def main():
 
     plant("instance_info", "a pid that is a word", lambda d: d.update(pid="3"))
     plant("instance_info", "a state the table does not declare", lambda d: d.update(state="sleeping"))
+    plant("instance_info", "an instance no worker holds with a worker that is neither w<k> nor -", lambda d: d.update(worker="none"))
     plant("instance_info", "a key more", lambda d: d.update(extra=1))
     plant("instance_info", "a key less", lambda d: d.pop(list(d)[-1]))
     plant("worker_list", "a record a key short", lambda d: d["workers"][0].pop("place"))
