@@ -260,6 +260,10 @@
       },
       "minItems": 1
     },
+    "instance_states": {
+      "$ref": "#/properties/worker_states",
+      "description": "the states instance_info answers for an instance no worker holds (R-112), in the shape of worker_states"
+    },
     "errors": {
       "type": "array",
       "items": {
@@ -932,6 +936,7 @@
     "formats",
     "words",
     "worker_states",
+    "instance_states",
     "errors",
     "verbs",
     "instance_verbs",

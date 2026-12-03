@@ -356,6 +356,8 @@ def table():
         "placement": phd["placement"],
         "words": phd["words"],
         "worker_states": phd["worker_states"],
+        # the states instance_info answers for an instance no worker holds, held bypassed while its check runs (R-112)
+        "instance_states": phd["instance_states"],
         # the wire's constants (protocol_version, the version hello answers, among them), the words of a pin and the
         # LV2 workers lv2_worker_set names, as protocol.h declares them: a client reads them here and keeps no copy
         "constants": phd["constants"] + [message_max()],
