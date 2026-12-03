@@ -147,6 +147,8 @@ static void json(void)
     jstr(PHD_RACK_PLACEMENT_KEY);
     printf(",\n    \"rack_pool_prefix\": ");
     jstr(PHD_RACK_POOL_PREFIX);
+    printf(",\n    \"binary_pool_prefix\": ");
+    jstr(PHD_BINARY_POOL_PREFIX);
     printf(",\n    \"reasons\": [");
     sep = "";
 #define X(code, word, name) printf("%s", sep); jstr(word); sep = ", ";

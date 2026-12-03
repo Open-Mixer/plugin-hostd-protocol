@@ -169,6 +169,15 @@ static inline int phd_has_display(void)
 #define PHD_PLACE_MODE_NAME_SEPARATOR ":"
 /** @brief the name of the pool a bare pool mode of a rack opens: rack\<rack\> */
 #define PHD_RACK_POOL_PREFIX "rack"
+/** @brief the name of the pool auto opens for the instances of one plugin binary: bin\<key\>
+ *
+ * The key is PHD_BINARY_POOL_KEY_DIGITS lowercase hexadecimal digits of the binary's path as the daemon resolves it
+ * (realpath), FNV-1a 64; the instances of one file share one load of it and one entry.init in that worker (the reason
+ * shared-binary of PLUGIN_HOSTD_PROTOCOL_PLACEMENT_REASONS). A full one opens its sibling as any pool does.
+ */
+#define PHD_BINARY_POOL_PREFIX "bin"
+/** @brief the hexadecimal digits of a binary pool's key: bin\<key\> stays within PHD_POOL_NAME_MAX */
+#define PHD_BINARY_POOL_KEY_DIGITS 16
 /** @brief between a reason word and its value, needs-isolation:\<date\>, measured-cost:\<cost\> */
 #define PHD_PLACE_REASON_VALUE_SEPARATOR ":"
 /** @brief between the reasons of one reply */
