@@ -297,6 +297,8 @@ static inline int phd_has_display(void)
     X(BACKOFF, "backoff", "dead, waiting to be respawned") \
     X(GIVEN_UP, "given-up", "the storm bound is spent for its placement")
 
+/** @brief the state of an instance held bypassed while the check of its plugin runs, a name of PHD_INSTANCE_STATES */
+#define PHD_INSTANCE_STATE_NO_VERDICT "no-verdict"
 /** @brief the states of an instance no worker holds, as rows X(id, name, meaning): what instance_info answers in the
  * place of a worker's state, with the worker - and the pid 0
  *
@@ -307,7 +309,6 @@ static inline int phd_has_display(void)
  *
  * @param X the macro each row is passed to.
  */
-#define PHD_INSTANCE_STATE_NO_VERDICT "no-verdict"
 #define PHD_INSTANCE_STATES(X) \
     X(NO_VERDICT, PHD_INSTANCE_STATE_NO_VERDICT, "held bypassed while the check of its plugin runs: it goes live by " \
       "itself once a verdict that admits it lands, or on the person's pin_accept") \
