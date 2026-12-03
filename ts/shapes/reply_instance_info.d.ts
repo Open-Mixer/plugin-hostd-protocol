@@ -7,15 +7,15 @@
  */
 export interface InstanceInfoReply {
   /**
-   * The worker the instance lives on, w<k>.
+   * The worker the instance lives on, w<k>, or - for an instance no worker holds.
    */
   worker: string;
   /**
-   * The worker's process id.
+   * The worker's process id, 0 for an instance no worker holds.
    */
   pid: number;
   /**
-   * The worker's state, a name of the table's worker_states.
+   * The worker's state, a name of the table's worker_states, or for an instance no worker holds (held bypassed while its plugin's check runs, R-112) a name of the table's instance_states.
    */
   state: string;
   /**
