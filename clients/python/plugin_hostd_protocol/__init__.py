@@ -303,6 +303,7 @@ class PlacementReason:
     MEASURED_COST = "measured-cost"
     COST_UNKNOWN = "cost-unknown"
     THREAD_POOL = "thread-pool"
+    CHAIN_REFUSED = "chain-refused"
 # END GENERATED placement-words
 
 

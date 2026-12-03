@@ -103,6 +103,7 @@ export const PlacementReason = {
   measuredCost: 'measured-cost',
   costUnknown: 'cost-unknown',
   threadPool: 'thread-pool',
+  chainRefused: 'chain-refused',
 } as const;
 /** One word of PLUGIN_HOSTD_PROTOCOL_PLACEMENT_REASONS. */
 export type PlacementReasonWord = (typeof PlacementReason)[keyof typeof PlacementReason];

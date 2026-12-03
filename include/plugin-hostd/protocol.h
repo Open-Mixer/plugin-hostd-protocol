@@ -2379,6 +2379,12 @@ static inline int phd_is_note_verb(const char *verb)
 #define PHD_DEFAULT_READY_TIMEOUT_MS  5000
 /** @brief the default of the rpc_timeout_ms setting */
 #define PHD_DEFAULT_RPC_TIMEOUT_MS    5000
+/** @brief the default of the add_timeout_ms setting
+ *
+ * An add instantiates a plugin, which a parameter set does not: Guitarix GxDetune takes 16.4 s on a Pi 5 at 48 kHz and
+ * LSP Multi-Sampler x48 10.7 s (plugin-hostd#392), so the limit of an add is its own, with room for both.
+ */
+#define PHD_DEFAULT_ADD_TIMEOUT_MS    30000
 /** @brief the default of the backoff_base_ms setting */
 #define PHD_DEFAULT_BACKOFF_BASE_MS   250
 /** @brief the default of the backoff_max_ms setting */
@@ -2593,6 +2599,9 @@ static inline int phd_is_note_verb(const char *verb)
 #define PHD_CONF_INTS(X) \
     X(ready_timeout_ms, PHD_DEFAULT_READY_TIMEOUT_MS, "ms", "a worker that does not accept in this long is a failed spawn") \
     X(rpc_timeout_ms, PHD_DEFAULT_RPC_TIMEOUT_MS, "ms", "a silent worker gets SIGTERM after this long, SIGKILL 2 s later") \
+    X(add_timeout_ms, PHD_DEFAULT_ADD_TIMEOUT_MS, "ms", "an add, and its replay on a respawn, may take this long to " \
+      "instantiate the plugin before the worker counts as silent (rpc_timeout_ms is every other command's limit); the " \
+      "daemon answers nothing else meanwhile") \
     X(backoff_base_ms, PHD_DEFAULT_BACKOFF_BASE_MS, "ms", "respawn backoff, doubling per death in the window") \
     X(backoff_max_ms, PHD_DEFAULT_BACKOFF_MAX_MS, "ms", "the most a respawn backoff grows to") \
     X(storm_deaths, PHD_DEFAULT_STORM_DEATHS, "deaths", "deaths inside the window that end respawning of a placement") \
