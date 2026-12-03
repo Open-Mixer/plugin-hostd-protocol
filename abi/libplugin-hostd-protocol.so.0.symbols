@@ -34,6 +34,7 @@ socket_set_bind_address
 socket_set_idle_cb
 socket_set_idle_interval
 socket_set_receive_cb
+socket_set_wake
 socket_start
 str_duplicate
 strarr_join
