@@ -1,5 +1,5 @@
 Name: plugin-hostd-protocol
-Version: 0.22.2
+Version: 0.22.3
 Release: 1%{?dist}
 License: GPL-3.0-or-later
 Summary: The plugin-hostd protocol library, a superset of mod-host's text protocol
@@ -298,6 +298,11 @@ shows the English source sentence.
 # END langpacks
 
 %changelog
+* Thu Dec 03 2026 Pau Aliagas <linuxnow@gmail.com> - 0.22.3-1
+- The protocol words the Zynthian smoke test needed: add_timeout_ms (adds
+  and their replay may take 30 s) and the placement reason chain-refused (a
+  plugin the chain cannot hold runs on its own).
+
 * Mon Nov 30 2026 Pau Aliagas <linuxnow@gmail.com> - 0.22.2-1
 - The placement words of the owner's ruling of 2026-11-30: the modes auto,
   own, chain and pool[:<name>], the reasons a placement reply gives, the
