@@ -1,3 +1,10 @@
+plugin-hostd-protocol (0.22.6) unstable; urgency=medium
+
+  * The placement reason shared-binary (code 14) and the binary pool prefix
+    bin<key> (plugin-hostd#400).
+
+ -- Pau Aliagas <linuxnow@gmail.com>  Sat, 05 Dec 2026 18:17:25 +0100
+
 plugin-hostd-protocol (0.22.5) unstable; urgency=medium
 
   * The fuzz harness expects remote_page_get's escaped backslash, and the
