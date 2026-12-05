@@ -28,6 +28,8 @@
 #include <unistd.h>
 #include <pthread.h>
 #include <sys/socket.h>
+#include <sys/eventfd.h>
+#include <time.h>
 #include <netinet/in.h>
 
 #include "../include/socket.h"
@@ -619,6 +621,135 @@ static int run_idle_session(int port)
     return 0;
 }
 
+/* the wake session (socket_set_wake): the host's own descriptor and its next deadline, no interval */
+static int g_wake_fd = -1;
+static int g_wake_due_ms = -1;          /* what wake_due answers once, then -1: one deadline, then none */
+static int g_wake_idle_calls;
+static struct timespec g_wake_idle_at[8];
+
+static double ms_since(const struct timespec *from, const struct timespec *to)
+{
+    return (double)(to->tv_sec - from->tv_sec) * 1e3 + (double)(to->tv_nsec - from->tv_nsec) / 1e6;
+}
+
+static void wake_idle(void)
+{
+    uint64_t n;
+
+    if (g_wake_idle_calls < 8)
+        clock_gettime(CLOCK_MONOTONIC, &g_wake_idle_at[g_wake_idle_calls]);
+    g_wake_idle_calls++;
+    // the host takes its wake, as omx-clap-host's idle does: a descriptor left readable would wake the loop again
+    while (read(g_wake_fd, &n, sizeof(n)) == (ssize_t)sizeof(n))
+        ;
+}
+
+static int wake_due(void)
+{
+    const int due = g_wake_due_ms;
+
+    g_wake_due_ms = -1;
+    return due;
+}
+
+struct wake_client
+{
+    int port;
+    int wake_after_ms;                  /* when the client's side writes the host's descriptor, -1 never */
+    struct timespec woke;
+};
+
+/* a quiet controller for 300 ms; at wake_after_ms the host's descriptor is written, as its audio thread's waker does */
+static void *wake_client_thread(void *arg)
+{
+    struct wake_client *c = arg;
+    int fd = socket(AF_INET, SOCK_STREAM, 0);
+    struct sockaddr_in addr;
+    const uint64_t one = 1;
+
+    memset(&addr, 0, sizeof(addr));
+    addr.sin_family = AF_INET;
+    addr.sin_port = htons(c->port);
+    addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+    if (connect(fd, (struct sockaddr *)&addr, sizeof(addr)) < 0)
+    {
+        perror("connect");
+        g_failures++;
+        close(fd);
+        return NULL;
+    }
+    if (c->wake_after_ms >= 0)
+    {
+        usleep((useconds_t)c->wake_after_ms * 1000u);
+        clock_gettime(CLOCK_MONOTONIC, &c->woke);
+        if (write(g_wake_fd, &one, sizeof(one)) != (ssize_t)sizeof(one))
+            g_failures++;
+        usleep((useconds_t)(300 - c->wake_after_ms) * 1000u);
+    }
+    else
+        usleep(300000);
+    close(fd);
+    return NULL;
+}
+
+/* One quiet connection of 300 ms under socket_set_wake: `want` idle calls, the first `lo_ms` to `hi_ms` after `from` */
+static int wake_case(int port, const char *what, int wake_after_ms, int due_ms, int want, double lo_ms, double hi_ms)
+{
+    struct wake_client client = { port, wake_after_ms, { 0, 0 } };
+    struct timespec start;
+    pthread_t thread;
+    double at = -1.0;
+
+    if (socket_start(port, 0, TEST_BUFFER_SIZE) < 0)
+    {
+        printf("FAIL socket_start on port %i\n", port);
+        return 1;
+    }
+    g_wake_idle_calls = 0;
+    g_wake_due_ms = due_ms;
+    socket_set_idle_cb(wake_idle);
+    socket_set_wake(g_wake_fd, wake_due);
+    clock_gettime(CLOCK_MONOTONIC, &start);
+    pthread_create(&thread, NULL, wake_client_thread, &client);
+    socket_run(0);
+    pthread_join(thread, NULL);
+    socket_set_wake(-1, NULL);
+    socket_set_idle_cb(NULL);
+    socket_finish();
+
+    if (g_wake_idle_calls > 0)
+        at = ms_since(wake_after_ms >= 0 ? &client.woke : &start, &g_wake_idle_at[0]);
+    if (g_wake_idle_calls == want && (want == 0 || (at >= lo_ms && at <= hi_ms)))
+        printf("ok   %s: %d idle call(s) in 300 ms%s\n", what, g_wake_idle_calls, want ? "" : ", none periodic");
+    else
+    {
+        printf("FAIL %s: %d idle call(s) in 300 ms, the first %.1f ms after its cause; want %d, in %.0f..%.0f ms\n", what,
+               g_wake_idle_calls, at, want, lo_ms, hi_ms);
+        g_failures++;
+    }
+    return 0;
+}
+
+/* socket_set_wake: with neither an event nor a deadline the loop never calls the idle callback (no interval runs); a
+ * write of the wake descriptor calls it at once, and a deadline at its time, each once */
+static int run_wake_sessions(int port)
+{
+    int ret = 0;
+
+    g_wake_fd = eventfd(0, EFD_NONBLOCK | EFD_CLOEXEC);
+    if (g_wake_fd < 0)
+    {
+        perror("eventfd");
+        return 1;
+    }
+    ret |= wake_case(port, "wake: nothing to do", -1, -1, 0, 0.0, 0.0);
+    ret |= wake_case(port, "wake: the descriptor written at 100 ms", 100, -1, 1, 0.0, 5.0);
+    ret |= wake_case(port, "wake: a deadline 50 ms on", -1, 50, 1, 49.0, 60.0);
+    close(g_wake_fd);
+    g_wake_fd = -1;
+    return ret;
+}
+
 static int connect_port(int port)
 {
     int fd = socket(AF_INET, SOCK_STREAM, 0);
@@ -864,6 +995,8 @@ int main(void)
     if (run_feedback_session(port) != 0)
         return 1;
     if (run_idle_session(port) != 0)
+        return 1;
+    if (run_wake_sessions(port) != 0)
         return 1;
 
     const char *scenarios = getenv("HOST_SCENARIOS");
