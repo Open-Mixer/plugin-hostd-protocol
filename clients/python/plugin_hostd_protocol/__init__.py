@@ -304,6 +304,7 @@ class PlacementReason:
     COST_UNKNOWN = "cost-unknown"
     THREAD_POOL = "thread-pool"
     CHAIN_REFUSED = "chain-refused"
+    SHARED_BINARY = "shared-binary"
 # END GENERATED placement-words
 
 

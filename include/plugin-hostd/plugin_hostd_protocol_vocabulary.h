@@ -366,16 +366,17 @@
 #define OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENT_REASONS_COST_UNKNOWN "cost-unknown" ///< no cost was measured for it
 #define OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENT_REASONS_THREAD_POOL "thread-pool" ///< its worker runs the CLAP thread pool: the plugin's pin grants it (pool=cores)
 #define OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENT_REASONS_CHAIN_REFUSED "chain-refused" ///< the rack's chain was asked for, and its worker would not run the plugin as a member (an instrument with no audio input, a plugin wider than the chain's walk): it runs own; :\<code\> the worker's answer. No safety conflict, so it is no refusal
+#define OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENT_REASONS_SHARED_BINARY "shared-binary" ///< auto put the plugin in the shared worker of its binary, the pool bin\<key\>, beside the other instances of the same file auto placed there: one load and one entry.init of the file per worker; under auto only, for a plugin that may share a worker and would otherwise run in one of its own (no rack); never across a needs-isolation or not-qualified-shared verdict, a history or a cost-over
 /** The number of words of PLUGIN_HOSTD_PROTOCOL_PLACEMENT_REASONS. */
-#define OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENT_REASONS_COUNT 14u
+#define OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENT_REASONS_COUNT 15u
 /** The words of PLUGIN_HOSTD_PROTOCOL_PLACEMENT_REASONS in their declared order, as a C initializer list. */
-#define OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENT_REASONS_INIT { "person-choice", "rack-default", "no-rack", "pins-off", "pinned", "needs-isolation", "not-qualified-shared", "qualified-shared", "history", "cost-over", "measured-cost", "cost-unknown", "thread-pool", "chain-refused" }
+#define OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENT_REASONS_INIT { "person-choice", "rack-default", "no-rack", "pins-off", "pinned", "needs-isolation", "not-qualified-shared", "qualified-shared", "history", "cost-over", "measured-cost", "cost-unknown", "thread-pool", "chain-refused", "shared-binary" }
 /** Expands `X(code, "word", NAME)` once per word of PLUGIN_HOSTD_PROTOCOL_PLACEMENT_REASONS, in order, the code being its place in the order. The reasons a placement reply gives, under auto too, joined by commas, a value after a colon where the word says so (needs-isolation:\<date\>, measured-cost:\<cost\>). The first reasons say who chose (person-choice, rack-default, or none for auto), the next what the qualification store said. A controller shows them and writes no reason word of its own. */
 #define OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENT_REASONS(X) \
     X(0u, "person-choice", PERSON_CHOICE) X(1u, "rack-default", RACK_DEFAULT) X(2u, "no-rack", NO_RACK) X(3u, "pins-off", PINS_OFF) \
     X(4u, "pinned", PINNED) X(5u, "needs-isolation", NEEDS_ISOLATION) X(6u, "not-qualified-shared", NOT_QUALIFIED_SHARED) X(7u, "qualified-shared", QUALIFIED_SHARED) \
     X(8u, "history", HISTORY) X(9u, "cost-over", COST_OVER) X(10u, "measured-cost", MEASURED_COST) X(11u, "cost-unknown", COST_UNKNOWN) \
-    X(12u, "thread-pool", THREAD_POOL) X(13u, "chain-refused", CHAIN_REFUSED)
+    X(12u, "thread-pool", THREAD_POOL) X(13u, "chain-refused", CHAIN_REFUSED) X(14u, "shared-binary", SHARED_BINARY)
 
 /* PLUGIN_HOSTD_PROTOCOL_EXTENSIONS (contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json) */
 #define OMX_PLUGIN_HOSTD_PROTOCOL_EXTENSIONS_TAGS "tags" ///< request tags: a line may start with \@\<tag\>, and its answer then starts with the same \@\<tag\>
