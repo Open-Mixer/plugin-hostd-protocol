@@ -1,3 +1,10 @@
+plugin-hostd-protocol (0.22.5) unstable; urgency=medium
+
+  * The fuzz harness expects remote_page_get's escaped backslash, and the
+    docs workflow installs python3 for make docs-site (#234, #223).
+
+ -- Pau Aliagas <linuxnow@gmail.com>  Sat, 05 Dec 2026 10:51:39 +0000
+
 plugin-hostd-protocol (0.22.4) unstable; urgency=medium
 
   * instance_info answers the state of an instance no worker holds: no-

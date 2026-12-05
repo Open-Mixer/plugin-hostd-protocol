@@ -1,5 +1,5 @@
 Name: plugin-hostd-protocol
-Version: 0.22.4
+Version: 0.22.5
 Release: 1%{?dist}
 License: GPL-3.0-or-later
 Summary: The plugin-hostd protocol library, a superset of mod-host's text protocol
@@ -298,6 +298,10 @@ shows the English source sentence.
 # END langpacks
 
 %changelog
+* Sat Dec 05 2026 Pau Aliagas <linuxnow@gmail.com> - 0.22.5-1
+- The fuzz harness expects remote_page_get's escaped backslash, and the docs
+  workflow installs python3 for make docs-site (#234, #223).
+
 * Thu Dec 03 2026 Pau Aliagas <linuxnow@gmail.com> - 0.22.4-1
 - instance_info answers the state of an instance no worker holds: no-verdict
   while its first-use check runs, refused when the check refused it
