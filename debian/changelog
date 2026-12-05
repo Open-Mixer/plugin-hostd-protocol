@@ -1,3 +1,10 @@
+plugin-hostd-protocol (0.22.7) unstable; urgency=medium
+
+  * The socket loop's wake descriptor and next-deadline hook: the control
+    loop sleeps until there is work (#377).
+
+ -- Pau Aliagas <linuxnow@gmail.com>  Sat, 05 Dec 2026 19:27:51 +0100
+
 plugin-hostd-protocol (0.22.6) unstable; urgency=medium
 
   * The placement reason shared-binary (code 14) and the binary pool prefix
