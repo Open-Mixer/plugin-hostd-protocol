@@ -4,7 +4,7 @@
   "x-omx-contract": "0.23",
   "info": {
     "title": "The words of the plugin-hostd protocol",
-    "version": "0.1.2",
+    "version": "0.1.3",
     "x-owner": "plugin-hostd-protocol",
     "x-stability": "experimental",
     "x-requires": [
@@ -2019,6 +2019,12 @@
             "title": "chainRefused",
             "description": "the rack's chain was asked for, and its worker would not run the plugin as a member (an instrument with no audio input, a plugin wider than the chain's walk): it runs own; :<code> the worker's answer. No safety conflict, so it is no refusal",
             "x-code": 13
+          },
+          {
+            "const": "shared-binary",
+            "title": "sharedBinary",
+            "description": "auto put the plugin in the shared worker of its binary, the pool bin<key>, beside the other instances of the same file auto placed there: one load and one entry.init of the file per worker; under auto only, for a plugin that may share a worker and would otherwise run in one of its own (no rack); never across a needs-isolation or not-qualified-shared verdict, a history or a cost-over",
+            "x-code": 14
           }
         ]
       },

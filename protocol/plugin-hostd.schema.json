@@ -124,6 +124,9 @@
         "rack_pool_prefix": {
           "type": "string"
         },
+        "binary_pool_prefix": {
+          "type": "string"
+        },
         "reasons": {
           "type": "array",
           "items": {
@@ -202,6 +205,7 @@
         "place_key",
         "rack_placement_key",
         "rack_pool_prefix",
+        "binary_pool_prefix",
         "reasons",
         "reason_separator",
         "reason_value_separator",
