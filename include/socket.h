@@ -159,6 +159,21 @@ void socket_set_idle_cb(void (*idle_cb)(void));
  *     before this is called.
  */
 void socket_set_idle_interval(int interval_ms);
+/** @brief sets what socket_run waits on beside the command connection: the host's work, never a clock
+ *
+ * A host that knows when it has work sets this in place of an idle interval: socket_run then waits on the command
+ * connection and on wake_fd at once, for as long as next_due_ms says, and calls the idle callback when wake_fd is
+ * readable or that time has passed with no command. With nothing to do the loop sleeps until a command or a wake comes.
+ * The idle callback, not socket_run, takes what made wake_fd readable: one it leaves readable calls it again at once.
+ * The idle interval is not used while either is set. Not thread-safe: it sets unlocked globals. Not on Windows, where
+ * neither is read.
+ *
+ * @param wake_fd a descriptor that turns readable when the host has work (an eventfd, an epoll set), or -1 for none.
+ * @param next_due_ms the function socket_run asks, before each wait, for the milliseconds until the host's next
+ *     deadline: 0 or more waits that long at most, -1 (any negative) waits with no limit. NULL for no deadline.
+ * @post with wake_fd -1 and next_due_ms NULL, socket_run waits as socket_set_idle_interval says, as before this call.
+ */
+void socket_set_wake(int wake_fd, int (*next_due_ms)(void));
 /** @brief sends size bytes on a connection, in as many sends as it takes
  *
  * A connection that went away does not raise SIGPIPE where the system has MSG_NOSIGNAL. It keeps no state.
@@ -185,7 +200,8 @@ int socket_send_feedback(const char *buffer);
 /** @brief serves one controller, from its connection to its end
  *
  * It waits for a connection on the command port and then, when there is a feedback port, for one on it. A command ends
- * with a NUL; each is given to the receive callback, and the idle callback is called as socket_set_idle_cb says. A
+ * with a NUL; each is given to the receive callback, and the idle callback is called as socket_set_idle_cb and
+ * socket_set_wake say. A
  * last command the controller did not end is given too when it disconnects. It returns, both connections closed, when
  * the controller disconnects, when a command reaches SOCKET_MSG_MAX_SIZE, and after socket_finish; a host calls it
  * again for the next controller.
