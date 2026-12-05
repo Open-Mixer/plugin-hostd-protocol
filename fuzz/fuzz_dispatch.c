@@ -214,7 +214,7 @@ static int expected_reply(char *out, size_t size, char *const *w, unsigned n)
                 snprintf(out, size, "resp 0 0 \"\" \"\" - - - - - - - -");
         }
         else
-            snprintf(out, size, "resp 0 %i \"Main \\\"A\\\"\\\" \"Page\" gain - - - - - - -", page);
+            snprintf(out, size, "resp 0 %i \"Main \\\"A\\\"\\\\\" \"Page\" gain - - - - - - -", page);
     }
     else if (strcmp(w[0], "param_info") == 0 && n == 3)
     {
