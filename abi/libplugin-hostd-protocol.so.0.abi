@@ -120,7 +120,7 @@
     <elf-symbol name='__gmon_start__' type='no-type' binding='weak-binding' visibility='default-visibility' is-defined='no'/>
     <elf-symbol name='stderr' type='object-type' binding='global-binding' visibility='default-visibility' is-defined='no'/>
   </undefined-elf-variable-symbols>
-  <abi-instr address-size='64' path='src/host-curve.c' comp-dir-path='/var/home/pau/Devel/audio/wt/php-377-impl' language='LANG_C99'>
+  <abi-instr address-size='64' path='src/host-curve.c' comp-dir-path='/src/phdp-head' language='LANG_C99'>
     <class-decl name='HOST_CURVE_T' is-struct='yes' visibility='default' size-in-bits='64' filepath='include/host-dispatch.h' line='202' column='1' hash='7664387a4dca5902' id='type-id-1'>
       <data-member access='public' layout-offset-in-bits='0'>
         <var-decl name='sample_rate' type-id='type-id-2' visibility='default' filepath='include/host-dispatch.h' line='205' column='1'/>
@@ -264,7 +264,7 @@
       <return type-id='type-id-9'/>
     </function-type>
   </abi-instr>
-  <abi-instr address-size='64' path='src/host-dispatch.c' comp-dir-path='/var/home/pau/Devel/audio/wt/php-377-impl' language='LANG_C99'>
+  <abi-instr address-size='64' path='src/host-dispatch.c' comp-dir-path='/src/phdp-head' language='LANG_C99'>
     <array-type-def dimensions='1' type-id='type-id-24' size-in-bits='2048' hash='b1acd4e4c2ca8eab' id='type-id-25'>
       <subrange length='256' lower-bound='0' upper-bound='255' type-id='type-id-12' size-in-bits='64' is-anonymous='yes' hash='5cb16198282e86c6' id='type-id-26'/>
     </array-type-def>
@@ -502,7 +502,7 @@
       <return type-id='type-id-14'/>
     </function-type>
   </abi-instr>
-  <abi-instr address-size='64' path='src/host-scenario.c' comp-dir-path='/var/home/pau/Devel/audio/wt/php-377-impl' language='LANG_C99'>
+  <abi-instr address-size='64' path='src/host-scenario.c' comp-dir-path='/src/phdp-head' language='LANG_C99'>
     <array-type-def dimensions='1' type-id='type-id-69' size-in-bits='24576' hash='47589adb9d1ace21' id='type-id-70'>
       <subrange length='128' lower-bound='0' upper-bound='127' type-id='type-id-12' size-in-bits='64' is-anonymous='yes' hash='6d1a6a21feae6dd2' id='type-id-71'/>
     </array-type-def>
@@ -702,7 +702,7 @@
       <return type-id='type-id-9'/>
     </function-type>
   </abi-instr>
-  <abi-instr address-size='64' path='src/protocol.c' comp-dir-path='/var/home/pau/Devel/audio/wt/php-377-impl' language='LANG_C99'>
+  <abi-instr address-size='64' path='src/protocol.c' comp-dir-path='/src/phdp-head' language='LANG_C99'>
     <type-decl name='double' size-in-bits='64' hash='e9e9b320886d9aa6' id='type-id-6'/>
     <class-decl name='PROTO_T' is-struct='yes' visibility='default' size-in-bits='256' filepath='include/protocol.h' line='100' column='1' hash='69e946b11204761b' id='type-id-100'>
       <data-member access='public' layout-offset-in-bits='0'>
@@ -796,7 +796,7 @@
       <return type-id='type-id-67'/>
     </function-type>
   </abi-instr>
-  <abi-instr address-size='64' path='src/socket.c' comp-dir-path='/var/home/pau/Devel/audio/wt/php-377-impl' language='LANG_C99'>
+  <abi-instr address-size='64' path='src/socket.c' comp-dir-path='/src/phdp-head' language='LANG_C99'>
     <array-type-def dimensions='1' type-id='type-id-107' size-in-bits='1024' hash='25691de83619b29f' id='type-id-108'>
       <subrange length='16' lower-bound='0' upper-bound='15' type-id='type-id-12' size-in-bits='64' is-anonymous='yes' hash='6c35b1e999eba398' id='type-id-109'/>
     </array-type-def>
@@ -1130,7 +1130,7 @@
     <type-decl name='void' id='type-id-9'/>
     <pointer-type-def type-id='type-id-9' id='type-id-18'/>
   </abi-instr>
-  <abi-instr address-size='64' path='src/utils.c' comp-dir-path='/var/home/pau/Devel/audio/wt/php-377-impl' language='LANG_C99'>
+  <abi-instr address-size='64' path='src/utils.c' comp-dir-path='/src/phdp-head' language='LANG_C99'>
     <qualified-type-def type-id='type-id-101' const='yes' hash='2a879a2f2cae35b8' id='type-id-159'/>
     <function-decl name='getenv' filepath='/usr/include/stdlib.h' line='795' column='1' visibility='default' binding='global' size-in-bits='64' elf-symbol-id='getenv' hash='bac6a89264ba699c'>
       <parameter type-id='type-id-13'/>
