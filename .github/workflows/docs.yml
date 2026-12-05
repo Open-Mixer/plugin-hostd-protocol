@@ -15,4 +15,7 @@ permissions:
 jobs:
   docs:
     uses: Open-Mixer/.github/.github/workflows/docs-publish.yml@openmixer-v1
+    with:
+      # make docs-site runs tools/protocol-doc.py (check-protocol-doc) before doxygen; the image has no python3
+      apt: python3
     secrets: inherit
