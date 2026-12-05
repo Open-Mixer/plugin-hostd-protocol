@@ -33,6 +33,8 @@
 #else
 #include <sys/socket.h>
 #include <sys/select.h>
+#include <poll.h>
+#include <errno.h>
 #include <netinet/in.h>
 #include <arpa/inet.h>
 #define closesocket close
@@ -88,6 +90,8 @@ static int g_buffer_size;
 static void (*g_receive_cb)(msg_t *msg);
 static void (*g_idle_cb)(void);
 static int g_idle_interval_ms;
+static int g_wake_fd = -1;
+static int (*g_next_due_ms)(void);
 
 // called as each controller connects, and asked for what a feedback line starts with (session.h)
 void (*socket_session_start)(void);
@@ -340,6 +344,43 @@ void socket_set_idle_interval(int interval_ms)
     g_idle_interval_ms = interval_ms;
 }
 
+void socket_set_wake(int wake_fd, int (*next_due_ms)(void))
+{
+    g_wake_fd = wake_fd < 0 ? -1 : wake_fd;
+    g_next_due_ms = next_due_ms;
+}
+
+#ifndef _WIN32
+/* the host's wait (socket_set_wake): 1 when the command connection is readable, 0 when the idle callback ran (a wake,
+ * a deadline passed) or a signal cut the wait short, so the caller looks again */
+static int wait_for_work(SOCKET clientfd)
+{
+    struct pollfd p[2];
+    const int timeout = g_next_due_ms ? g_next_due_ms() : -1;
+    nfds_t n = 1;
+    int ready;
+
+    p[0].fd = clientfd;
+    p[0].events = POLLIN;
+    p[0].revents = 0;
+    if (g_wake_fd >= 0)
+    {
+        p[1].fd = g_wake_fd;
+        p[1].events = POLLIN;
+        p[1].revents = 0;
+        n = 2;
+    }
+    ready = poll(p, n, timeout < 0 ? -1 : timeout);
+    if (ready < 0)
+        return errno == EINTR ? 0 : 1;      // any other failure: the read that follows says it
+    // a command waiting goes first: the idle callback runs after it is read, as it always does
+    if (p[0].revents)
+        return 1;
+    if (g_idle_cb) g_idle_cb();
+    return 0;
+}
+#endif
+
 
 int socket_send(int destination, const char *buffer, int size)
 {
@@ -454,8 +495,14 @@ void socket_run(int exit_on_failure)
     while (g_serverfd != INVALID_SOCKET)
     {
 #ifndef _WIN32
+        /* a host that says when it has work: the idle callback runs for that work, and for nothing else */
+        if (g_wake_fd >= 0 || g_next_due_ms)
+        {
+            if (!wait_for_work(clientfd))
+                continue;
+        }
         /* with an idle interval, call the idle callback when no message arrives in it */
-        if (g_idle_interval_ms > 0)
+        else if (g_idle_interval_ms > 0)
         {
             fd_set readfds;
             struct timeval timeout;
