@@ -1557,7 +1557,7 @@
           {
             "const": "note_input",
             "title": "noteInput",
-            "description": "Whether the instance takes notes: the name of its note input on its worker's jack client, - for a plugin that takes none.",
+            "description": "Whether the instance takes notes: the name of its note input on its worker's jack client, or alsa-seq:<client>:<port>, the port of its own on the worker's ALSA sequencer client, when the worker reads MIDI 2.0 from the sequencer (omx-clap-host --ump-input=alsa, which then makes no jack note input), - for a plugin that takes none.",
             "x-code": 6,
             "x-format": "note_input %i",
             "x-reply": "resp 0 <port>",

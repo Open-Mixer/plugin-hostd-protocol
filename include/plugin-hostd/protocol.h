@@ -1423,7 +1423,9 @@ static inline int phd_pin_path_decode(const char *word, char *out, size_t size)
     X(PRESET_GET, OMX_VERB_PRESET_GET, "<instance> <index>", OMX_VERB_PRESET_GET_REPLY, NONE, \
       "one preset, 0 to count - 1: the key preset_load takes for it, and its name; -902 for an index that is not one") \
     X(NOTE_INPUT, OMX_VERB_NOTE_INPUT, "<instance>", "resp 0 <port | " PHD_NO_NOTE_INPUT ">", NONE, \
-      "whether the instance takes notes: the name of its note input on its worker's jack client, " PHD_NO_NOTE_INPUT \
+      "whether the instance takes notes: the name of its note input on its worker's jack client, or alsa-seq:<client>:<port>, " \
+      "the port of its own on the worker's ALSA sequencer client, when the worker reads MIDI 2.0 from the sequencer " \
+      "(omx-clap-host --ump-input=alsa, which then makes no jack note input); " PHD_NO_NOTE_INPUT \
       " for a plugin that takes none; " PHD_STR(OMX_REPLY_HOST_NOTES_BY_JACK_RESP) " for an instance of a worker that cannot say") \
     X(NOTE_ON, OMX_VERB_NOTE_ON, "<instance> <channel> <key> <velocity>", "resp 0", NONE, \
       "play a key: channel 0 to " PHD_STR(PHD_NOTE_CHANNEL_MAX) ", key 0 to " PHD_STR(PHD_NOTE_KEY_MAX) ", velocity 1 to " \
