@@ -352,7 +352,7 @@ struct omx_host_verb {
 #define OMX_VERB_CHAIN_EXPECT_CODES_COUNT 2u
 #define OMX_VERB_CHAIN_EXPECT_CODES_INIT { -1, -902 } /* reply.host.instance-invalid, reply.host.invalid-operation */
 
-/* PLUGIN_HOSTD_PROTOCOL_SHARED_VERBS.noteInput (contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json): Whether the instance takes notes: the name of its note input on its worker's jack client, - for a plugin that takes none. */
+/* PLUGIN_HOSTD_PROTOCOL_SHARED_VERBS.noteInput (contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json): Whether the instance takes notes: the name of its note input on its worker's jack client, or alsa-seq:<client>:<port>, the port of its own on the worker's ALSA sequencer client, when the worker reads MIDI 2.0 from the sequencer (omx-clap-host --ump-input=alsa, which then makes no jack note input), - for a plugin that takes none. */
 #define OMX_VERB_NOTE_INPUT "note_input"
 #define OMX_VERB_NOTE_INPUT_FMT "note_input %i"
 #define OMX_VERB_NOTE_INPUT_REPLY "resp 0 <port>"
