@@ -19,7 +19,7 @@ jobs:
   fedora-cells:
     # the schedule is the render check alone (#27)
     if: github.event_name != 'schedule'
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || vars.OMX_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
@@ -31,7 +31,7 @@ jobs:
   # wave is open), each with the runner of its own architecture: an amd64 container cannot install the arm64-only -dev
   # debs. It runs on the schedule too: the render reads its cells from here (served_render_ci's one exception, #27)
   checks:
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || vars.OMX_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 5
     outputs:
       rpm: ${{ steps.m.outputs.rpm }}
@@ -253,7 +253,7 @@ jobs:
     name: "ABI: types against the baseline (the baseline writer's libabigail)"
     # the schedule is the render check alone (#27)
     if: github.event_name != 'schedule'
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || vars.OMX_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 15
     container:
       image: fedora:45  # tool image: the libabigail that wrote the abi/ baseline: a tool artefact, not a release cell
