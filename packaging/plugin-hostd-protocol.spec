@@ -1,5 +1,5 @@
 Name: plugin-hostd-protocol
-Version: 0.22.7
+Version: 0.23.0
 Release: 1%{?dist}
 License: GPL-3.0-or-later
 Summary: The plugin-hostd protocol library, a superset of mod-host's text protocol
@@ -298,6 +298,10 @@ shows the English source sentence.
 # END langpacks
 
 %changelog
+* Tue Dec 08 2026 Pau Aliagas <linuxnow@gmail.com> - 0.23.0-1
+- Wave devel-wave-2026-12-07-n36, one train: Open-Mixer/plugin-hostd-
+  protocol #248
+
 * Sat Dec 05 2026 Pau Aliagas <linuxnow@gmail.com> - 0.22.7-1
 - The socket loop's wake descriptor and next-deadline hook: the control loop
   sleeps until there is work (#377).
