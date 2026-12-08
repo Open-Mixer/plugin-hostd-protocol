@@ -1,3 +1,4 @@
+preset_show 45 "\"g" => resp 0 "5\\"
 preset_show -5 "\"\\" => resp 0 !Ώ
 preset_show -032 > => resp 0 "/!"
 preset_show 0 !k! => resp 0
@@ -7,4 +8,3 @@ preset_show ː# => resp 0
 preset_show "" => resp 0
 preset_show "" => resp 0
 preset_show -85 !^ɻ => resp 0 ""
-preset_show !T => resp 0

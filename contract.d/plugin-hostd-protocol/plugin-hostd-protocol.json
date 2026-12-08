@@ -1032,9 +1032,9 @@
           {
             "const": "plan_get",
             "title": "planGet",
-            "description": "Read the last plan of a chain back: its segments as plan answered them, then the reason of each member that has one (a word of PLUGIN_HOSTD_GROUPING_REASONS, plan-refused followed by the refusal's number), instance:reason joined by commas, - for none, then the cores of the members as plan answers them.",
+            "description": "Read the last plan of a chain back: its segments as plan answered them, then the reason of each member that has one (a word of PLUGIN_HOSTD_GROUPING_REASONS, plan-refused followed by the refusal's number), instance:reason joined by commas, - for none, then the cores of the members as plan answers them. With no chain, the host-wide plan: one record per plan, <chain>:<planned>:<running>, the segments the plan gives now and the segments that run.",
             "x-code": 25,
-            "x-format": "plan_get %i",
+            "x-format": "plan_get ...",
             "x-reply": "resp 0 <instance>,...;<instance>,...;... <instance>:<reason>,... <core>,...;<core>,...;...",
             "x-codes": [
               {

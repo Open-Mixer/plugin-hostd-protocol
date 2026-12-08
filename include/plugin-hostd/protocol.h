@@ -1128,11 +1128,15 @@ static inline int phd_pin_path_decode(const char *word, char *out, size_t size)
       "made, -519 for one named twice, -520 for one in a chain " \
       "or in the plan of another chain, -501 for a segment no world can be built for or its worker refuses, -902 for a chain or an " \
       "instance that is not a number, or fewer than chain_members_min (" PHD_STR(PHD_CHAIN_MEMBERS_MIN) ") instances") \
-    X(PLAN_GET, OMX_VERB_PLAN_GET, "<chain>", OMX_VERB_PLAN_GET_REPLY, \
+    X(PLAN_GET, OMX_VERB_PLAN_GET, "[<chain>]", OMX_VERB_PLAN_GET_REPLY, \
       "read the last plan of a chain back: its segments as " OMX_VERB_PLAN " answered them, then the members that have " \
       "a reason, instance:reason joined by commas (" PHD_WORD_NONE " for none); the reasons are the words of " \
       "PLUGIN_HOSTD_GROUPING_REASONS (domain plugin-hostd/grouping), then the cores of the members as " OMX_VERB_PLAN " answers " \
-      "them; -532 for a chain no " OMX_VERB_PLAN " planned, -902 for a chain that is not a number") \
+      "them; -532 for a chain no " OMX_VERB_PLAN " planned, -902 for a chain that is not a number. With no chain, the " \
+      "host-wide plan: resp <n> and one record per plan, <chain>:<planned>:<running>, the segments the plan gives now " \
+      "(the live graph's when the daemon observes it, else the last " OMX_VERB_PLAN "'s) and the segments that run, members " \
+      "one worker's chain runs joined by commas; where the two differ the daemon would move members and, until a later " \
+      "slice of the planner moves running members, does not (resp 0 for no plan)") \
     X(PLAN_CLEAR, OMX_VERB_PLAN_CLEAR, "<chain>", OMX_VERB_PLAN_CLEAR_REPLY, \
       "forget the plan: each member goes to a worker of its own; -532 for a chain no " OMX_VERB_PLAN " planned") \
     X(PLACE, OMX_VERB_PLACE, "<instance> " PHD_PLACE_MODE_SYNTAX, OMX_VERB_PLACE_REPLY, \
@@ -2020,6 +2024,8 @@ static inline int phd_is_note_verb(const char *verb)
     X(OMX_VERB_SUPERVISOR_RESET, "") \
     X(OMX_VERB_SUPERVISOR_RESET, "worker:worker") \
     X(OMX_VERB_SUPERVISOR_RESET, "target:" PHD_WORD_ALL) \
+    X(OMX_VERB_PLAN_GET, "") \
+    X(OMX_VERB_PLAN_GET, "chain:int") \
     X(OMX_VERB_PROPERTY_SET, "instance:int symbol:word value:quoted-escaped")
 
 /** @brief an example word of each leaf type of PHD_ARG_TYPES, as rows X(name, example)
@@ -2082,14 +2088,16 @@ static inline int phd_is_note_verb(const char *verb)
     X("point", ",", "x:number y:number", "a point of a curve") \
     X("mark", ",", "freq:number depth:number q:number origin:word", \
       "a band a corrector planted: its frequency, depth, Q and omx-dsp's origin word") \
-    X("history-entry", "=", "key:key value:value", "a key=value of a history")
+    X("history-entry", "=", "key:key value:value", "a key=value of a history") \
+    X("plan-record", ":", "chain:uint planned:segments running:segments", \
+      "a plan of the host-wide plan_get: its chain, the segments it gives now and the segments that run")
 
 /** @brief the replies of this tree's verbs, typed and named (#19), as rows X(verb, resp, args)
  *
  * resp is 0, or count when the reply's number counts (the words a last repeated argument gives, when it has one); args
  * are written as PHD_EVENT_ARGS writes them, a last one name:type... repeated over the rest of the line.
  *
- * A verb has one row: one reply form.
+ * A verb has one row per reply form; a reader takes the form with the most arguments the words fit.
  *
  * @param X the macro each row is passed to.
  */
@@ -2110,6 +2118,7 @@ static inline int phd_is_note_verb(const char *verb)
     X(OMX_VERB_HISTORY_GET, "0", "history:history") \
     X(OMX_VERB_PLAN, "0", "segments:segments cores:core-segments") \
     X(OMX_VERB_PLAN_GET, "0", "segments:segments reasons:reason-list cores:core-segments") \
+    X(OMX_VERB_PLAN_GET, "count", "plans:plan-record...") \
     X(OMX_VERB_PLACE, "0", "placement:placed reasons:place-reasons outcome:" PHD_PLACE_RESTART "|" PHD_PLACE_UNCHANGED) \
     X(OMX_VERB_RACK_GET, "0", "placement:place-mode members:rack-members") \
     X(OMX_VERB_ESTIMATE, "0", "latency_frames:uint cpu_percent:number ram_bytes:amount workers:uint unknown_count:uint " \
