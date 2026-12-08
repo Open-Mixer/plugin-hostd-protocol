@@ -16,7 +16,7 @@ permissions:
 jobs:
   trigger-gate:
     name: only this workflow runs on a pull request
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || vars.OMX_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
@@ -34,7 +34,7 @@ jobs:
   # debian/control and the workflow install lines. Same openmixer-v1 ref as every shared action of this repository
   floors:
     name: no ceiling, no deps.txt
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || vars.OMX_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
@@ -69,7 +69,7 @@ jobs:
   # make, which reads omx-dsp at parse time
   served-floor:
     name: no package below the highest version the channel served it at
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || vars.OMX_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
