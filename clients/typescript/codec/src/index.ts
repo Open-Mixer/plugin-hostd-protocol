@@ -60,12 +60,12 @@ export const GroupingReason = {
   historyCrashed: 'history-crashed',
   historyXruns: 'history-xruns',
   costOver: 'cost-over',
+  sibling: 'sibling',
   formatMixed: 'format-mixed',
   groupFull: 'group-full',
   groupCost: 'group-cost',
   costAssumed: 'cost-assumed',
   noNeighbour: 'no-neighbour',
-  groupingOff: 'grouping-off',
   historyUnavailable: 'history-unavailable',
   planRefused: 'plan-refused',
 } as const;

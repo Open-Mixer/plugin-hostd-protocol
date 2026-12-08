@@ -952,18 +952,6 @@ static inline int phd_pin_path_decode(const char *word, char *out, size_t size)
     X(FIRST_USE, PHD_PIN_MODE_FIRST_USE, "add of a plugin with no pin records its pin, keeps it in the pin store and places " \
                               "the instance " PHD_PLACE_OWN "; a later change is refused until pin_accept")
 
-/** @brief the grouping setting that makes plan answer the plan it would make and apply none */
-#define PHD_GROUPING_OFF "off"
-/** @brief the grouping setting that makes plan apply its plan */
-#define PHD_GROUPING_ON  "on"
-/** @brief the grouping modes as rows X(id, name, meaning)
- *
- * @param X the macro each row is passed to.
- */
-#define PHD_GROUPING_MODES(X) \
-    X(OFF, PHD_GROUPING_OFF, OMX_VERB_PLAN " answers the plan it would make and applies none") \
-    X(ON, PHD_GROUPING_ON, OMX_VERB_PLAN " applies its plan")
-
 /** @brief the ask_unknown setting that asks when plugin-qualify-sync is on the path */
 #define PHD_ASK_UNKNOWN_AUTO "auto"
 /** @brief the ask_unknown setting that always asks */
@@ -1128,7 +1116,8 @@ static inline int phd_pin_path_decode(const char *word, char *out, size_t size)
       "placement did not pin (docs/placement.md). A chain planned again keeps the running " \
       "worker of every segment that did not change, and the daemon plans it again by itself when a member is " \
       "quarantined and, history_regroup_s after a death that split its group, to gather it. The plan numbers are its " \
-      "own, apart from chain's. While the setting grouping is off the plan is answered and kept for " OMX_VERB_PLAN_GET " and nothing moves. A segment " \
+      "own, apart from chain's. A member that takes no output of the one before it (an instrument or a source, by its " \
+      "descriptor) is a sibling: it starts a segment of its own and is never chained to the members before it. A segment " \
       "that cannot be formed refuses the whole plan with its own code, moves nothing and is told by " OMX_VERB_PLAN_GET \
       " as plan-refused:<code>. A segment its worker refuses, which is known only once it has moved, refuses the plan " \
       "with -501 too, and then every segment ends and each member runs in a worker of its own. -518 for an instance no add " \
@@ -2440,8 +2429,6 @@ static inline int phd_is_note_verb(const char *verb)
 #define PHD_DEFAULT_IDLE_MS           25
 /** @brief the default of the pool_max setting */
 #define PHD_DEFAULT_POOL_MAX          8
-/** @brief the default of the grouping setting */
-#define PHD_DEFAULT_GROUPING          PHD_GROUPING_OFF
 /** @brief the default of the ask_unknown setting: ask when plugin-qualify-sync is on the path */
 #define PHD_DEFAULT_ASK_UNKNOWN       PHD_ASK_UNKNOWN_AUTO
 /** @brief the default of the placement setting */
@@ -2592,9 +2579,6 @@ static inline int phd_is_note_verb(const char *verb)
     X(state_root, path, PHD_DEFAULT_STATE_ROOT, "XDG_RUNTIME_DIR", "the daemon's checkpoints and worker logs") \
     X(pin_mode, word, PHD_DEFAULT_PIN_MODE, "", "strict or first-use, while require_pins is 1: first-use records the pin " \
       "of a plugin on its first add, strict admits only a plugin the qualification store, a controller or pins_dir pinned") \
-    X(grouping, word, PHD_DEFAULT_GROUPING, "", "off or on: whether plan applies its plan (a run of consecutive members " \
-      "that may share a worker is declared as a chain), or only answers it; the default stays off until the benchmark " \
-      "has published a win") \
     X(bind_address, word, PHD_DEFAULT_BIND_ADDRESS, "", "the IPv4 address the command and feedback ports listen on: this " \
       "machine alone by default; 0.0.0.0 is every address of the machine, and a controller is not authenticated, so widen " \
       "it only on a network whose hosts are trusted; --bind-address overrides it") \
