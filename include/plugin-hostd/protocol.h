@@ -1110,12 +1110,16 @@ static inline int phd_pin_path_decode(const char *word, char *out, size_t size)
       "grouping-planner design note): the daemon decides, from the " \
       "pin and the cost of each, which runs of consecutive members share a worker. A run of two or more is declared " \
       "as a chain of place " PHD_PLACE_CHAIN_PREFIX "<chain>" PHD_PLACE_PLAN_SEPARATOR "<k>, k counting segments from 0; " \
-      "a member that shares with no neighbour is placed " PHD_PLACE_OWN ". The reply names the segments in order, " \
+      "a member that shares with no neighbour is placed " PHD_PLACE_OWN ". The plan is applied to the members that are " \
+      "not running (a worker of theirs is down: a replay after a crash or a restart); a member that runs is never moved, " \
+      "a segment that holds one is not formed and an old segment it runs in stays as it runs, and the daemon logs the " \
+      "plan beside what runs (planner design v2.1, slice (a): moving a running member is the migration of a later " \
+      "slice). The reply names the segments in order, " \
       "the members of one joined by commas and the segments by semicolons, then the cores: the segments again with " \
       "each member replaced by the audio core of the worker that runs it now, " PHD_WORD_NONE " for one the setting " \
       "placement did not pin (docs/placement.md). A chain planned again keeps the running " \
       "worker of every segment that did not change, and the daemon plans it again by itself when a member is " \
-      "quarantined and, history_regroup_s after a death that split its group, to gather it. The plan numbers are its " \
+      "quarantined and history_regroup_s after a death that split its group, by the same rule. The plan numbers are its " \
       "own, apart from chain's. A member that takes no output of the one before it (an instrument or a source, by its " \
       "descriptor) is a sibling: it starts a segment of its own and is never chained to the members before it. A segment " \
       "that cannot be formed refuses the whole plan with its own code, moves nothing and is told by " OMX_VERB_PLAN_GET \
@@ -2641,8 +2645,8 @@ static inline int phd_is_note_verb(const char *verb)
       "and at quit") \
     X(history_regroup_s, PHD_DEFAULT_HISTORY_REGROUP_S, "s", \
       "a plan whose group was split by a death that named no culprit is made again after this many seconds without " \
-      "another death of its members, and the members that share are gathered in a worker again; 0 never makes it again " \
-      "by itself") \
+      "another death of its members, by plan's rule: members that run are not moved, the plan is logged beside what " \
+      "runs; 0 never makes it again by itself") \
     X(ram_budget_mb, PHD_DEFAULT_RAM_BUDGET_MB, "MiB", "the memory this host gives its plugins, which estimate answers beside what they hold; 0 for no budget set") \
     X(group_max, PHD_DEFAULT_GROUP_MAX, "instances", "most members of one segment of a plan; 0 sets no limit") \
     X(group_cost_max, PHD_DEFAULT_GROUP_COST_MAX, "percent of a core", \
