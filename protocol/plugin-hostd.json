@@ -40,7 +40,7 @@
     "rack_placement_key": "placement=",
     "rack_pool_prefix": "rack",
     "binary_pool_prefix": "bin",
-    "reasons": ["person-choice", "rack-default", "no-rack", "pins-off", "pinned", "needs-isolation", "not-qualified-shared", "qualified-shared", "history", "cost-over", "measured-cost", "cost-unknown", "thread-pool", "chain-refused", "shared-binary"],
+    "reasons": ["person-choice", "rack-default", "no-rack", "pins-off", "pinned", "needs-isolation", "not-qualified-shared", "qualified-shared", "history", "cost-over", "measured-cost", "cost-unknown", "thread-pool", "chain-refused", "shared-binary", "sibling"],
     "reason_separator": ",",
     "reason_value_separator": ":",
     "restart": "restart",

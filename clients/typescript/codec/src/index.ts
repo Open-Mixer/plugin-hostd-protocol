@@ -105,6 +105,7 @@ export const PlacementReason = {
   threadPool: 'thread-pool',
   chainRefused: 'chain-refused',
   sharedBinary: 'shared-binary',
+  sibling: 'sibling',
 } as const;
 /** One word of PLUGIN_HOSTD_PROTOCOL_PLACEMENT_REASONS. */
 export type PlacementReasonWord = (typeof PlacementReason)[keyof typeof PlacementReason];

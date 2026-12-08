@@ -4,7 +4,7 @@
   "x-omx-contract": "0.23",
   "info": {
     "title": "The words of the plugin-hostd protocol",
-    "version": "0.1.3",
+    "version": "0.1.4",
     "x-owner": "plugin-hostd-protocol",
     "x-stability": "experimental",
     "x-requires": [
@@ -2025,6 +2025,12 @@
             "title": "sharedBinary",
             "description": "auto put the plugin in the shared worker of its binary, the pool bin<key>, beside the other instances of the same file auto placed there: one load and one entry.init of the file per worker; under auto only, for a plugin that may share a worker and would otherwise run in one of its own (no rack); never across a needs-isolation or not-qualified-shared verdict, a history or a cost-over",
             "x-code": 14
+          },
+          {
+            "const": "sibling",
+            "title": "sibling",
+            "description": "auto put the plugin in its rack's pool, pool:rack<rack>, one client of its own beside the other members: it takes no output of the member before it (its descriptor holds the instrument block, or no audio input of the main role), so a chain, which runs its members in series on one thread, would serialise what runs side by side. Under auto in a rack only, for a plugin no needs-isolation, not-qualified-shared, history or cost-over keeps own; its cost is never added to the rack's chain. A person's chain stands (a layer is a chain of siblings asked for)",
+            "x-code": 15
           }
         ]
       },

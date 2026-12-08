@@ -305,6 +305,7 @@ class PlacementReason:
     THREAD_POOL = "thread-pool"
     CHAIN_REFUSED = "chain-refused"
     SHARED_BINARY = "shared-binary"
+    SIBLING = "sibling"
 # END GENERATED placement-words
 
 
