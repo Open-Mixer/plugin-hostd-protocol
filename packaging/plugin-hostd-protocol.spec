@@ -1,6 +1,6 @@
 Name: plugin-hostd-protocol
 Version: 0.22.7
-Release: 1%{?dist}
+Release:        %{?omx_build}%{!?omx_build:1}%{?dist}
 License: GPL-3.0-or-later
 Summary: The plugin-hostd protocol library, a superset of mod-host's text protocol
 URL: https://github.com/Open-Mixer/plugin-hostd-protocol
