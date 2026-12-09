@@ -629,7 +629,8 @@ static inline int phd_pool_name_valid(const char *name)
                               "descriptor (panel): the scanner refused the plugin, made no dump or no panel, or is not " \
                               "installed; the add it ran for stands, and stderr and the scan's log say why. The next add " \
                               "scans again") \
-    X(NO_SUCH_PLAN, OMX_REPLY_PLUGIN_HOSTD_NO_SUCH_PLAN_RESP, OMX_VERB_PLAN_GET " or " OMX_VERB_PLAN_CLEAR " of a chain no " OMX_VERB_PLAN " planned") \
+    X(NO_SUCH_PLAN, OMX_REPLY_PLUGIN_HOSTD_NO_SUCH_PLAN_RESP, OMX_VERB_PLAN_GET " of a chain no " OMX_VERB_PLAN " planned and " \
+      "no auto add placed, or " OMX_VERB_PLAN_CLEAR " of a chain no " OMX_VERB_PLAN " planned") \
     X(NO_RECORD, OMX_REPLY_PLUGIN_HOSTD_NO_RECORD_RESP, "a member of " OMX_VERB_ESTIMATE " that no qualification record " \
                  "names: never a reply, the code of the member in the reply's list") \
     X(NO_CELL, OMX_REPLY_PLUGIN_HOSTD_NO_CELL_RESP, "a member of " OMX_VERB_ESTIMATE " whose qualification records hold no " \
@@ -1148,9 +1149,13 @@ static inline int phd_pin_path_decode(const char *word, char *out, size_t size)
       "read the last plan of a chain back: its segments as " OMX_VERB_PLAN " answered them, then the members that have " \
       "a reason, instance:reason joined by commas (" PHD_WORD_NONE " for none); the reasons are the words of " \
       "PLUGIN_HOSTD_GROUPING_REASONS (domain plugin-hostd/grouping), then the cores of the members as " OMX_VERB_PLAN " answers " \
-      "them; -532 for a chain no " OMX_VERB_PLAN " planned, -902 for a chain that is not a number. With no chain, the " \
-      "host-wide plan: resp <n> and one record per plan, <chain>:<planned>:<running>, the segments the plan gives now " \
-      "(the live graph's when the daemon observes it, else the last " OMX_VERB_PLAN "'s) and the segments that run, members " \
+      "them. A rack whose chain an add with auto placed (a packed worker's racks among them) is a chain the planner " \
+      "placed and answers the same way: its members in signal order joined where one chain holds them, the reasons the " \
+      "planner gives them, their cores. -532 for a chain no " OMX_VERB_PLAN " planned and no auto add placed, -902 for a " \
+      "chain that is not a number. With no chain, the host-wide plan: resp <n> and one record per chain the planner " \
+      "placed, in the order of their numbers, <chain>:<planned>:<running>, the segments the plan gives now " \
+      "(the live graph's when the daemon observes it, else the last " OMX_VERB_PLAN "'s; a rack's as its adds placed it) " \
+      "and the segments that run, members " \
       "one worker's chain runs joined by commas; where the two differ the daemon would move members and, until a later " \
       "slice of the planner moves running members, does not (resp 0 for no plan)") \
     X(PLAN_CLEAR, OMX_VERB_PLAN_CLEAR, "<chain>", OMX_VERB_PLAN_CLEAR_REPLY, \
