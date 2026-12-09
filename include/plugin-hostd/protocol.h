@@ -101,6 +101,13 @@ static inline int phd_has_display(void)
 #define PHD_LINE_WORDS_MAX       64
 /** @brief the fewest members of a chain: a chain of one is valid */
 #define PHD_CHAIN_MEMBERS_MIN    1
+/** @brief the most chains one worker process runs when the planner packs chains with no crash history together
+ *
+ * The planner design v2.1 section 1 (owner ruling 2026-12-08): a plugin with crash history on this host class gets a
+ * worker of its own; chains whose plugins have none share a worker up to this many, so one crash re-racks at most this
+ * many channels (128 channels, at least 16 workers). The console's pool cap is the same number.
+ */
+#define PHD_WORKER_CHAINS_CEILING 8
 
 /** @brief the constants above as rows X(name, value, unit, meaning), for the generators of the docs
  *
@@ -117,7 +124,10 @@ static inline int phd_has_display(void)
     X(line_words_max, PHD_LINE_WORDS_MAX, "words", \
       "the words of one command line the daemon reads, the verb included; a word past them is not read") \
     X(chain_members_min, PHD_CHAIN_MEMBERS_MIN, "instances", \
-      "the fewest members of a chain: a chain of one is valid, so one isolated plugin is a chain like any other")
+      "the fewest members of a chain: a chain of one is valid, so one isolated plugin is a chain like any other") \
+    X(worker_chains_ceiling, PHD_WORKER_CHAINS_CEILING, "chains", \
+      "the most chains one worker runs when the planner packs chains with no crash history together; a plugin with " \
+      "crash history gets a worker of its own")
 
 /* ---------------------------------------------------------------- placement */
 
@@ -133,6 +143,10 @@ static inline int phd_has_display(void)
  * (#348).
  */
 #define PHD_PLACE_CHAIN_PREFIX  "chain:"
+/** @brief the prefix of the place of a packed worker in worker_list, pack:\<k\>: the planner's worker that runs
+ * several chains, one JACK client each (the planner design v2.1 slice (b)); k is the daemon's, never a controller's
+ */
+#define PHD_PLACE_PACK_PREFIX   "pack:"
 /** @brief the separator in the place of the worker of segment k of a plan, chain:\<plan\>.\<k\>
  *
  * k counts from 0 in the plan's order; only plan puts instances there, and the plan's number is its own, apart from the
@@ -1028,7 +1042,9 @@ static inline int phd_pin_path_decode(const char *word, char *out, size_t size)
       "alone; a token after the instance that is not a placement is the jack client name; a last word " PHD_ADD_ASK \
       " or " PHD_ADD_NO_ASK " asks, or does not ask, for that add, for the qualification and the description of a " \
       "plugin no layer of the descriptions store holds, whatever ask_unknown says") \
-    X(WORKER_LIST, OMX_VERB_WORKER_LIST, "", OMX_VERB_WORKER_LIST_REPLY, "the workers, one record each") \
+    X(WORKER_LIST, OMX_VERB_WORKER_LIST, "", OMX_VERB_WORKER_LIST_REPLY, "the workers, one record each; a packed worker's place is " \
+      PHD_PLACE_PACK_PREFIX "<k> (the chains of several racks that auto placed, one client each, at most " \
+      PHD_STR(PHD_WORKER_CHAINS_CEILING) "), and its instances are those of every chain it runs") \
     X(INSTANCE_INFO, OMX_VERB_INSTANCE_INFO, "<instance>", OMX_VERB_INSTANCE_INFO_REPLY, \
       "where an instance lives and what it has cost; an instance no worker holds, held bypassed while the check of its " \
       "plugin runs or because it refused it (R-112), is answered with the worker " PHD_WORD_NONE ", the pid 0 and a " \
@@ -1962,9 +1978,10 @@ static inline int phd_is_note_verb(const char *verb)
       "of PHD_INSTANCE_STATES") \
     X(PLACE, "place", PHD_PLACE_OWN "|" PHD_PLACE_DEFAULT "|" PHD_PLACE_POOL_PREFIX "[" PHD_POOL_NAME_CLASS "]{" \
       PHD_STR(PHD_POOL_NAME_MIN) "," PHD_STR(PHD_POOL_NAME_MAX) "}(?:" PHD_POOL_SIBLING_SEPARATOR "[0-9]+)?|" \
-      PHD_PLACE_CHAIN_PREFIX "[0-9]+(?:\\" PHD_PLACE_PLAN_SEPARATOR "[0-9]+)?", 0, \
-      "where a worker runs: a placement, a full pool's sibling <name>" PHD_POOL_SIBLING_SEPARATOR "<n>, or a plan's " \
-      "segment chain:<plan>" PHD_PLACE_PLAN_SEPARATOR "<k>") \
+      PHD_PLACE_CHAIN_PREFIX "[0-9]+(?:\\" PHD_PLACE_PLAN_SEPARATOR "[0-9]+)?|" PHD_PLACE_PACK_PREFIX "[0-9]+", 0, \
+      "where a worker runs: a placement, a full pool's sibling <name>" PHD_POOL_SIBLING_SEPARATOR "<n>, a plan's " \
+      "segment chain:<plan>" PHD_PLACE_PLAN_SEPARATOR "<k>, or a packed worker pack:<k> that runs the chains of several " \
+      "racks, one client each") \
     X(PLACE_MODE, "place-mode", PHD_PLACE_MODE_PATTERN, 0, "a placement mode, " PHD_PLACE_MODE_SYNTAX) \
     X(PLACE_KEYED, "place-keyed", PHD_PLACE_KEY PHD_PLACE_MODE_PATTERN, 0, \
       "add's placement, " PHD_PLACE_KEY "<mode>, the mode " PHD_PLACE_MODE_SYNTAX) \
