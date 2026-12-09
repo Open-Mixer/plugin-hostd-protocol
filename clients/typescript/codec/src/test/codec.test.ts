@@ -173,8 +173,8 @@ describe("the grouping reasons are constants of the reader, held to the golden 1
     assert.deepEqual(Object.values(GroupingReason).sort(), GOLDEN.map(([, word]) => word).sort());
   });
 
-  it('spells the two a controller branches on', () => {
-    assert.equal(GroupingReason.groupingOff, 'grouping-off');
+  it('spells the two a controller branches on (sibling, plan-refused)', () => {
+    assert.equal(GroupingReason.sibling, 'sibling');
     assert.equal(GroupingReason.planRefused, 'plan-refused');
   });
 });

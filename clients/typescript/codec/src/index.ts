@@ -60,12 +60,12 @@ export const GroupingReason = {
   historyCrashed: 'history-crashed',
   historyXruns: 'history-xruns',
   costOver: 'cost-over',
+  sibling: 'sibling',
   formatMixed: 'format-mixed',
   groupFull: 'group-full',
   groupCost: 'group-cost',
   costAssumed: 'cost-assumed',
   noNeighbour: 'no-neighbour',
-  groupingOff: 'grouping-off',
   historyUnavailable: 'history-unavailable',
   planRefused: 'plan-refused',
 } as const;
@@ -105,6 +105,7 @@ export const PlacementReason = {
   threadPool: 'thread-pool',
   chainRefused: 'chain-refused',
   sharedBinary: 'shared-binary',
+  sibling: 'sibling',
 } as const;
 /** One word of PLUGIN_HOSTD_PROTOCOL_PLACEMENT_REASONS. */
 export type PlacementReasonWord = (typeof PlacementReason)[keyof typeof PlacementReason];

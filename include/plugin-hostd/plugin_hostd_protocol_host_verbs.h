@@ -212,9 +212,9 @@ struct omx_host_verb {
 #define OMX_VERB_PLAN_CODES_COUNT 6u
 #define OMX_VERB_PLAN_CODES_INIT { -518, -519, -520, -501, -901, -902 } /* reply.plugin-hostd.chain-unknown-instance, reply.plugin-hostd.chain-duplicate, reply.plugin-hostd.chain-instance-busy, reply.plugin-hostd.placement-invalid, reply.host.memory-allocation, reply.host.invalid-operation */
 
-/* PLUGIN_HOSTD_PROTOCOL_DAEMON_VERBS.planGet (contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json): Read the last plan of a chain back: its segments as plan answered them, then the reason of each member that has one (a word of PLUGIN_HOSTD_GROUPING_REASONS, plan-refused followed by the refusal's number), instance:reason joined by commas, - for none, then the cores of the members as plan answers them. */
+/* PLUGIN_HOSTD_PROTOCOL_DAEMON_VERBS.planGet (contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json): Read the last plan of a chain back: its segments as plan answered them, then the reason of each member that has one (a word of PLUGIN_HOSTD_GROUPING_REASONS, plan-refused followed by the refusal's number), instance:reason joined by commas, - for none, then the cores of the members as plan answers them. With no chain, the host-wide plan: one record per plan, <chain>:<planned>:<running>, the segments the plan gives now and the segments that run. */
 #define OMX_VERB_PLAN_GET "plan_get"
-#define OMX_VERB_PLAN_GET_FMT "plan_get %i"
+#define OMX_VERB_PLAN_GET_FMT "plan_get ..."
 #define OMX_VERB_PLAN_GET_REPLY "resp 0 <instance>,...;<instance>,...;... <instance>:<reason>,... <core>,...;<core>,...;..."
 #define OMX_VERB_PLAN_GET_CODES_COUNT 3u
 #define OMX_VERB_PLAN_GET_CODES_INIT { -532, -901, -902 } /* reply.plugin-hostd.no-such-plan, reply.host.memory-allocation, reply.host.invalid-operation */

@@ -261,12 +261,12 @@ class GroupingReason:
     HISTORY_CRASHED = "history-crashed"
     HISTORY_XRUNS = "history-xruns"
     COST_OVER = "cost-over"
+    SIBLING = "sibling"
     FORMAT_MIXED = "format-mixed"
     GROUP_FULL = "group-full"
     GROUP_COST = "group-cost"
     COST_ASSUMED = "cost-assumed"
     NO_NEIGHBOUR = "no-neighbour"
-    GROUPING_OFF = "grouping-off"
     HISTORY_UNAVAILABLE = "history-unavailable"
     PLAN_REFUSED = "plan-refused"
 
@@ -305,6 +305,7 @@ class PlacementReason:
     THREAD_POOL = "thread-pool"
     CHAIN_REFUSED = "chain-refused"
     SHARED_BINARY = "shared-binary"
+    SIBLING = "sibling"
 # END GENERATED placement-words
 
 

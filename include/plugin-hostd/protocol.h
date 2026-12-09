@@ -952,18 +952,6 @@ static inline int phd_pin_path_decode(const char *word, char *out, size_t size)
     X(FIRST_USE, PHD_PIN_MODE_FIRST_USE, "add of a plugin with no pin records its pin, keeps it in the pin store and places " \
                               "the instance " PHD_PLACE_OWN "; a later change is refused until pin_accept")
 
-/** @brief the grouping setting that makes plan answer the plan it would make and apply none */
-#define PHD_GROUPING_OFF "off"
-/** @brief the grouping setting that makes plan apply its plan */
-#define PHD_GROUPING_ON  "on"
-/** @brief the grouping modes as rows X(id, name, meaning)
- *
- * @param X the macro each row is passed to.
- */
-#define PHD_GROUPING_MODES(X) \
-    X(OFF, PHD_GROUPING_OFF, OMX_VERB_PLAN " answers the plan it would make and applies none") \
-    X(ON, PHD_GROUPING_ON, OMX_VERB_PLAN " applies its plan")
-
 /** @brief the ask_unknown setting that asks when plugin-qualify-sync is on the path */
 #define PHD_ASK_UNKNOWN_AUTO "auto"
 /** @brief the ask_unknown setting that always asks */
@@ -1122,24 +1110,33 @@ static inline int phd_pin_path_decode(const char *word, char *out, size_t size)
       "grouping-planner design note): the daemon decides, from the " \
       "pin and the cost of each, which runs of consecutive members share a worker. A run of two or more is declared " \
       "as a chain of place " PHD_PLACE_CHAIN_PREFIX "<chain>" PHD_PLACE_PLAN_SEPARATOR "<k>, k counting segments from 0; " \
-      "a member that shares with no neighbour is placed " PHD_PLACE_OWN ". The reply names the segments in order, " \
+      "a member that shares with no neighbour is placed " PHD_PLACE_OWN ". The plan is applied to the members that are " \
+      "not running (a worker of theirs is down: a replay after a crash or a restart); a member that runs is never moved, " \
+      "a segment that holds one is not formed and an old segment it runs in stays as it runs, and the daemon logs the " \
+      "plan beside what runs (planner design v2.1, slice (a): moving a running member is the migration of a later " \
+      "slice). The reply names the segments in order, " \
       "the members of one joined by commas and the segments by semicolons, then the cores: the segments again with " \
       "each member replaced by the audio core of the worker that runs it now, " PHD_WORD_NONE " for one the setting " \
       "placement did not pin (docs/placement.md). A chain planned again keeps the running " \
       "worker of every segment that did not change, and the daemon plans it again by itself when a member is " \
-      "quarantined and, history_regroup_s after a death that split its group, to gather it. The plan numbers are its " \
-      "own, apart from chain's. While the setting grouping is off the plan is answered and kept for " OMX_VERB_PLAN_GET " and nothing moves. A segment " \
+      "quarantined and history_regroup_s after a death that split its group, by the same rule. The plan numbers are its " \
+      "own, apart from chain's. A member that takes no output of the one before it (an instrument or a source, by its " \
+      "descriptor) is a sibling: it starts a segment of its own and is never chained to the members before it. A segment " \
       "that cannot be formed refuses the whole plan with its own code, moves nothing and is told by " OMX_VERB_PLAN_GET \
       " as plan-refused:<code>. A segment its worker refuses, which is known only once it has moved, refuses the plan " \
       "with -501 too, and then every segment ends and each member runs in a worker of its own. -518 for an instance no add " \
       "made, -519 for one named twice, -520 for one in a chain " \
       "or in the plan of another chain, -501 for a segment no world can be built for or its worker refuses, -902 for a chain or an " \
       "instance that is not a number, or fewer than chain_members_min (" PHD_STR(PHD_CHAIN_MEMBERS_MIN) ") instances") \
-    X(PLAN_GET, OMX_VERB_PLAN_GET, "<chain>", OMX_VERB_PLAN_GET_REPLY, \
+    X(PLAN_GET, OMX_VERB_PLAN_GET, "[<chain>]", OMX_VERB_PLAN_GET_REPLY, \
       "read the last plan of a chain back: its segments as " OMX_VERB_PLAN " answered them, then the members that have " \
       "a reason, instance:reason joined by commas (" PHD_WORD_NONE " for none); the reasons are the words of " \
       "PLUGIN_HOSTD_GROUPING_REASONS (domain plugin-hostd/grouping), then the cores of the members as " OMX_VERB_PLAN " answers " \
-      "them; -532 for a chain no " OMX_VERB_PLAN " planned, -902 for a chain that is not a number") \
+      "them; -532 for a chain no " OMX_VERB_PLAN " planned, -902 for a chain that is not a number. With no chain, the " \
+      "host-wide plan: resp <n> and one record per plan, <chain>:<planned>:<running>, the segments the plan gives now " \
+      "(the live graph's when the daemon observes it, else the last " OMX_VERB_PLAN "'s) and the segments that run, members " \
+      "one worker's chain runs joined by commas; where the two differ the daemon would move members and, until a later " \
+      "slice of the planner moves running members, does not (resp 0 for no plan)") \
     X(PLAN_CLEAR, OMX_VERB_PLAN_CLEAR, "<chain>", OMX_VERB_PLAN_CLEAR_REPLY, \
       "forget the plan: each member goes to a worker of its own; -532 for a chain no " OMX_VERB_PLAN " planned") \
     X(PLACE, OMX_VERB_PLACE, "<instance> " PHD_PLACE_MODE_SYNTAX, OMX_VERB_PLACE_REPLY, \
@@ -2027,6 +2024,8 @@ static inline int phd_is_note_verb(const char *verb)
     X(OMX_VERB_SUPERVISOR_RESET, "") \
     X(OMX_VERB_SUPERVISOR_RESET, "worker:worker") \
     X(OMX_VERB_SUPERVISOR_RESET, "target:" PHD_WORD_ALL) \
+    X(OMX_VERB_PLAN_GET, "") \
+    X(OMX_VERB_PLAN_GET, "chain:int") \
     X(OMX_VERB_PROPERTY_SET, "instance:int symbol:word value:quoted-escaped")
 
 /** @brief an example word of each leaf type of PHD_ARG_TYPES, as rows X(name, example)
@@ -2089,14 +2088,16 @@ static inline int phd_is_note_verb(const char *verb)
     X("point", ",", "x:number y:number", "a point of a curve") \
     X("mark", ",", "freq:number depth:number q:number origin:word", \
       "a band a corrector planted: its frequency, depth, Q and omx-dsp's origin word") \
-    X("history-entry", "=", "key:key value:value", "a key=value of a history")
+    X("history-entry", "=", "key:key value:value", "a key=value of a history") \
+    X("plan-record", ":", "chain:uint planned:segments running:segments", \
+      "a plan of the host-wide plan_get: its chain, the segments it gives now and the segments that run")
 
 /** @brief the replies of this tree's verbs, typed and named (#19), as rows X(verb, resp, args)
  *
  * resp is 0, or count when the reply's number counts (the words a last repeated argument gives, when it has one); args
  * are written as PHD_EVENT_ARGS writes them, a last one name:type... repeated over the rest of the line.
  *
- * A verb has one row: one reply form.
+ * A verb has one row per reply form; a reader takes the form with the most arguments the words fit.
  *
  * @param X the macro each row is passed to.
  */
@@ -2117,6 +2118,7 @@ static inline int phd_is_note_verb(const char *verb)
     X(OMX_VERB_HISTORY_GET, "0", "history:history") \
     X(OMX_VERB_PLAN, "0", "segments:segments cores:core-segments") \
     X(OMX_VERB_PLAN_GET, "0", "segments:segments reasons:reason-list cores:core-segments") \
+    X(OMX_VERB_PLAN_GET, "count", "plans:plan-record...") \
     X(OMX_VERB_PLACE, "0", "placement:placed reasons:place-reasons outcome:" PHD_PLACE_RESTART "|" PHD_PLACE_UNCHANGED) \
     X(OMX_VERB_RACK_GET, "0", "placement:place-mode members:rack-members") \
     X(OMX_VERB_ESTIMATE, "0", "latency_frames:uint cpu_percent:number ram_bytes:amount workers:uint unknown_count:uint " \
@@ -2440,8 +2442,6 @@ static inline int phd_is_note_verb(const char *verb)
 #define PHD_DEFAULT_IDLE_MS           25
 /** @brief the default of the pool_max setting */
 #define PHD_DEFAULT_POOL_MAX          8
-/** @brief the default of the grouping setting */
-#define PHD_DEFAULT_GROUPING          PHD_GROUPING_OFF
 /** @brief the default of the ask_unknown setting: ask when plugin-qualify-sync is on the path */
 #define PHD_DEFAULT_ASK_UNKNOWN       PHD_ASK_UNKNOWN_AUTO
 /** @brief the default of the placement setting */
@@ -2592,9 +2592,6 @@ static inline int phd_is_note_verb(const char *verb)
     X(state_root, path, PHD_DEFAULT_STATE_ROOT, "XDG_RUNTIME_DIR", "the daemon's checkpoints and worker logs") \
     X(pin_mode, word, PHD_DEFAULT_PIN_MODE, "", "strict or first-use, while require_pins is 1: first-use records the pin " \
       "of a plugin on its first add, strict admits only a plugin the qualification store, a controller or pins_dir pinned") \
-    X(grouping, word, PHD_DEFAULT_GROUPING, "", "off or on: whether plan applies its plan (a run of consecutive members " \
-      "that may share a worker is declared as a chain), or only answers it; the default stays off until the benchmark " \
-      "has published a win") \
     X(bind_address, word, PHD_DEFAULT_BIND_ADDRESS, "", "the IPv4 address the command and feedback ports listen on: this " \
       "machine alone by default; 0.0.0.0 is every address of the machine, and a controller is not authenticated, so widen " \
       "it only on a network whose hosts are trusted; --bind-address overrides it") \
@@ -2657,8 +2654,8 @@ static inline int phd_is_note_verb(const char *verb)
       "and at quit") \
     X(history_regroup_s, PHD_DEFAULT_HISTORY_REGROUP_S, "s", \
       "a plan whose group was split by a death that named no culprit is made again after this many seconds without " \
-      "another death of its members, and the members that share are gathered in a worker again; 0 never makes it again " \
-      "by itself") \
+      "another death of its members, by plan's rule: members that run are not moved, the plan is logged beside what " \
+      "runs; 0 never makes it again by itself") \
     X(ram_budget_mb, PHD_DEFAULT_RAM_BUDGET_MB, "MiB", "the memory this host gives its plugins, which estimate answers beside what they hold; 0 for no budget set") \
     X(group_max, PHD_DEFAULT_GROUP_MAX, "instances", "most members of one segment of a plan; 0 sets no limit") \
     X(group_cost_max, PHD_DEFAULT_GROUP_COST_MAX, "percent of a core", \

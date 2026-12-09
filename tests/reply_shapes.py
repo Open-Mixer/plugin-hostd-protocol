@@ -111,19 +111,34 @@ def main():
         except jsonschema.SchemaError as e:
             failures.append("%s: not a JSON Schema 2020-12: %s" % (v, e.message))
             continue
-        longest = max(forms, key=lambda f: len(f["args"]))
-        shortest = min(forms, key=lambda f: len(f["args"]))
-        if list(s["properties"]) != longest["names"]:
-            failures.append("%s: the properties %s are not the names %s of the longest reply form" % (v, list(s["properties"]), longest["names"]))
-        if s["required"] != shortest["names"]:
-            failures.append("%s: the required keys %s are not the names %s of the shortest reply form" % (v, s["required"], shortest["names"]))
-        if s.get("additionalProperties") is not False:
-            failures.append("%s: not closed (additionalProperties)" % v)
-        for n, k in zip(longest["names"], longest["args"]):
-            p = s["properties"].get(n)
-            if p is None:
-                continue  # named above
-            walk(p.get("items", {}) if longest["repeat"] and n == longest["names"][-1] else p, k, types, "%s.%s" % (v, n), failures)
+        # forms that answer the same resp nest (the shortest a prefix of the longest): one object. Forms that answer
+        # different resp words (plan_get: "0" for one chain, a count for the host-wide plan) are alternatives: a oneOf
+        # of one object each, in the order the table lists them
+        groups = {}
+        for f in forms:
+            groups.setdefault(f["resp"], []).append(f)
+        if len(groups) == 1:
+            arms = [(s, forms)]
+        else:
+            got = s.get("oneOf", [])
+            if len(got) != len(groups) or any(k in s for k in ("properties", "required")):
+                failures.append("%s: the %d reply forms of different resp are not a oneOf of %d objects" % (v, len(groups), len(groups)))
+                continue
+            arms = list(zip(got, groups.values()))
+        for arm, fs in arms:
+            longest = max(fs, key=lambda f: len(f["args"]))
+            shortest = min(fs, key=lambda f: len(f["args"]))
+            if list(arm["properties"]) != longest["names"]:
+                failures.append("%s: the properties %s are not the names %s of the longest reply form" % (v, list(arm["properties"]), longest["names"]))
+            if arm["required"] != shortest["names"]:
+                failures.append("%s: the required keys %s are not the names %s of the shortest reply form" % (v, arm["required"], shortest["names"]))
+            if arm.get("additionalProperties") is not False:
+                failures.append("%s: not closed (additionalProperties)" % v)
+            for n, k in zip(longest["names"], longest["args"]):
+                p = arm["properties"].get(n)
+                if p is None:
+                    continue  # named above
+                walk(p.get("items", {}) if longest["repeat"] and n == longest["names"][-1] else p, k, types, "%s.%s" % (v, n), failures)
     # the worker states of the table are the words a worker's state property takes; instance_info's takes the instance
     # states too, the state of an instance no worker holds (R-112)
     worker_states = {s["name"] for s in table["worker_states"]}
