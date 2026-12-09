@@ -921,3 +921,14 @@ test-domain-renders:
 .PHONY: test-estimate-words
 test-estimate-words:
 	OMX_CONTRACT='$(OMX_CONTRACT)' CC='$(CC)' python3 tests/estimate_words_test.py
+
+# The contract ratchet (omx-contract's omx-contract-ratchet, docs/contract-ratchet.md there; never a copy here, #259): every
+# exported function a change touches states PRE: and POST: (or doxygen's @pre and @post) in its doc comment and checks its PRE;
+# judged against the merge base with devel (CONTRACT_BASE=<ref> names another), so only touched code is held to it and
+# nothing is rewritten in bulk. OMX_CONTRACT_RATCHET=<command> runs another build of the tool.
+OMX_CONTRACT_RATCHET ?= omx-contract-ratchet
+.PHONY: contract-ratchet
+contract-ratchet:
+	$(OMX_CONTRACT_RATCHET) --self-test c py
+	$(OMX_CONTRACT_RATCHET) c . --src include --src src --src tools
+	$(OMX_CONTRACT_RATCHET) py . --src clients --src tools
