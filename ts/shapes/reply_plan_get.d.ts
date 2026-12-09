@@ -5,7 +5,12 @@
 /**
  * The parsed form of a plan_get reply (a plan and why members were left out): one property per word of the reply, a list an array, a record an object, a whole number or a decimal one a number.
  */
-export interface PlanGetReply {
+export type PlanGetReply = PlanGetChain | PlanGetHostWide;
+
+/**
+ * One chain: the last plan of it (plan_get <chain>), the segments, the members left out and the cores.
+ */
+export interface PlanGetChain {
   /**
    * The plan's segments, each its instances in order.
    */
@@ -31,4 +36,30 @@ export interface Reason {
    * The reason word.
    */
   reason: string;
+}
+/**
+ * The host-wide plan (plan_get with no chain): one record per plan.
+ */
+export interface PlanGetHostWide {
+  /**
+   * One record per plan, in the host-wide plan.
+   */
+  plans: PlanRecord[];
+}
+/**
+ * A plan of the host-wide plan_get: its chain, the segments it gives now and the segments that run.
+ */
+export interface PlanRecord {
+  /**
+   * The plan's chain, a whole number, not negative.
+   */
+  chain: number;
+  /**
+   * The segments the plan gives now, each its instances.
+   */
+  planned: number[][];
+  /**
+   * The segments that run, each its instances.
+   */
+  running: number[][];
 }
