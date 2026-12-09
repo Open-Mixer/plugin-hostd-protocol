@@ -5,7 +5,7 @@ it, python3-plugin-hostd-protocol, as make install-python puts them, imported wi
 on the path. omx-clap-core and plugin-hostd run their tests this way; a client that still reached into a checkout, or
 that could not find its codec once installed, would pass every test of this tree and fail theirs.
 
-Run with python3 -I, so neither this tree nor the current directory nor PYTHONPATH is on sys.path:
+Run with python3 -I -S, so neither this tree nor the current directory nor PYTHONPATH is on sys.path:
 
   python3 -I tests/client_installed_test.py SITELIB TREE
 

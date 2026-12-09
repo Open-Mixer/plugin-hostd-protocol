@@ -184,7 +184,10 @@ for c in table["commands"]:
         must("typed-reply", line, f"the table's reply of {c['verb']}")
         shorter = [len(f["args"]) for f in c["reply_forms"]]
         rest = bool(form["args"]) and ARG_TYPES.get(form["args"][-1], {}).get("rest", False)
-        if form["args"] and not form["repeat"] and not rest and len(form["args"]) - 1 not in shorter:
+        # another form that repeats its last word takes "resp <count> <words>", a count of 0 and words after it: the
+        # grammar types the words of a repeated form as words, so a short "resp 0 ..." is not refused where one exists
+        counted = any(g["repeat"] for g in c["reply_forms"] if g is not form)
+        if form["args"] and not form["repeat"] and not rest and not counted and len(form["args"]) - 1 not in shorter:
             must_not(rule, " ".join(["resp", "0"] + [SAMPLE[a] for a in form["args"][:-1]]), f"{c['verb']}'s reply, short")
 
 # ---- hello and request tags ----

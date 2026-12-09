@@ -27,7 +27,7 @@ because the shapes facility refuses two that spell one macro stem.
 
 One property per word of the reply, in the order of the longest reply form, and the keys of the shortest are required
 (`estimate` has six words and, from a daemon with the memory budget, ten; `plan` and `plan_get` have their `cores` from a
-daemon with them). A list is an array and a record an object whose keys are the table's names; `uint` and `int` are
+daemon with them; plan_get answers either one chain's plan or, with no chain, a count and one record a plan, so its schema is a oneOf of the two). A list is an array and a record an object whose keys are the table's names; `uint` and `int` are
 integers, `number` a number; a word in double quotes is unquoted (`\"` and `\\` undone). Where a word can be `-`
 (`amount`, `core`, `worker-or-none`) it stays a string, since a number does not say none. A list's first none word is
 the empty array and a further one stays its word: `history_get` answers `[]` for `-` (no entry) and `"unavailable"` while
