@@ -516,14 +516,15 @@ test-client:
 	python3 tests/client_test.py
 
 # the client as its consumers get it (issue 45): install-python's two packages staged alone, imported by python3 -I
-# with no tree and no plugin-hostd on the path, a command sent and a reply parsed; then the sabotage of each way out
+# with no tree, no plugin-hostd and no installed copy of either package on the path (-S: the interpreter's own site is
+# off, so what is under test is the staged tree whatever the host has installed), a command sent and a reply parsed; then the sabotage of each way out
 .PHONY: test-client-installed
 test-client-installed:
 	@set -e; tmp=$$(mktemp -d); trap 'rm -rf $$tmp' EXIT; \
 	$(MAKE) --no-print-directory install-python install-contract DESTDIR=$$tmp PYTHON3_SITELIB=/site >/dev/null; \
 	export PLUGIN_HOSTD_PROTOCOL_TABLE=$(CURDIR)/protocol/plugin-hostd-protocol.json \
 	  PLUGIN_HOSTD_PROTOCOL_DATADIR=$$tmp$(DATADIR) OMX_CONTRACT_PATH=$$tmp$(CONTRACTDIR):$(CONTRACTDIR); \
-	(cd $$tmp && python3 -I $(CURDIR)/tests/client_installed_test.py $$tmp/site $(CURDIR)); \
+	(cd $$tmp && python3 -I -S $(CURDIR)/tests/client_installed_test.py $$tmp/site $(CURDIR)); \
 	sh tests/client-installed-sabotage.sh $$tmp/site
 
 # the Python client and codec refuse a NUL at their doors, and the sabotage that turns each off
