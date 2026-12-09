@@ -101,6 +101,13 @@ static inline int phd_has_display(void)
 #define PHD_LINE_WORDS_MAX       64
 /** @brief the fewest members of a chain: a chain of one is valid */
 #define PHD_CHAIN_MEMBERS_MIN    1
+/** @brief the most chains one worker process runs when the planner packs chains with no crash history together
+ *
+ * The planner design v2.1 section 1 (owner ruling 2026-12-08): a plugin with crash history on this host class gets a
+ * worker of its own; chains whose plugins have none share a worker up to this many, so one crash re-racks at most this
+ * many channels (128 channels, at least 16 workers). The console's pool cap is the same number.
+ */
+#define PHD_WORKER_CHAINS_CEILING 8
 
 /** @brief the constants above as rows X(name, value, unit, meaning), for the generators of the docs
  *
@@ -117,7 +124,10 @@ static inline int phd_has_display(void)
     X(line_words_max, PHD_LINE_WORDS_MAX, "words", \
       "the words of one command line the daemon reads, the verb included; a word past them is not read") \
     X(chain_members_min, PHD_CHAIN_MEMBERS_MIN, "instances", \
-      "the fewest members of a chain: a chain of one is valid, so one isolated plugin is a chain like any other")
+      "the fewest members of a chain: a chain of one is valid, so one isolated plugin is a chain like any other") \
+    X(worker_chains_ceiling, PHD_WORKER_CHAINS_CEILING, "chains", \
+      "the most chains one worker runs when the planner packs chains with no crash history together; a plugin with " \
+      "crash history gets a worker of its own")
 
 /* ---------------------------------------------------------------- placement */
 
@@ -133,6 +143,10 @@ static inline int phd_has_display(void)
  * (#348).
  */
 #define PHD_PLACE_CHAIN_PREFIX  "chain:"
+/** @brief the prefix of the place of a packed worker in worker_list, pack:\<k\>: the planner's worker that runs
+ * several chains, one JACK client each (the planner design v2.1 slice (b)); k is the daemon's, never a controller's
+ */
+#define PHD_PLACE_PACK_PREFIX   "pack:"
 /** @brief the separator in the place of the worker of segment k of a plan, chain:\<plan\>.\<k\>
  *
  * k counts from 0 in the plan's order; only plan puts instances there, and the plan's number is its own, apart from the

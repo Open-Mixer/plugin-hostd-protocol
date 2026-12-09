@@ -238,6 +238,7 @@
     {"name": "line_max", "value": 4096, "unit": "bytes", "meaning": "the protocol socket's buffer: the longest pin_set line the daemon takes"},
     {"name": "line_words_max", "value": 64, "unit": "words", "meaning": "the words of one command line the daemon reads, the verb included; a word past them is not read"},
     {"name": "chain_members_min", "value": 1, "unit": "instances", "meaning": "the fewest members of a chain: a chain of one is valid, so one isolated plugin is a chain like any other"},
+    {"name": "worker_chains_ceiling", "value": 8, "unit": "chains", "meaning": "the most chains one worker runs when the planner packs chains with no crash history together; a plugin with crash history gets a worker of its own"},
     {"name": "message_max", "value": 16777216, "unit": "bytes", "meaning": "the longest message a peer reads, a command or a reply, its NUL included; the connection is closed past it"}
   ],
   "pin": {"file_separator": ",", "digest_separator": "=", "scheme_separator": ":", "path_excluded": ",= \t\r\n", "path_escape": "%"},
