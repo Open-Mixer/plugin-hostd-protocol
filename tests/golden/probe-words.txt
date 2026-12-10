@@ -32,3 +32,4 @@ steps 5 COST cost cost per rate and quantum
 steps 6 RT_SAFETY rt-safety what process() does under the interposer
 steps 7 NOTE_SWEEP note-sweep a note input played
 steps 8 SOAK soak a long render
+steps 9 REACTIVATE reactivate the one instance deactivated, then activated again at another rate, as the CLAP spec allows; rate is the rate it was activated at, fromRate the rate before
