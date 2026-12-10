@@ -107,6 +107,12 @@
     {"op": "clap_address_parts", "in": "clap:/x.clap#", "expect": null},
     {"op": "clap_address_parts", "in": "urn:clap:org.example.synth", "expect": null},
     {"op": "clap_address_parts", "in": "lv2:urn:x", "expect": null},
+    {"op": "clap_address_of", "in": "clap:/p/My Plugins/Surge XT 100%.clap#org.example.synth", "expect": "clap:/p/My%20Plugins/Surge%20XT%20100%25.clap#org.example.synth"},
+    {"op": "clap_address_of", "in": "clap:/p/My%20Plugins/x.clap#org.example.synth", "expect": "clap:/p/My%20Plugins/x.clap#org.example.synth"},
+    {"op": "clap_address_of", "in": "clap:/p/My Plugins/Surge XT 100%.clap", "expect": "clap:/p/My%20Plugins/Surge%20XT%20100%25.clap"},
+    {"op": "clap_address_of", "in": "clap:/opt/#1/x y.clap#org.example.synth", "expect": "clap:/opt/#1/x%20y.clap#org.example.synth"},
+    {"op": "clap_address_of", "in": "clap:#org.example.synth", "expect": null},
+    {"op": "clap_address_of", "in": "urn:clap:org.example.synth", "expect": null},
 
     {"op": "code", "in": "reply.host.param-symbol-invalid", "expect": -103},
     {"op": "code", "in": "reply.plugin-hostd.preset-not-applied", "expect": -544},

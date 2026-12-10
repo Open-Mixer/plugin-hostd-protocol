@@ -19,7 +19,7 @@ except ImportError:
     _installed = None
 
 __all__ = ["Protocol", "ProtocolError", "words", "quote", "encode_path", "decode_path", "uri_word", "pin_key",
-           "clap_key", "clap_key_id", "clap_address", "clap_address_parts", "CLAP_KEY_PREFIX", "CLAP_PREFIX",
+           "clap_key", "clap_key_id", "clap_address", "clap_address_parts", "clap_address_of", "CLAP_KEY_PREFIX", "CLAP_PREFIX",
            "format_number", "RETRY_REASONS", "GroupingReason", "Names"]
 
 
@@ -187,6 +187,26 @@ def clap_address_parts(address):
     except ProtocolError:
         return None
     return None if "\0" in path else (path, plugin_id)
+
+
+def clap_address_of(word):
+    """The address a clap: word names, in either spelling it was saved in: the codec's address as it is, or the plain
+    spelling (the path as it is, as writers wrote it before the codec) made the address; a saved key is read through
+    it. PRE: word a str. POST: the address clap_address_parts reads back to the word's path and id; None for a word
+    that is no clap: word or has an empty path or id. A plain path that holds a valid %XX is read as encoded."""  # noqa: D205, D209
+    if not isinstance(word, str):
+        raise ProtocolError("a clap: word is a string, not %r" % (word,))
+    parts = clap_address_parts(word)
+    if parts is not None:
+        return clap_address(parts[0], parts[1])
+    if not word.startswith(CLAP_PREFIX):
+        return None
+    path, sep, plugin_id = word[len(CLAP_PREFIX):].rpartition(ID_SEPARATOR)
+    if not sep:
+        path, plugin_id = plugin_id, None
+    if not path or plugin_id == "" or "\0" in path:
+        return None
+    return clap_address(path, plugin_id)
 
 
 def uri_word(uri):

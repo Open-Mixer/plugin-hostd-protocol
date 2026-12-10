@@ -6,7 +6,7 @@ reads it beside the TypeScript client's cli.js)."""  # noqa: D205, D209
 import json
 import sys
 
-from . import (Protocol, ProtocolError, clap_address, clap_address_parts, clap_key, clap_key_id, decode_path, encode_path,
+from . import (Protocol, ProtocolError, clap_address, clap_address_of, clap_address_parts, clap_key, clap_key_id, decode_path, encode_path,
                pin_key, quote, uri_word, words)
 
 
@@ -41,7 +41,8 @@ def answer(protocol, op, arg):
         parts = clap_address_parts(arg)
         return None if parts is None else {"path": parts[0], "id": parts[1]}
     plain = {"words": words, "quote": quote, "encode_path": encode_path, "decode_path": decode_path,
-             "uri_word": uri_word, "pin_key": pin_key, "clap_key": clap_key, "clap_key_id": clap_key_id}
+             "uri_word": uri_word, "pin_key": pin_key, "clap_key": clap_key, "clap_key_id": clap_key_id,
+             "clap_address_of": clap_address_of}
     if op in plain:
         return plain[op](arg)
     raise ProtocolError("no operation %s" % op)

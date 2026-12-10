@@ -127,6 +127,26 @@ export function clapAddressParts(address: string): ClapAddressParts | undefined 
 }
 
 /**
+ * The address a clap: word names, in either spelling it was saved in: the codec's address (the path percent-encoded)
+ * as it is, or the plain spelling (the path as it is, as writers wrote it before the codec: "clap:/p/My Plugins/x.clap",
+ * "clap:/x/100%.clap#id") made the address. A saved key is read through it, so a file written before loads.
+ *
+ * PRE: none (any string). POST: the address clapAddressParts reads back to the word's path and id; undefined for a word
+ * that is no clap: word or has an empty path or id. A plain path that holds a valid %XX is read as encoded.
+ */
+export function clapAddressOf(word: string): string | undefined {
+  const parts = clapAddressParts(word);
+  if (parts !== undefined) return clapAddress(parts.path, parts.id);
+  if (!word.startsWith(CLAP_PREFIX)) return undefined;
+  const rest = word.slice(CLAP_PREFIX.length);
+  const at = rest.lastIndexOf(ID_SEPARATOR);
+  const path = at < 0 ? rest : rest.slice(0, at);
+  const id = at < 0 ? undefined : rest.slice(at + 1);
+  if (!path || id === '' || path.includes('\0')) return undefined;
+  return clapAddress(path, id);
+}
+
+/**
  * A plugin uri as the daemon takes it: a clap: uri written with its path as it is (unencoded) made its address
  * (clapAddress), so any file name is one bare word; any other uri as it is.
  *

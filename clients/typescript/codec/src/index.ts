@@ -197,6 +197,7 @@ export {
   CLAP_KEY_PREFIX,
   CLAP_PREFIX,
   clapAddress,
+  clapAddressOf,
   clapAddressParts,
   clapKey,
   clapKeyId,
