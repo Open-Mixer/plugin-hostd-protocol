@@ -8,7 +8,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { optionsFromEnvironment } from './environment.js';
-import { decodePath, encodePath, pinKey, Protocol, ProtocolError, quote, uriWord, words, type Arg } from './index.js';
+import { clapAddress, clapAddressParts, clapKey, clapKeyId, decodePath, encodePath, pinKey, Protocol, ProtocolError, quote, uriWord, words, type Arg } from './index.js';
 
 export function answer(protocol: Protocol, op: string, arg: unknown): unknown {
   const a = arg as unknown[];
@@ -49,6 +49,14 @@ export function answer(protocol: Protocol, op: string, arg: unknown): unknown {
       return uriWord(arg as string);
     case 'pin_key':
       return pinKey(arg as string);
+    case 'clap_key':
+      return clapKey(arg as string);
+    case 'clap_key_id':
+      return clapKeyId(arg as string) ?? null;
+    case 'clap_address':
+      return clapAddress(a[0] as string, (a[1] as string | null) ?? undefined);
+    case 'clap_address_parts':
+      return clapAddressParts(arg as string) ?? null;
     default:
       throw new ProtocolError(`no operation ${op}`);
   }

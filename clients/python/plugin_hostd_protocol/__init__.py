@@ -19,6 +19,7 @@ except ImportError:
     _installed = None
 
 __all__ = ["Protocol", "ProtocolError", "words", "quote", "encode_path", "decode_path", "uri_word", "pin_key",
+           "clap_key", "clap_key_id", "clap_address", "clap_address_parts", "CLAP_KEY_PREFIX", "CLAP_PREFIX",
            "format_number", "RETRY_REASONS", "GroupingReason", "Names"]
 
 
@@ -49,8 +50,12 @@ class ProtocolError(ValueError):
 
 # the daemon's tokenizer splits at C's isspace(): these six, and no other character
 SPACE = " \t\n\v\f\r"
-CLAP_PREFIX = "clap:"
-ESCAPE = "%"
+# BEGIN GENERATED IDENTITY_GRAMMAR: tools/identity-gen.py, from contract.d/identity/identity.json
+CLAP_KEY_PREFIX = "urn:clap:"  # the prefix of a CLAP plugin's key: urn:clap:<id>
+CLAP_PREFIX = "clap:"  # the prefix of a CLAP plugin's address: clap:<percent-encoded path>[#<id>]
+ID_SEPARATOR = "#"  # separates an address's path from its id: the last one in the address
+ESCAPE = "%"  # starts a percent-encoded byte of a path: two uppercase hex digits
+# END GENERATED IDENTITY_GRAMMAR
 EXCLUDED = ",= \t\r\n"
 
 
@@ -131,29 +136,74 @@ def decode_path(word):
     return out.decode(errors="surrogateescape")
 
 
-def _split_uri(uri):
-    if not uri.startswith(CLAP_PREFIX) or "#" not in uri:
+# ---- a plugin's identity: its key urn:clap:<id> and its address clap:<path>[#<id>] (the domain identity's
+# IDENTITY_GRAMMAR), formatted and read here and nowhere else
+
+
+def clap_key(plugin_id):
+    """A CLAP plugin's key: urn:clap: and its id as it is. PRE: plugin_id a clap_plugin_descriptor.id, not empty.
+    POST: clap_key_id(clap_key(i)) == i; ProtocolError for an empty id."""  # noqa: D205, D209
+    if not plugin_id:
+        raise ProtocolError("a CLAP plugin key needs an id")
+    return CLAP_KEY_PREFIX + plugin_id
+
+
+def clap_key_id(key):
+    """The id a CLAP plugin's key names. PRE: none. POST: the id after urn:clap:, or None for a string that is not a
+    CLAP key (another format's key, a bare id, an address, or urn:clap: with nothing after it)."""  # noqa: D205, D209
+    if isinstance(key, str) and key.startswith(CLAP_KEY_PREFIX) and len(key) > len(CLAP_KEY_PREFIX):
+        return key[len(CLAP_KEY_PREFIX):]
+    return None
+
+
+def clap_address(path, plugin_id=None):
+    """A CLAP plugin's address as the daemon takes it: clap:, its path percent-encoded (encode_path), then # and its
+    id; with no id, the address of the file. PRE: path not empty and holding no NUL; plugin_id, when given, not empty
+    and holding no #. POST: one bare word clap_address_parts reads back to (path, plugin_id); ProtocolError for anything
+    the PRE refuses."""  # noqa: D205, D209
+    if not path or "\0" in path:
+        raise ProtocolError("a CLAP address needs a path with no NUL: %r" % (path,))
+    if plugin_id is None:
+        return CLAP_PREFIX + encode_path(path)
+    if not plugin_id or ID_SEPARATOR in plugin_id:
+        raise ProtocolError("a CLAP plugin id is not empty and holds no %s: %r" % (ID_SEPARATOR, plugin_id))
+    return CLAP_PREFIX + encode_path(path) + ID_SEPARATOR + plugin_id
+
+
+def clap_address_parts(address):
+    """The parts of a CLAP plugin's address, its path decoded: (path, id), id None for an address with no #; the id is
+    what follows the last #, so a path may hold one. PRE: none. POST: None for a string that is not a CLAP address
+    (another prefix, an empty path or id, an escape not followed by two hex digits, an escaped NUL), as the daemon
+    refuses the same words."""  # noqa: D205, D209
+    if not isinstance(address, str) or not address.startswith(CLAP_PREFIX):
         return None
-    path, _, plugin_id = uri[len(CLAP_PREFIX):].rpartition("#")
-    return path, plugin_id
+    encoded, sep, plugin_id = address[len(CLAP_PREFIX):].rpartition(ID_SEPARATOR)
+    if not sep:
+        encoded, plugin_id = plugin_id, None
+    if not encoded or plugin_id == "":
+        return None
+    try:
+        path = decode_path(encoded)
+    except ProtocolError:
+        return None
+    return None if "\0" in path else (path, plugin_id)
 
 
 def uri_word(uri):
-    """A plugin uri as the daemon takes it: a clap: uri's path percent-encoded, so any file name is one bare word; any
-    other uri as it is."""  # noqa: D205, D209
-    parts = _split_uri(uri)
-    return uri if parts is None else "%s%s#%s" % (CLAP_PREFIX, encode_path(parts[0]), parts[1])
+    """A plugin uri as the daemon takes it: a clap: uri written with its path as it is (unencoded) made its address
+    (clap_address), so any file name is one bare word; any other uri as it is."""  # noqa: D205, D209
+    if not uri.startswith(CLAP_PREFIX):
+        return uri
+    path, sep, plugin_id = uri[len(CLAP_PREFIX):].rpartition(ID_SEPARATOR)
+    if not sep or not path or not plugin_id:
+        return uri
+    return clap_address(path, plugin_id)
 
 
 def pin_key(uri):
     """What a pin is keyed by: a clap: uri with its path decoded, so every spelling of one uri is one key."""
-    parts = _split_uri(uri)
-    if parts is None:
-        return uri
-    try:
-        return "%s%s#%s" % (CLAP_PREFIX, decode_path(parts[0]), parts[1])
-    except ProtocolError:
-        return uri
+    parts = clap_address_parts(uri) if ID_SEPARATOR in uri else None
+    return uri if parts is None else "%s%s%s%s" % (CLAP_PREFIX, parts[0], ID_SEPARATOR, parts[1])
 
 
 # ---- numbers

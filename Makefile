@@ -157,7 +157,7 @@ test-doc-gates:
 
 test: test-protocol test-protocol-commands test-utils test-socket test-bind test-adopt test-golden test-golden-modhost \
       test-fixes test-fixes-sabotage test-forms test-forms-sabotage test-hello test-curve test-monitor test-runner test-runner-quiet test-hello-sabotage test-bind-sabotage test-install test-abi version-check \
-      check-generated test-probe-words test-pin-words test-param-scales test-grouping-reasons test-placement-words test-estimate-words test-protocol-domain test-domain-renders check-protocol-doc test-feedback-args test-transient-codes test-search-paths test-property-rows test-reply-args test-verb-table test-mod-host-json test-generated-sabotage test-default-lv2-worker test-ask-unknown test-code-text test-client test-codec test-nul test-no-floors test-requires-list test-probe-format test-no-clap-core-read test-no-plugin-db-read test-bounds test-number test-no-epoch test-no-backcompat test-no-fedora44 test-same-pass \
+      check-generated test-probe-words test-pin-words test-identity test-param-scales test-grouping-reasons test-placement-words test-estimate-words test-protocol-domain test-domain-renders check-protocol-doc test-feedback-args test-transient-codes test-search-paths test-property-rows test-reply-args test-verb-table test-mod-host-json test-generated-sabotage test-default-lv2-worker test-ask-unknown test-code-text test-client test-codec test-nul test-no-floors test-requires-list test-probe-format test-no-clap-core-read test-no-plugin-db-read test-bounds test-number test-no-epoch test-no-backcompat test-no-fedora44 test-same-pass \
       test-fuzz-record-lines \
       test-client-installed \
       test-curve-words \
@@ -427,6 +427,7 @@ gen: $(GEN)
 	python3 tools/reply-words.py > src/reply-words.h.new && mv src/reply-words.h.new src/reply-words.h
 	python3 tools/probe-words-gen.py
 	python3 tools/pin-words-gen.py
+	python3 tools/identity-gen.py
 	python3 tools/param-scales-gen.py
 	python3 tools/estimate-words-gen.py
 	python3 tools/placement-words.py
@@ -444,6 +445,7 @@ check-generated: $(GEN)
 	python3 tools/probe-words-gen.py --check; \
 	python3 tools/param-scales-gen.py --check; \
 	python3 tools/pin-words-gen.py --check; \
+	python3 tools/identity-gen.py --check; \
 	python3 tools/estimate-words-gen.py --check; \
 	python3 tools/placement-words.py --check; \
 	$(MAKE) --no-print-directory check-domain-renders; \
@@ -859,6 +861,16 @@ test-probe-words:
 # the pin words of protocol.h (PHD_PIN_VERDICT_*, PHD_PIN_POOL_*, PHD_PIN_KEY_*, PHD_PIN_CHANGED_* and their lists) are
 # generated from the package's domain pin (contract.d/pin), meanings included, and held to the 20 golden rows
 # (tests/pin_words_test.py)
+# the identity grammar (contract.d/identity: urn:clap:<id>, clap:<path>#<id>): its C face formats and reads every
+# clap_* case of clients/fixtures/codec.json as both clients do, and round-trips paths with spaces, '#', '%' and non-ASCII
+.PHONY: test-identity
+test-identity: tests/identity_dump
+	IDENTITY_DUMP=tests/identity_dump python3 tests/identity_test.py
+	CC='$(CC)' sh tests/identity-sabotage.sh
+
+tests/identity_dump: tests/identity_dump.c include/plugin-hostd/protocol.h
+	$(CC) $(CFLAGS) -Werror -Iinclude -o $@ $<
+
 .PHONY: test-pin-words
 test-pin-words:
 	OMX_CONTRACT='$(OMX_CONTRACT)' CC='$(CC)' python3 tests/pin_words_test.py

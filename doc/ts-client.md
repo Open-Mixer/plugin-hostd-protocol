@@ -106,3 +106,9 @@ hold them to the 16 golden reasons of `clients/fixtures/grouping-reasons.txt`. T
 program: it takes options (`table`, `contractDirs`, `datadir`) and its installed default (`INSTALLED`); the command line
 and the tests take theirs from `PLUGIN_HOSTD_PROTOCOL_TABLE`, `OMX_CONTRACT_PATH` and pkg-config (`src/environment.ts`).
 The `./client` transport writes and reads its lines through it: the package has one TypeScript encoder (#106).
+
+A plugin's two names are formatted and read here and nowhere else: `clapKey(id)` and `clapKeyId(key)` for the key
+`urn:clap:<id>`, `clapAddress(path, id?)` and `clapAddressParts(address)` for the daemon's address `clap:<path>#<id>`, its
+path percent-encoded. Their marks (`CLAP_KEY_PREFIX`, `CLAP_PREFIX`, the id separator and the escape) are rendered from
+the domain identity by `tools/identity-gen.py`, as the C and Python faces' are; a consumer that writes either prefix by
+hand restates the grammar.
