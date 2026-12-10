@@ -1,7 +1,9 @@
 plugin-hostd-protocol (0.23.0) unstable; urgency=medium
 
   * the probe step reactivate (a crash on reactivation named by its step and
-    the rate it came from); the probe output format 2.1
+    the rate it came from); the probe step state-restore and the outcome
+    probe.state-lost (a state that does not come back, named by its stage);
+    the probe output format 2.1
 
  -- Pau Aliagas <linuxnow@gmail.com>  Thu, 10 Dec 2026 22:10:58 +0100
 

@@ -300,7 +300,9 @@ shows the English source sentence.
 %changelog
 * Thu Dec 10 2026 Pau Aliagas <linuxnow@gmail.com> - 0.23.0-1
 - the probe step reactivate (a crash on reactivation named by its step and
-  the rate it came from); the probe output format 2.1
+  the rate it came from); the probe step state-restore and the outcome
+  probe.state-lost (a state that does not come back, named by its stage);
+  the probe output format 2.1
 
 * Sat Dec 05 2026 Pau Aliagas <linuxnow@gmail.com> - 0.22.7-1
 - The socket loop's wake descriptor and next-deadline hook: the control loop

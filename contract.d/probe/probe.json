@@ -194,6 +194,13 @@
             "description": "Anything else; detail keeps the words.",
             "x-code": 17,
             "x-text": "Anything else; detail keeps the words."
+          },
+          {
+            "const": "probe.state-lost",
+            "title": "probeStateLost",
+            "description": "A state restored into a fresh instance did not give back what was saved: a parameter, a stored property or the render differs, or the plugin refused the save or the restore.",
+            "x-code": 18,
+            "x-text": "A state restored into a fresh instance did not give back what was saved: a parameter, a stored property or the render differs, or the plugin refused the save or the restore."
           }
         ]
       },
@@ -270,6 +277,13 @@
             "description": "The one instance deactivated, then activated again at another rate, as the CLAP spec allows; rate is the rate it was activated at, fromRate the rate before.",
             "x-code": 9,
             "x-text": "The one instance deactivated, then activated again at another rate, as the CLAP spec allows; rate is the rate it was activated at, fromRate the rate before."
+          },
+          {
+            "const": "state-restore",
+            "title": "stateRestore",
+            "description": "The plugin's state saved with every parameter away from its default, then restored into a fresh instance at the same rate and into one at another rate; every parameter compared, and a short render where the plugin renders the same twice; detail names the stage that failed and carries the reproducer.",
+            "x-code": 10,
+            "x-text": "The plugin's state saved with every parameter away from its default, then restored into a fresh instance at the same rate and into one at another rate; every parameter compared, and a short render where the plugin renders the same twice; detail names the stage that failed and carries the reproducer."
           }
         ]
       },
