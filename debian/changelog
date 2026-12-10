@@ -1,3 +1,12 @@
+plugin-hostd-protocol (0.23.0) unstable; urgency=medium
+
+  * The domain identity: the grammar of a plugin's key urn:clap:<id> and of
+    its address clap:<path>#<id>, rendered into the C, TypeScript and Python
+    faces, each formatting and reading both names (contract audit CSD-03,
+    CSD-04).
+
+ -- Pau Aliagas <linuxnow@gmail.com>  Thu, 10 Dec 2026 23:30:00 +0100
+
 plugin-hostd-protocol (0.22.7) unstable; urgency=medium
 
   * The socket loop's wake descriptor and next-deadline hook: the control

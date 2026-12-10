@@ -1,5 +1,5 @@
 Name: plugin-hostd-protocol
-Version: 0.22.7
+Version: 0.23.0
 Release:        %{?omx_build}%{!?omx_build:1}%{?dist}
 License: GPL-3.0-or-later
 Summary: The plugin-hostd protocol library, a superset of mod-host's text protocol
@@ -299,6 +299,11 @@ shows the English source sentence.
 # END langpacks
 
 %changelog
+* Thu Dec 10 2026 Pau Aliagas <linuxnow@gmail.com> - 0.23.0-1
+- The domain identity: the grammar of a plugin's key urn:clap:<id> and of its
+  address clap:<path>#<id>, rendered into the C, TypeScript and Python faces,
+  each formatting and reading both names (contract audit CSD-03, CSD-04).
+
 * Sat Dec 05 2026 Pau Aliagas <linuxnow@gmail.com> - 0.22.7-1
 - The socket loop's wake descriptor and next-deadline hook: the control loop
   sleeps until there is work (#377).
