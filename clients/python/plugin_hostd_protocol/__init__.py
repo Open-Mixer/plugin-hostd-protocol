@@ -193,6 +193,8 @@ def uri_word(uri):
     """A plugin uri as the daemon takes it: a clap: uri written with its path as it is (unencoded) made its address
     (clap_address), so any file name is one bare word; any other uri as it is. PRE: uri a str. POST: the address of
     a clap: uri with a path and an id, else uri unchanged; ProtocolError for a path holding a NUL."""  # noqa: D205, D209
+    if not isinstance(uri, str):
+        raise ProtocolError("a plugin uri is a string, not %r" % (uri,))
     if not uri.startswith(CLAP_PREFIX):
         return uri
     path, sep, plugin_id = uri[len(CLAP_PREFIX):].rpartition(ID_SEPARATOR)
@@ -204,6 +206,8 @@ def uri_word(uri):
 def pin_key(uri):
     """What a pin is keyed by: a clap: uri with its path decoded, so every spelling of one uri is one key. PRE: uri a
     str. POST: clap:<decoded path>#<id> for an address with an id that clap_address_parts reads, else uri unchanged."""  # noqa: D205, D209
+    if not isinstance(uri, str):
+        raise ProtocolError("a plugin uri is a string, not %r" % (uri,))
     parts = clap_address_parts(uri) if ID_SEPARATOR in uri else None
     return uri if parts is None else "%s%s%s%s" % (CLAP_PREFIX, parts[0], ID_SEPARATOR, parts[1])
 
