@@ -8,6 +8,7 @@ and non-ASCII bytes, and the C face refuses what the clients refuse (an escaped 
   IDENTITY_DUMP=<binary> python3 tests/identity_test.py"""  # noqa: D205, D209
 import json
 import os
+import re
 import subprocess
 import sys
 import unittest
@@ -57,6 +58,24 @@ class CFace(unittest.TestCase):
         addresses = [line.split(US, 1)[1] for line in ask(cases)]
         back = ask([{"op": "clap_address_parts", "in": a} for a in addresses])
         self.assertEqual(back, [US.join(["ok", p, "org.example.synth"]) for p in paths])
+
+
+class NodeFree(unittest.TestCase):
+    def test_the_typescript_face_imports_no_node_builtin(self):
+        """The package's ./identity export is what a browser bundle imports (a console's catalog, its web UI): it
+        and what it imports read nothing but each other, never node:fs, the table or the contract directory."""
+        src = os.path.join(HERE, "..", "clients", "typescript", "codec", "src")
+        seen, todo = set(), ["identity.ts"]
+        while todo:
+            name = todo.pop()
+            if name in seen:
+                continue
+            seen.add(name)
+            with open(os.path.join(src, name), encoding="utf-8") as f:
+                for spec in re.findall(r"""^\s*(?:import|export)\b[^'"]*?from\s+['"]([^'"]+)['"]""", f.read(), re.M):
+                    self.assertTrue(spec.startswith("./"), "%s imports %s: the identity face must be node-free" % (name, spec))
+                    todo.append(spec[2:].replace(".js", ".ts"))
+        self.assertEqual(seen, {"identity.ts", "errors.ts"})
 
 
 if __name__ == "__main__":

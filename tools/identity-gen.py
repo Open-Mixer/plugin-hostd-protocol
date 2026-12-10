@@ -6,7 +6,7 @@ written into its three faces, each between BEGIN and END GENERATED IDENTITY_GRAM
 
   include/plugin-hostd/protocol.h                       PHD_CLAP_KEY_PREFIX, PHD_CLAP_URI_PREFIX, PHD_CLAP_ID_SEPARATOR,
                                                         PHD_IDENTITY_ESCAPE
-  clients/typescript/codec/src/index.ts                 CLAP_KEY_PREFIX, CLAP_PREFIX, ID_SEPARATOR, ESCAPE
+  clients/typescript/codec/src/identity.ts                 CLAP_KEY_PREFIX, CLAP_PREFIX, ID_SEPARATOR, ESCAPE
   clients/python/plugin_hostd_protocol/__init__.py      CLAP_KEY_PREFIX, CLAP_PREFIX, ID_SEPARATOR, ESCAPE
 
 The codecs beside them (phd_clap_key_*/phd_clap_address_*, clapKey/clapAddress and their readers, clap_key/clap_address
@@ -39,7 +39,7 @@ def faces(sheet):
     py = ["%s = %s  # %s" % (n, lit(sheet[k]), m) for k, _, n, m in ROWS]
     return {
         os.path.join(ROOT, "include", "plugin-hostd", "protocol.h"): ("/* ", " */", "\n".join(c)),
-        os.path.join(ROOT, "clients", "typescript", "codec", "src", "index.ts"): ("// ", "", "\n".join(ts)),
+        os.path.join(ROOT, "clients", "typescript", "codec", "src", "identity.ts"): ("// ", "", "\n".join(ts)),
         os.path.join(ROOT, "clients", "python", "plugin_hostd_protocol", "__init__.py"): ("# ", "", "\n".join(py)),
     }
 

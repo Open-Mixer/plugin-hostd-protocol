@@ -111,4 +111,6 @@ A plugin's two names are formatted and read here and nowhere else: `clapKey(id)`
 `urn:clap:<id>`, `clapAddress(path, id?)` and `clapAddressParts(address)` for the daemon's address `clap:<path>#<id>`, its
 path percent-encoded. Their marks (`CLAP_KEY_PREFIX`, `CLAP_PREFIX`, the id separator and the escape) are rendered from
 the domain identity by `tools/identity-gen.py`, as the C and Python faces' are; a consumer that writes either prefix by
-hand restates the grammar.
+hand restates the grammar. They live in `src/identity.ts`, which imports nothing but the codec's error class, so the
+package's `./identity` export is node-free: a browser bundle (a console's catalog, a web UI) imports them from there,
+and the package's root re-exports them (tests/identity_test.py holds the module node-free).
