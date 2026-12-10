@@ -11,6 +11,8 @@ What it refuses, in source files (.ts .mts .cts .mjs .cjs .js .py .c .h, and the
              startsWith/strncmp test, a concatenation): read the name with clapKeyId / clapAddressParts instead;
   partial    a quoted prefix with the start of an id ending in '.', 'urn:clap:org.openmixer.' (a vendor test spelled
              as a key prefix): test the id clapKeyId gives;
+  regex      a pattern anchored at a prefix, /^clap:(.+?)#/ or "^urn:clap:": a hand parser (it took the first '#' and
+             kept the path encoded): read the name with clapAddressParts / clapKeyId;
   template   a template, f-string or format string that puts a value after a prefix, `clap:${path}#${id}`,
              f"urn:clap:{id}", "clap:%s#%s": format the name with clapKey / clapAddress.
 A whole key or address written as data ('urn:clap:org.openmixer.comp' in a table, an address in a test's expected line)
@@ -33,6 +35,7 @@ PREFIX = r"(?:urn:)?clap:"
 RULES = (
     ("prefix", re.compile(r"""(?<![\w`])(['"])%s\1""" % PREFIX)),
     ("partial", re.compile(r"""(['"])%s[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*\.\1""" % PREFIX)),
+    ("regex", re.compile(r"""[/'"`]\^%s""" % PREFIX)),
     ("template", re.compile(r"""`[^`\n]*?%s[^`\n]*?\$\{|\bf(['"])[^'"\n]*?%s[^'"\n]*?\{|(['"])%s[^'"\n]*?%%[sd]""" % (PREFIX, PREFIX, PREFIX))),
 )
 # the owner's own: the codec and its generator, where the grammar is implemented once
@@ -75,6 +78,8 @@ PLANTS = (
     ("prefix", "b.py", 'if uri.startswith("clap:"):\n    pass\n'),
     ("prefix", "c.c", 'if (!strncmp(t, "clap:", 5)) return 1;\n'),
     ("partial", "d.ts", "const OWN = 'urn:clap:org.openmixer.';\n"),
+    ("regex", "i.ts", "const m = /^clap:(.+?)(#.*)?$/.exec(uri);\n"),
+    ("regex", "j.py", 'm = re.match(r"^urn:clap:(.*)", key)\n'),
     ("template", "e.ts", "const uri = `clap:${path}#${id}`;\n"),
     ("template", "f.py", 'url = f"clap:{plugin[\'path\']}#{plugin[\'id\']}"\n'),
     ("template", "g.c", 'snprintf(out, size, "urn:clap:%s", id);\n'),
