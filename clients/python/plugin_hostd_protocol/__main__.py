@@ -10,7 +10,9 @@ from . import (Protocol, ProtocolError, clap_address, clap_address_parts, clap_k
                pin_key, quote, uri_word, words)
 
 
-def answer(protocol, op, arg):  # noqa: D103
+def answer(protocol, op, arg):
+    """One case of a batch answered. PRE: protocol a Protocol, op a str. POST: the operation's answer;
+    ProtocolError for an operation the batch does not know, or one the codec refuses."""  # noqa: D205, D209
     if op == "encode":
         return protocol.encode(*arg)
     if op == "decode":

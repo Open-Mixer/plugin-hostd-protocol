@@ -31,6 +31,8 @@ ROWS = (("keyPrefix", "PHD_CLAP_KEY_PREFIX", "CLAP_KEY_PREFIX", "the prefix of a
 
 
 def faces(sheet):
+    """The three faces of the sheet. PRE: sheet IDENTITY_GRAMMAR's x-value, with keyPrefix, addressPrefix, idSeparator
+    and escape. POST: {path: (comment opener, closer, body)} for protocol.h, identity.ts and __init__.py."""  # noqa: D205, D209
     def lit(v):
         return json.dumps(v)
     c = ["/** @brief %s */\n#define %s %s" % (m, cn, lit(sheet[k])) for k, cn, _, m in ROWS]
@@ -45,6 +47,8 @@ def faces(sheet):
 
 
 def render(text, path, opener, closer, body):
+    """A file with its generated block replaced. PRE: text holds the block's markers once. POST: text with body
+    between them; exits naming the file when the markers are not there once."""  # noqa: D205, D209
     begin = "%sBEGIN GENERATED IDENTITY_GRAMMAR: %s%s" % (opener, SRC, closer)
     end = "%sEND GENERATED IDENTITY_GRAMMAR%s" % (opener, closer)
     marked = re.compile(re.escape(opener) + r"BEGIN GENERATED IDENTITY_GRAMMAR:.*?" + re.escape(end), re.S)
@@ -55,6 +59,8 @@ def render(text, path, opener, closer, body):
 
 
 def main():
+    """Write or check the three faces. PRE: none. POST: 0 when they are written or current, 1 naming the stale ones
+    under --check."""  # noqa: D205, D209
     sheet = json.load(open(DOMAIN))["components"]["schemas"]["IDENTITY_GRAMMAR"]["x-value"]
     stale = []
     for path, (opener, closer, body) in faces(sheet).items():

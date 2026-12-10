@@ -46,6 +46,8 @@ OWNER_FILES = {
 
 
 def files_of(tree):
+    """The source files of a tree the ratchet reads. PRE: tree a directory. POST: its git-tracked (else walked) files
+    with a source suffix, none under node_modules or dist, sorted."""  # noqa: D205, D209
     try:
         out = subprocess.run(["git", "-C", tree, "ls-files", "-z"], capture_output=True, check=True).stdout
         names = [n.decode("utf-8", "surrogateescape") for n in out.split(b"\0") if n]
@@ -56,6 +58,8 @@ def files_of(tree):
 
 
 def scan(tree, owner=False):
+    """Every refused line of a tree. PRE: tree a directory. POST: one "file:line: rule: text" per line a rule matches
+    (the first rule only), the owner's codec files skipped when owner."""  # noqa: D205, D209
     refused = []
     for name in files_of(tree):
         if owner and name in OWNER_FILES:
@@ -92,6 +96,7 @@ CLEAN = ("/** A key is `urn:clap:<id>`; the address `clap:<path>#<id>`. */\n"
 
 
 def self_test():
+    """Each rule planted must be refused and a clean tree passed. PRE: none. POST: 0 when all hold, else 1."""
     failed = 0
     with tempfile.TemporaryDirectory() as work:
         for rule, name, text in PLANTS:
@@ -120,6 +125,8 @@ def self_test():
 
 
 def main(argv):
+    """The ratchet over trees, or its self-test. PRE: argv the arguments. POST: 0 when no line is refused (or the
+    self-test holds), 1 naming each refused line."""  # noqa: D205, D209
     if "--self-test" in argv:
         return self_test()
     owner = "--owner" in argv

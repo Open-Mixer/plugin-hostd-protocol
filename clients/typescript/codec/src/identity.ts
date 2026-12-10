@@ -28,6 +28,8 @@ function escaped(c: string): boolean {
 /**
  * A path as the word of a pin: every separator of pin_set's words, whitespace, the escape, a quote, a backslash and a
  * control byte as %XX (uppercase hex) of its UTF-8 bytes, the rest as it is.
+ *
+ * PRE: none (any string). POST: a word with no whitespace, separator, quote or backslash that decodePath reads back.
  */
 export function encodePath(path: string): string {
   const utf8 = new TextEncoder();
@@ -38,7 +40,11 @@ export function encodePath(path: string): string {
   return out;
 }
 
-/** A percent-encoded path as it is; ProtocolError for a % not followed by two hex digits, as the daemon refuses. */
+/**
+ * A percent-encoded path as it is; ProtocolError for a % not followed by two hex digits, as the daemon refuses.
+ *
+ * PRE: none (any string). POST: the bytes each %XX names, the rest as it is; a bare % throws ProtocolError.
+ */
 export function decodePath(encoded: string): string {
   const raw = new TextEncoder().encode(encoded);
   const out: number[] = [];
@@ -123,6 +129,9 @@ export function clapAddressParts(address: string): ClapAddressParts | undefined 
 /**
  * A plugin uri as the daemon takes it: a clap: uri written with its path as it is (unencoded) made its address
  * (clapAddress), so any file name is one bare word; any other uri as it is.
+ *
+ * PRE: none (any string). POST: the address of a clap: uri with a path and an id, else `uri` unchanged; ProtocolError
+ * for a path holding a NUL.
  */
 export function uriWord(uri: string): string {
   if (!uri.startsWith(CLAP_PREFIX)) return uri;
@@ -132,7 +141,11 @@ export function uriWord(uri: string): string {
   return clapAddress(rest.slice(0, at), rest.slice(at + 1));
 }
 
-/** What a pin is keyed by: a clap: uri with its path decoded, so every spelling of one uri is one key. */
+/**
+ * What a pin is keyed by: a clap: uri with its path decoded, so every spelling of one uri is one key.
+ *
+ * PRE: none (any string). POST: clap:<decoded path>#<id> for an address with an id clapAddressParts reads, else `uri`.
+ */
 export function pinKey(uri: string): string {
   const parts = uri.includes(ID_SEPARATOR) ? clapAddressParts(uri) : undefined;
   return parts ? `${CLAP_PREFIX}${parts.path}${ID_SEPARATOR}${parts.id}` : uri;
