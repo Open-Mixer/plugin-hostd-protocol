@@ -1,5 +1,5 @@
 Name: plugin-hostd-protocol
-Version: 0.22.7
+Version: 0.23.0
 Release:        %{?omx_build}%{!?omx_build:1}%{?dist}
 License: GPL-3.0-or-later
 Summary: The plugin-hostd protocol library, a superset of mod-host's text protocol
@@ -298,6 +298,10 @@ shows the English source sentence.
 # END langpacks
 
 %changelog
+* Thu Dec 10 2026 Pau Aliagas <linuxnow@gmail.com> - 0.23.0-1
+- the probe step reactivate (a crash on reactivation named by its step and
+  the rate it came from); the probe output format 2.1
+
 * Sat Dec 05 2026 Pau Aliagas <linuxnow@gmail.com> - 0.22.7-1
 - The socket loop's wake descriptor and next-deadline hook: the control loop
   sleeps until there is work (#377).
