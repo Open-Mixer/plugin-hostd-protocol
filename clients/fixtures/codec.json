@@ -125,6 +125,8 @@
     {"op": "read_estimate", "in": ["192", "24.00", "1.5", "2", "1", "-"], "error": true},
     {"op": "read_reply", "in": ["worker_list", ["w1:4242:clap:up:-:qualified:pool:fx#2:7,8!", "w2:4243:lv2:backoff:-:on:chain:4.1:-"], 2], "expect": {"workers": [{"worker": "w1", "pid": 4242, "format": "clap", "state": "up", "core": "-", "pool": "qualified", "place": "pool:fx#2", "instances": ["7", "8!"]}, {"worker": "w2", "pid": 4243, "format": "lv2", "state": "backoff", "core": "-", "pool": "on", "place": "chain:4.1", "instances": []}]}},
     {"op": "read_reply", "in": ["worker_list", [], 0], "expect": {"workers": []}},
+    {"op": "read_reply", "in": ["worker_list", ["w1:4242:clap:up:-:qualified:pack:1:1,2,3", "w2:4243:clap:up:-:qualified:pack:2:9"], 2], "expect": {"workers": [{"worker": "w1", "pid": 4242, "format": "clap", "state": "up", "core": "-", "pool": "qualified", "place": "pack:1", "instances": ["1", "2", "3"]}, {"worker": "w2", "pid": 4243, "format": "clap", "state": "up", "core": "-", "pool": "qualified", "place": "pack:2", "instances": ["9"]}]}},
+    {"op": "read_reply", "in": ["worker_list", ["w1:4242:clap:up:-:qualified:pack:x:1"], 1], "error": true},
     {"op": "read_reply", "in": ["plan_get", ["1:1,2,3:1;2;3", "7:10,11;12:10,11;12"], 2], "expect": {"plans": [{"chain": 1, "planned": [[1, 2, 3]], "running": [[1], [2], [3]]}, {"chain": 7, "planned": [[10, 11], [12]], "running": [[10, 11], [12]]}]}},
     {"op": "read_reply", "in": ["plan_get", [], 0], "expect": {"plans": []}},
     {"op": "read_reply", "in": ["instance_info", ["w3", "4242", "given-up", "2", "1"], 0], "expect": {"worker": "w3", "pid": 4242, "state": "given-up", "crashes": 2, "quarantined": 1}},
