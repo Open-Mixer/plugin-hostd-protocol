@@ -601,7 +601,7 @@ PYTHON ?= python3
 # the domains this package's contract is (no data file, no owner manifest): the words of the protocol, the host words its
 # verbs answer with (host), the hosts a verb names (hosting-verb), the probe's, the pin's and the estimate's. host and
 # hosting-verb are this package's because the release chain publishes it before omx-clap-core, which reads them (#67)
-CONTRACT_DOMAINS = plugin-hostd-protocol host hosting-verb probe pin estimate
+CONTRACT_DOMAINS = plugin-hostd-protocol host hosting-verb probe pin estimate identity
 CONTRACTDIR = $(or $(shell $(PKG_CONFIG) --variable=contractdir omx-contract 2>/dev/null),$(DATADIR)/omx-contract/contract.d)
 INSTALL_CONTRACT_DIR = $(firstword $(wildcard $(shell $(PKG_CONFIG) --variable=datadir omx-contract 2>/dev/null)/install-contract-dir.sh) $(wildcard $(OMX_CONTRACT_DIR)/tools/install-contract-dir.sh))
 
