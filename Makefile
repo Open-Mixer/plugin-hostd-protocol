@@ -120,6 +120,7 @@ install: $(LIB_FILE)
 	install -m 644 protocol/mod-host.json $(DESTDIR)$(DATADIR)/$(NAME)/mod-host.json
 	install -m 644 tools/protocol-gen.c $(DESTDIR)$(DATADIR)/$(NAME)/protocol-gen.c
 	install -m 644 clients/fixtures/codec.json $(DESTDIR)$(DATADIR)/$(NAME)/codec-fixtures.json
+	install -m 755 tools/identity-ratchet.py $(DESTDIR)$(DATADIR)/$(NAME)/identity-ratchet.py
 	sed -e 's,@PREFIX@,$(PREFIX),' -e 's,@LIBDIR@,$(PC_LIBDIR),' -e 's,@INCLUDEDIR@,$(PC_INCLUDEDIR),' \
 	    -e 's,@DATADIR@,$(PC_DATADIR),' -e 's,@VERSION@,$(VERSION),' $(NAME).pc.in > $(DESTDIR)$(LIBDIR)/pkgconfig/$(NAME).pc
 	chmod 644 $(DESTDIR)$(LIBDIR)/pkgconfig/$(NAME).pc
@@ -863,10 +864,14 @@ test-probe-words:
 # (tests/pin_words_test.py)
 # the identity grammar (contract.d/identity: urn:clap:<id>, clap:<path>#<id>): its C face formats and reads every
 # clap_* case of clients/fixtures/codec.json as both clients do, and round-trips paths with spaces, '#', '%' and non-ASCII
+# and tools/identity-ratchet.py (installed as the pc variable identityratchet) refuses a name built or read by hand here and,
+# run by each consumer, there; its --self-test plants each rule and requires it refused
 .PHONY: test-identity
 test-identity: tests/identity_dump
 	IDENTITY_DUMP=tests/identity_dump python3 tests/identity_test.py
 	CC='$(CC)' sh tests/identity-sabotage.sh
+	python3 tools/identity-ratchet.py --self-test
+	python3 tools/identity-ratchet.py --owner .
 
 tests/identity_dump: tests/identity_dump.c include/plugin-hostd/protocol.h
 	$(CC) $(CFLAGS) -Werror -Iinclude -o $@ $<
