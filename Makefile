@@ -427,6 +427,7 @@ gen: $(GEN)
 	python3 tools/reply-words.py > src/reply-words.h.new && mv src/reply-words.h.new src/reply-words.h
 	python3 tools/probe-words-gen.py
 	python3 tools/pin-words-gen.py
+	python3 tools/search-paths.py
 	python3 tools/param-scales-gen.py
 	python3 tools/estimate-words-gen.py
 	python3 tools/placement-words.py
@@ -444,6 +445,7 @@ check-generated: $(GEN)
 	python3 tools/probe-words-gen.py --check; \
 	python3 tools/param-scales-gen.py --check; \
 	python3 tools/pin-words-gen.py --check; \
+	python3 tools/search-paths.py --check; \
 	python3 tools/estimate-words-gen.py --check; \
 	python3 tools/placement-words.py --check; \
 	$(MAKE) --no-print-directory check-domain-renders; \
@@ -551,8 +553,14 @@ test-transient-codes:
 	python3 tests/transient_codes.py protocol/plugin-hostd-protocol.json contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json include/plugin-hostd/plugin_hostd_protocol_vocabulary.h
 
 # the default search paths name the folders distributions install plugins in (plugin-hostd#82)
+# the files of this tree that may spell the lists: the declaration, its render, the table and doc rendered from the header's
+# defaults, the tests that hold them, the release prose
+SEARCH_PATHS_SKIP = $(addprefix --skip ,contract.d/search-paths include/plugin-hostd/search_paths.h protocol/ doc/protocol.md \
+    tests/search_paths_test.py debian/changelog packaging/plugin-hostd-protocol.spec)
 test-search-paths:
 	python3 tests/search_paths_test.py
+	python3 tools/search-paths-ratchet.py --self-test
+	python3 tools/search-paths-ratchet.py $(SEARCH_PATHS_SKIP) .
 
 # the property verbs in the daemon's tables and the grammar (omx-clap-core#15)
 test-property-rows:
@@ -601,7 +609,7 @@ PYTHON ?= python3
 # the domains this package's contract is (no data file, no owner manifest): the words of the protocol, the host words its
 # verbs answer with (host), the hosts a verb names (hosting-verb), the probe's, the pin's and the estimate's. host and
 # hosting-verb are this package's because the release chain publishes it before omx-clap-core, which reads them (#67)
-CONTRACT_DOMAINS = plugin-hostd-protocol host hosting-verb probe pin estimate
+CONTRACT_DOMAINS = plugin-hostd-protocol host hosting-verb probe pin estimate search-paths
 CONTRACTDIR = $(or $(shell $(PKG_CONFIG) --variable=contractdir omx-contract 2>/dev/null),$(DATADIR)/omx-contract/contract.d)
 INSTALL_CONTRACT_DIR = $(firstword $(wildcard $(shell $(PKG_CONFIG) --variable=datadir omx-contract 2>/dev/null)/install-contract-dir.sh) $(wildcard $(OMX_CONTRACT_DIR)/tools/install-contract-dir.sh))
 

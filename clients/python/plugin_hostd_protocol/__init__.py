@@ -19,7 +19,7 @@ except ImportError:
     _installed = None
 
 __all__ = ["Protocol", "ProtocolError", "words", "quote", "encode_path", "decode_path", "uri_word", "pin_key",
-           "format_number", "RETRY_REASONS", "GroupingReason", "Names"]
+           "format_number", "RETRY_REASONS", "GroupingReason", "Names", "search_paths"]
 
 
 def _catalog_reader():
@@ -240,6 +240,31 @@ def _domains(d):
             if os.path.isfile(os.path.join(top, sub, sub + ".json")):
                 out.append(os.path.join(top, sub, sub + ".json"))
     return out
+
+
+def search_paths(kind, contract_dirs=None, expand_home=False):
+    """The default plugin search path of `kind` ("lv2" or "clap"): the folders of the domain search-paths, in the order
+    they are searched, the one list every reader reads and none writes (CSD-02). A leading ~ is the home of whoever
+    reads it: kept as declared, or expanded under $HOME with expand_home. $CLAP_PATH and $LV2_PATH are the reader's
+    own rule and are not read here. contract_dirs: the contract directories (OMX_CONTRACT_PATH, else omx-contract's
+    contractdir variable); refuses by name when none holds the domain.
+
+    PRE: kind is "lv2" or "clap".
+    POST: the folders, in order, each once; ProtocolError when no contract directory holds the domain."""
+    if kind not in ("lv2", "clap"):
+        raise ProtocolError("search_paths: kind is lv2 or clap, not %r" % (kind,))
+    if contract_dirs is None:
+        env = os.environ.get("OMX_CONTRACT_PATH")
+        contract_dirs = [d for d in env.split(":") if d] if env else list(getattr(_installed, "CONTRACT_DIRS", ())) or \
+            [d for d in [_pkg_config("--variable=contractdir", "omx-contract")] if d]
+    for d in contract_dirs:
+        path = os.path.join(d, "search-paths", "search-paths.json")
+        if os.path.isfile(path):
+            doc = _read(path, "the domain")
+            found = doc["components"]["schemas"]["SEARCH_PATHS_" + kind.upper()]["x-value"][kind]
+            home = os.path.expanduser("~")
+            return [home + f[1:] if expand_home and f.startswith("~") else f for f in found]
+    raise ProtocolError("the domain search-paths is in none of the contract directories %s" % (list(contract_dirs),))
 
 
 # a figure or a list the daemon has none for
