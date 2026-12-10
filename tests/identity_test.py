@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 """The identity grammar's C face (protocol.h: phd_clap_key_format, phd_clap_key_id, phd_clap_address_format,
-phd_clap_address_parse) on the cases both clients answer (clients/fixtures/codec.json, every clap_* op), through
+phd_clap_address_parse, phd_clap_address_plain) on the cases both clients answer (clients/fixtures/codec.json, every clap_* op), through
 tests/identity_dump.c: the three faces give one answer, a key and an address round-trip a path with spaces, a '#', a '%'
 and non-ASCII bytes, and the C face refuses what the clients refuse (an escaped NUL, a bare '%', an empty path or id).
 
@@ -17,7 +17,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DUMP = os.environ.get("IDENTITY_DUMP") or os.path.join(HERE, "identity_dump")
 FIXTURES = os.path.join(HERE, "..", "clients", "fixtures", "codec.json")
 US = "\x1f"  # the field separator of identity_dump: a path may hold a tab
-OPS = ("clap_key", "clap_key_id", "clap_address", "clap_address_parts")
+OPS = ("clap_key", "clap_key_id", "clap_address", "clap_address_parts", "pin_key")
 
 
 def ask(cases):

@@ -341,7 +341,7 @@ GROUP_NOTES = {
         "`clap:<path>#<id>`, the path percent-encoded as above, which names the file the daemon loads it from (with no "
         "`#<id>` it names the file). The id is what follows the last `#`, so a path may hold one. Every writer and "
         "reader formats and parses both through this package's codec, never by hand: `phd_clap_key_format`, "
-        "`phd_clap_key_id`, `phd_clap_address_format` and `phd_clap_address_parse` in C, `clapKey`, `clapKeyId`, "
+        "`phd_clap_key_id`, `phd_clap_address_format`, `phd_clap_address_parse` and `phd_clap_address_plain` (the path decoded: a pin's key) in C, `clapKey`, `clapKeyId`, "
         "`clapAddress` and `clapAddressParts` in TypeScript, `clap_key`, `clap_key_id`, `clap_address` and "
         "`clap_address_parts` in Python, all three held to the `clap_*` cases of `clients/fixtures/codec.json`."),
 }

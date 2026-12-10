@@ -982,6 +982,32 @@ static inline int phd_clap_address_parse(const char *address, char *path, size_t
     *id = hash ? hash + 1 : NULL;
     return 0;
 }
+/** @brief writes a CLAP plugin's address with its path decoded: the key of a pin, so every spelling of one address is
+ * one key, and the word a worker is handed (pinKey in the TypeScript face, pin_key in the Python one)
+ *
+ * @pre address and out are not NULL.
+ * @param[in] address any NUL-terminated string.
+ * @param[out] out the buffer the plain address is written to, NUL-terminated.
+ * @param size the size of out in bytes.
+ * @return 0, or -1 when address is not a CLAP address with an id (phd_clap_address_parse) or out cannot hold the plain
+ *     address and its NUL.
+ */
+static inline int phd_clap_address_plain(const char *address, char *out, size_t size)
+{
+    size_t n = strlen(PHD_CLAP_URI_PREFIX), len, ilen;
+    const char *id;
+
+    if (size <= n || phd_clap_address_parse(address, out + n, size - n, &id) || !id)
+        return -1;
+    memcpy(out, PHD_CLAP_URI_PREFIX, n);
+    len = strlen(out);
+    ilen = strlen(id);
+    if (len + 1 + ilen + 1 > size)
+        return -1;
+    out[len] = PHD_CLAP_ID_SEPARATOR[0];
+    memcpy(out + len + 1, id, ilen + 1);
+    return 0;
+}
 /** @brief the layout word of a pin whose layout has not been learned yet
  *
  * A pin of the store, of a pins file or learned by the daemon may hold it, pin_set may not.

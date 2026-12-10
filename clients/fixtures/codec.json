@@ -76,6 +76,8 @@
     {"op": "pin_key", "in": "clap:/usr/lib/clap/My%20Synth.clap#org.example.synth", "expect": "clap:/usr/lib/clap/My Synth.clap#org.example.synth"},
     {"op": "pin_key", "in": "clap:/usr/lib/clap/My Synth.clap#org.example.synth", "expect": "clap:/usr/lib/clap/My Synth.clap#org.example.synth"},
     {"op": "pin_key", "in": "lv2:urn:x", "expect": "lv2:urn:x"},
+    {"op": "pin_key", "in": "clap:/opt/#1/x%2Cy.clap#org.example.synth", "expect": "clap:/opt/#1/x,y.clap#org.example.synth"},
+    {"op": "pin_key", "in": "clap:/x/100%.clap#org.example.synth", "expect": "clap:/x/100%.clap#org.example.synth"},
     {"op": "clap_key", "in": "org.example.synth", "expect": "urn:clap:org.example.synth"},
     {"op": "clap_key", "in": "", "error": true},
     {"op": "clap_key_id", "in": "urn:clap:org.example.synth", "expect": "org.example.synth"},

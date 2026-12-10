@@ -53,6 +53,14 @@ int main(void)
             else
                 printf("ok" FS "%s\n", out);
         }
+        else if (!strcmp(op, "pin_key"))
+        {
+            /* the clients answer a string that is no address with itself */
+            if (phd_clap_address_plain(a, out, sizeof(out)))
+                printf("ok" FS "%s\n", a);
+            else
+                printf("ok" FS "%s\n", out);
+        }
         else
             return 2;
         fflush(stdout);
