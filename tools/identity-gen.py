@@ -35,7 +35,7 @@ def faces(sheet):
     and escape. POST: {path: (comment opener, closer, body)} for protocol.h, identity.ts and __init__.py."""  # noqa: D205, D209
     missing = [k for k, _, _, _ in ROWS if not isinstance(sheet.get(k), str) or not sheet.get(k)]
     if missing:
-        sys.exit("identity-gen: IDENTITY_GRAMMAR has no %s" % ", ".join(missing))
+        raise SystemExit("identity-gen: IDENTITY_GRAMMAR has no %s" % ", ".join(missing))
     def lit(v):
         return json.dumps(v)
     c = ["/** @brief %s */\n#define %s %s" % (m, cn, lit(sheet[k])) for k, cn, _, m in ROWS]
@@ -53,7 +53,7 @@ def render(text, path, opener, closer, body):
     """A file with its generated block replaced. PRE: text holds the block's markers once. POST: text with body
     between them; exits naming the file when the markers are not there once."""  # noqa: D205, D209
     if not isinstance(text, str):
-        sys.exit("identity-gen: %s did not read as text" % path)
+        raise SystemExit("identity-gen: %s did not read as text" % path)
     begin = "%sBEGIN GENERATED IDENTITY_GRAMMAR: %s%s" % (opener, SRC, closer)
     end = "%sEND GENERATED IDENTITY_GRAMMAR%s" % (opener, closer)
     marked = re.compile(re.escape(opener) + r"BEGIN GENERATED IDENTITY_GRAMMAR:.*?" + re.escape(end), re.S)
