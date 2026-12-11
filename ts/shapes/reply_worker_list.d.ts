@@ -40,7 +40,7 @@ export interface WorkerRecord {
    */
   pool: string;
   /**
-   * Where the worker runs: own, default, pool:<name>, a full pool's sibling <name>#<n>, or a plan's chain:<plan>.<k>.
+   * Where the worker runs: own, default, pool:<name>, a full pool's sibling <name>#<n>, a plan's chain:<plan>.<k>, or a packed worker's pack:<k>.
    */
   place: string;
   /**
