@@ -345,6 +345,12 @@ for line, why in ((f"resp 0 {SHA} lv2-clap urn:a user", "a worker row for the fo
 if not re.fullmatch(ARG_TYPES["sha256"]["pattern"], SHA) or re.fullmatch(ARG_TYPES["sha256"]["pattern"], SHA[:63]):
     fail(f"the table's sha256 pattern {ARG_TYPES['sha256']['pattern']!r} does not tell a SHA-256 from a short one")
 must("feedback", "description_changed urn:a", "description_changed <uri>")
+must("feedback", "lv2_adapter_refused urn:a hosting.features.missing omx-clap-host", "lv2_adapter_refused, the code alone")
+must("feedback", "lv2_adapter_refused urn:a hosting.features.missing omx-clap-host "
+     "http://lv2plug.in/ns/ext/buf-size#fixedBlockLength http://lv2plug.in/ns/ext/buf-size#powerOf2BlockLength",
+     "lv2_adapter_refused naming the features it is missing after the lv2_worker")
+must_not("feedback", "lv2_adapter_refused urn:a hosting.features.missing http://lv2plug.in/ns/ext/buf-size#fixedBlockLength "
+         "omx-clap-host", "lv2_adapter_refused with the named features before the lv2_worker")
 must("event", "#4 description_changed urn:a", "a numbered description_changed")
 must_not("feedback", "description_changed", "description_changed with no uri")
 must_not("feedback", "description_changed urn:a files", "description_changed with pin_changed's words")
