@@ -44,8 +44,8 @@
           },
           "place": {
             "type": "string",
-            "pattern": "^(?:own|default|pool:[A-Za-z0-9_-]{1,32}(?:#[0-9]+)?|chain:[0-9]+(?:\\.[0-9]+)?)$",
-            "description": "Where the worker runs: own, default, pool:<name>, a full pool's sibling <name>#<n>, or a plan's chain:<plan>.<k>."
+            "pattern": "^(?:own|default|pool:[A-Za-z0-9_-]{1,32}(?:#[0-9]+)?|chain:[0-9]+(?:\\.[0-9]+)?|pack:[0-9]+)$",
+            "description": "Where the worker runs: own, default, pool:<name>, a full pool's sibling <name>#<n>, a plan's chain:<plan>.<k>, or a packed worker's pack:<k>."
           },
           "instances": {
             "type": "array",
