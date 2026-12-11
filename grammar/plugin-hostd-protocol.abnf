@@ -459,8 +459,8 @@ fb-instance-replay-refused = %s"instance_replay_refused" SP int SP int
 fb-instance-restored       = %s"instance_restored" SP int SP word
 ; plugin-hostd: <instance> <the command as sent> | <instance> suspect:<ms> <the command as sent>
 fb-instance-verb-dropped   = (%s"instance_verb_dropped" SP int tail) / (%s"instance_verb_dropped" SP int SP word tail)
-; plugin-hostd: <uri> <reason> omx-clap-host
-fb-lv2-adapter-refused     = %s"lv2_adapter_refused" SP word SP word SP %s"omx-clap-host"
+; plugin-hostd: <uri> <reason> omx-clap-host | <uri> <reason> omx-clap-host <what the refusal names>
+fb-lv2-adapter-refused     = (%s"lv2_adapter_refused" SP word SP word SP %s"omx-clap-host") / (%s"lv2_adapter_refused" SP word SP word SP %s"omx-clap-host" tail)
 ; plugin-hostd: <instance> <symbol> begin | end
 fb-param-gesture           = %s"param_gesture" SP int SP word SP (%s"begin" / %s"end")
 ; plugin-hostd: <instance> <symbol> <value>
