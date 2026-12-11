@@ -145,6 +145,10 @@
 #define OMX_REPLY_HOST_PROPERTY_QUEUE_FULL_RESP (-109)
 /** The source sentence (English) of OMX_REPLY_HOST_PROPERTY_QUEUE_FULL. */
 #define OMX_REPLY_HOST_PROPERTY_QUEUE_FULL_TEXT_EN "The plugin had no room for this value before its next block, so it was not kept. Send it again."
+#define OMX_REPLY_HOST_STATE_SAVE_FAILED "reply.host.state-save-failed" ///< state_save could not keep a plugin's state: the plugin gave none, or its file or the folder could not be written; the load's code, -105, is never answered for a save
+#define OMX_REPLY_HOST_STATE_SAVE_FAILED_RESP (-110)
+/** The source sentence (English) of OMX_REPLY_HOST_STATE_SAVE_FAILED. */
+#define OMX_REPLY_HOST_STATE_SAVE_FAILED_TEXT_EN "The plugin's state could not be saved. Check that the folder can be written and has room, then save again."
 
 /* HOST_TRACK_KINDS (contract.d/host/host.json) */
 #define OMX_HOST_TRACK_KINDS_BUS "bus"

@@ -137,7 +137,7 @@ In a session granted `errors`, a refusal `resp <n>` is followed by one more word
 < resp -3 reply.host.instance-non-exists
 ```
 
-- The words are those of the [reply codes](#reply-codes), 68 numbers in all; a number the protocol declares no code for goes out bare.
+- The words are those of the [reply codes](#reply-codes), 69 numbers in all; a number the protocol declares no code for goes out bare.
 - Only a refusal alone gets its word: a reply that carries values after its number, a success and a parse refusal (`not found`, `few arguments`, which are words already) go out as they are.
 - With `tags` as well, the tag comes first: `@a9 resp -3 reply.host.instance-non-exists`.
 
@@ -843,6 +843,7 @@ The codes omx-clap-host answers too (`reply.host.*`, the domain host's `HOST_REP
 | -107 | `reply.host.property-access` | a set of a property that is not writable, or a get of one that is not readable |
 | -108 | `reply.host.property-value-invalid` | a property value the host does not hand on: larger than OMX_CLAP_PROPERTY_VALUE_MAX with its NUL, not UTF-8, or a path that is not absolute |
 | -109 | `reply.host.property-queue-full` | the instance's property ring has no room before its next block: nothing of the set is kept, and it may be sent again |
+| -110 | `reply.host.state-save-failed` | state_save could not keep a plugin's state: the plugin gave none, or its file or the folder could not be written; the load's code, -105, is never answered for a save |
 | -201 | `reply.host.jack-client-creation` | mod-host's ERR_JACK_CLIENT_CREATION: no audio client could be made for the plugin |
 | -202 | `reply.host.jack-client-activation` | mod-host's ERR_JACK_CLIENT_ACTIVATION: the plugin's audio client would not start |
 | -203 | `reply.host.jack-client-deactivation` | mod-host's ERR_JACK_CLIENT_DEACTIVATION: the plugin's audio client would not stop |

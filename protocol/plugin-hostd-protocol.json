@@ -151,6 +151,7 @@
     {"resp": -107, "code": "reply.host.property-access"},
     {"resp": -108, "code": "reply.host.property-value-invalid"},
     {"resp": -109, "code": "reply.host.property-queue-full"},
+    {"resp": -110, "code": "reply.host.state-save-failed"},
     {"resp": -201, "code": "reply.host.jack-client-creation"},
     {"resp": -202, "code": "reply.host.jack-client-activation"},
     {"resp": -203, "code": "reply.host.jack-client-deactivation"},

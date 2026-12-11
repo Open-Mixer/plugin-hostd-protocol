@@ -4,7 +4,7 @@
   "x-omx-contract": "0.23",
   "info": {
     "title": "The host words: the refusals, track kinds and feedback lines of the protocol's hosts",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "x-owner": "plugin-hostd-protocol",
     "x-stability": "experimental"
   },
@@ -265,6 +265,15 @@
             "x-text": "The plugin had no room for this value before its next block, so it was not kept. Send it again.",
             "x-name": "propertyQueueFull",
             "x-resp": -109
+          },
+          {
+            "const": "reply.host.state-save-failed",
+            "title": "stateSaveFailed",
+            "description": "state_save could not keep a plugin's state: the plugin gave none, or its file or the folder could not be written; the load's code, -105, is never answered for a save",
+            "x-code": 28,
+            "x-text": "The plugin's state could not be saved. Check that the folder can be written and has room, then save again.",
+            "x-name": "stateSaveFailed",
+            "x-resp": -110
           }
         ],
         "x-kind": "codes",
