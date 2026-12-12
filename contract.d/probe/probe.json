@@ -4,7 +4,7 @@
   "x-omx-contract": "0.23",
   "info": {
     "title": "The words a probe run writes",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "x-owner": "plugin-hostd-protocol",
     "x-stability": "experimental"
   },
@@ -263,6 +263,13 @@
             "description": "A long render.",
             "x-code": 8,
             "x-text": "A long render."
+          },
+          {
+            "const": "reactivate",
+            "title": "reactivate",
+            "description": "The one instance deactivated, then activated again at another rate, as the CLAP spec allows; rate is the rate it was activated at, fromRate the rate before.",
+            "x-code": 9,
+            "x-text": "The one instance deactivated, then activated again at another rate, as the CLAP spec allows; rate is the rate it was activated at, fromRate the rate before."
           }
         ]
       },

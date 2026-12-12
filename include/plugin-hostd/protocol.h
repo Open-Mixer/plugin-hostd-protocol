@@ -349,7 +349,7 @@ static inline int phd_has_display(void)
 /** @brief the major version of the probe output format; a removed or changed code is a major release */
 #define PHD_PROBE_FORMAT_MAJOR 2
 /** @brief the minor version of the probe output format; a new code is a minor release */
-#define PHD_PROBE_FORMAT_MINOR 0
+#define PHD_PROBE_FORMAT_MINOR 1
 /** @brief the name of the probe protocol the document records */
 #define PHD_PROBE_PROTOCOL_NAME "plugin-hostd.probe-protocol"
 /** @brief the version of the probe protocol */
@@ -506,7 +506,8 @@ static inline int phd_has_display(void)
     X(COST, "cost", "cost per rate and quantum") \
     X(RT_SAFETY, "rt-safety", "what process() does under the interposer") \
     X(NOTE_SWEEP, "note-sweep", "a note input played") \
-    X(SOAK, "soak", "a long render")
+    X(SOAK, "soak", "a long render") \
+    X(REACTIVATE, "reactivate", "the one instance deactivated, then activated again at another rate, as the CLAP spec allows; rate is the rate it was activated at, fromRate the rate before")
 /* END GENERATED PHD_PROBE_STEPS */
 
 /** @brief tells whether a string is a pool name

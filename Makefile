@@ -853,7 +853,7 @@ test: test-conf-keys
 .PHONY: test-conf-keys
 
 # the probe words of protocol.h (PHD_PROBE_REASONS, PHD_PROBE_OUTCOMES, PHD_PROBE_STEPS) are generated from the package's
-# domain probe (contract.d/probe), meanings included, and held to the 34 golden rows (tests/probe_words_test.py)
+# domain probe (contract.d/probe), meanings included, and held to the 35 golden rows (tests/probe_words_test.py)
 .PHONY: test-probe-words
 test-probe-words:
 	OMX_CONTRACT='$(OMX_CONTRACT)' CC='$(CC)' python3 tests/probe_words_test.py

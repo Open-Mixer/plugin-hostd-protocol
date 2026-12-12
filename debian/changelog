@@ -1,3 +1,10 @@
+plugin-hostd-protocol (0.23.0) unstable; urgency=medium
+
+  * the probe step reactivate (a crash on reactivation named by its step and
+    the rate it came from); the probe output format 2.1
+
+ -- Pau Aliagas <linuxnow@gmail.com>  Thu, 10 Dec 2026 22:10:58 +0100
+
 plugin-hostd-protocol (0.22.7) unstable; urgency=medium
 
   * The socket loop's wake descriptor and next-deadline hook: the control
