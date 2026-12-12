@@ -577,7 +577,7 @@ static inline int phd_pool_name_valid(const char *name)
     X(NO_PARAM_CONTRACT, OMX_REPLY_HOST_NO_PARAM_CONTRACT_RESP, "the host holds no checked unit and scale for this parameter: fall back to qualification") \
     X(LV2_ADAPTER_REFUSED, OMX_REPLY_PLUGIN_HOSTD_LV2_ADAPTER_REFUSED_RESP, "the " PHD_FORMAT_LV2_CLAP " worker's LV2 adapter cannot run this plugin (MIDI it does not feed, a " \
                            "required feature it lacks, a layout it does not take): the worker answered the add -102, the " \
-                           PHD_EVENT_LV2_ADAPTER_REFUSED " event carries the hosting.* code of that reply; the plugin is never handed to " \
+                           PHD_EVENT_LV2_ADAPTER_REFUSED " event carries the hosting.* code of that reply and what it names after it; the plugin is never handed to " \
                            "another host; a plugin no bundle of the worker's world holds is no refusal: the worker's -101 is answered") \
     X(NO_NOTE_INPUT, OMX_REPLY_HOST_NO_NOTE_INPUT_RESP, "the instance's plugin takes no notes (an effect): its worker answers " OMX_VERB_NOTE_ON ", " \
                      OMX_VERB_NOTE_OFF " and " OMX_VERB_ALL_NOTES_OFF " with this code") \
@@ -2236,6 +2236,12 @@ static inline int phd_is_note_verb(const char *verb)
  * The event word and its arguments are in one literal.
  */
 #define PHD_EVENT_LV2_ADAPTER_REFUSED_FMT   PHD_EVENT_LV2_ADAPTER_REFUSED " %s %s %s"
+/** @brief the printf format of the PHD_EVENT_LV2_ADAPTER_REFUSED line of a refusal that names more after its code: the
+ * uri, the code, the lv2_worker, then the rest of the worker's reply line whole
+ *
+ * The event word and its arguments are in one literal.
+ */
+#define PHD_EVENT_LV2_ADAPTER_REFUSED_NAMING_FMT   PHD_EVENT_LV2_ADAPTER_REFUSED " %s %s %s %s"
 /** @brief the printf format of the PHD_EVENT_CHAIN_FORMED line
  *
  * The event word and its arguments are in one literal.
@@ -2308,8 +2314,11 @@ static inline int phd_is_note_verb(const char *verb)
       OMX_VERB_DESCRIPTION_GET " names its key; read them again") \
     X(PHD_EVENT_LV2_ADAPTER_REFUSED, "<uri> <reason> " PHD_LV2_WORKER_CLAP_HOST, \
       "the LV2 adapter of the " PHD_FORMAT_LV2_CLAP " worker refused a plugin: <reason> is the hosting.* code after -102 on the " \
-      "worker's reply to that add (" PHD_WORD_NONE " when it named none); the last word is the lv2_worker in force, " \
+      "worker's reply to that add (" PHD_WORD_NONE " when it named none); the third word is the lv2_worker in force, " \
       PHD_LV2_WORKER_CLAP_HOST ", and the add is answered " PHD_STR(OMX_REPLY_PLUGIN_HOSTD_LV2_ADAPTER_REFUSED_RESP)) \
+    X(PHD_EVENT_LV2_ADAPTER_REFUSED, "<uri> <reason> " PHD_LV2_WORKER_CLAP_HOST " <what the refusal names>", \
+      "a refusal whose reply names more after its code (hosting.features.missing: the URI of each required feature the " \
+      "adapter does not offer): the rest of that reply line, whole, after the lv2_worker") \
     X(PHD_EVENT_REMOTE_PAGES_CHANGED, "<instance>", \
       "relayed from a worker: the plugin changed its remote pages; read them again") \
     X(PHD_EVENT_REMOTE_PAGE_SUGGEST, "<instance> <page_id>", \
@@ -2364,6 +2373,7 @@ static inline int phd_is_note_verb(const char *verb)
     X(PHD_EVENT_PIN_CHANGED, "uri:word changed:" PHD_PIN_CHANGED_FILES "|" PHD_PIN_CHANGED_LAYOUT) \
     X(PHD_EVENT_DESCRIPTION_CHANGED, "uri:word") \
     X(PHD_EVENT_LV2_ADAPTER_REFUSED, "uri:word reason:word lv2_worker:" PHD_LV2_WORKER_CLAP_HOST) \
+    X(PHD_EVENT_LV2_ADAPTER_REFUSED, "uri:word reason:word lv2_worker:" PHD_LV2_WORKER_CLAP_HOST " named:line") \
     X(PHD_EVENT_REMOTE_PAGES_CHANGED, "instance:int") \
     X(PHD_EVENT_REMOTE_PAGE_SUGGEST, "instance:int page_id:uint") \
     X(PHD_EVENT_PARAM_GESTURE, "instance:int symbol:word gesture:" PHD_GESTURE_BEGIN "|" PHD_GESTURE_END) \

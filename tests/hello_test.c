@@ -13,7 +13,7 @@
  *   - a hello that drops tags is answered with the tag it was sent with, and the next tagged line is no tag;
  *   - an event a tagged request causes goes out on the feedback port untagged;
  *   - a session granted errors reads a refusal's error word after its number, for a number the protocol declares a
- *     code for and for nothing else;
+ *     code for and for nothing else; a failed state_save (-110) and a failed state_load (-105) each read their own;
  *   - a session granted seq numbers each feedback line, 1 for the first after that hello and one more for each, and
  *     a hello that grants it again starts again at 1; no other session numbers one;
  *   - param_set_many sets every pair or none: a pair refused as it is checked, or as it is set, leaves every value as
@@ -288,6 +288,9 @@ int main(void)
     expect(&c, "an error word", "param_get 9 gain", "resp -3 reply.host.instance-non-exists");
     expect(&c, "an error word", "refuse -902", "resp -902 reply.host.invalid-operation");
     expect(&c, "no word declared", "refuse -4", "resp -4");
+    /* a state_save that fails has a code of its own, never the load's */
+    expect(&c, "a failed save", "refuse -110", "resp -110 reply.host.state-save-failed");
+    expect(&c, "a failed load", "refuse -105", "resp -105 reply.host.state-load-failed");
     expect(&c, "a refusal with values", "refuse -3 extra", "resp -3 extra");
     expect(&c, "a success", "param_get 3 gain", "resp 0 0.2500");
     expect(&c, "a parse refusal", "remove", "few arguments");

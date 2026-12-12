@@ -17,6 +17,7 @@ static const struct reply_word { int resp; const char *code; } g_reply_words[] =
     { -107, "reply.host.property-access" },
     { -108, "reply.host.property-value-invalid" },
     { -109, "reply.host.property-queue-full" },
+    { -110, "reply.host.state-save-failed" },
     { -201, "reply.host.jack-client-creation" },
     { -202, "reply.host.jack-client-activation" },
     { -203, "reply.host.jack-client-deactivation" },

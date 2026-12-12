@@ -15,12 +15,14 @@ print("ok   the default lv2_worker is omx-clap-host")
 
 verb = [v for v in document["verbs"] if v["name"] == "lv2_worker_set"]
 event = [e for e in document["events"] if e["name"] == "lv2_adapter_refused"]
-if len(verb) != 1 or len(event) != 1:
+# two forms: the code alone, and the code with what the refusal names after it (the features it is missing), the rest of
+# the worker's reply after the lv2_worker word; neither names another host
+if len(verb) != 1 or len(event) != 2:
     sys.exit("FAIL %s declares lv2_worker_set %d times and lv2_adapter_refused %d times" % (sys.argv[1], len(verb), len(event)))
 if verb[0]["arguments"] != "<uri> <mod-host | omx-clap-host | ->":
     sys.exit("FAIL lv2_worker_set takes %r: the user names mod-host or omx-clap-host, nothing chooses for them" % verb[0]["arguments"])
-if event[0]["fields"] != "<uri> <reason> omx-clap-host":
-    sys.exit("FAIL lv2_adapter_refused carries %r: a refusal is reported, never handed on" % event[0]["fields"])
+if [e["fields"] for e in event] != ["<uri> <reason> omx-clap-host", "<uri> <reason> omx-clap-host <what the refusal names>"]:
+    sys.exit("FAIL lv2_adapter_refused carries %r: a refusal is reported, never handed on" % [e["fields"] for e in event])
 for words in (setting[0]["meaning"], [e for e in document["errors"] if e["name"] == "LV2_ADAPTER_REFUSED"][0]["meaning"]):
     if "auto" in words.split() or "auto (" in words:
         sys.exit("FAIL a declaration still offers auto: %r" % words)

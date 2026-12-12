@@ -137,7 +137,7 @@ In a session granted `errors`, a refusal `resp <n>` is followed by one more word
 < resp -3 reply.host.instance-non-exists
 ```
 
-- The words are those of the [reply codes](#reply-codes), 68 numbers in all; a number the protocol declares no code for goes out bare.
+- The words are those of the [reply codes](#reply-codes), 69 numbers in all; a number the protocol declares no code for goes out bare.
 - Only a refusal alone gets its word: a reply that carries values after its number, a success and a parse refusal (`not found`, `few arguments`, which are words already) go out as they are.
 - With `tags` as well, the tag comes first: `@a9 resp -3 reply.host.instance-non-exists`.
 
@@ -786,7 +786,8 @@ The daemon's events and the worker lines it relays:
 | `supervisor_gave_up` | `<worker> <deaths> <window_ms>` | the storm bound is spent; respawning ends |
 | `pin_changed` | `<uri> files \| layout` | an add or a replay of a plugin was refused because its files, or the layout the worker found, differ from its pin; the pin is as it was until pin_accept or pin_set |
 | `description_changed` | `<uri>` | the ask of a plugin no layer of the descriptions store held has ended, and the daemon read the store's entry of it again: the next remote_page_get and panel_get answer from it, and description_get names its key; read them again |
-| `lv2_adapter_refused` | `<uri> <reason> omx-clap-host` | the LV2 adapter of the lv2-clap worker refused a plugin: <reason> is the hosting.* code after -102 on the worker's reply to that add (- when it named none); the last word is the lv2_worker in force, omx-clap-host, and the add is answered (-512) |
+| `lv2_adapter_refused` | `<uri> <reason> omx-clap-host` | the LV2 adapter of the lv2-clap worker refused a plugin: <reason> is the hosting.* code after -102 on the worker's reply to that add (- when it named none); the third word is the lv2_worker in force, omx-clap-host, and the add is answered (-512) |
+| `lv2_adapter_refused` | `<uri> <reason> omx-clap-host <what the refusal names>` | a refusal whose reply names more after its code (hosting.features.missing: the URI of each required feature the adapter does not offer): the rest of that reply line, whole, after the lv2_worker |
 | `remote_pages_changed` | `<instance>` | relayed from a worker: the plugin changed its remote pages; read them again |
 | `remote_page_suggest` | `<instance> <page_id>` | relayed from a worker: the plugin suggests the remote page of that id (a page_id of remote_page_get); a surface may follow it |
 | `param_gesture` | `<instance> <symbol> begin \| end` | relayed from a worker: the user took hold of a control of the plugin's own, or let it go; a controller writes no automation of that parameter in between. The values the plugin moves meanwhile, or at any time by itself, are mod-host's param_set feedback lines, relayed as written. A gesture whose worker died, or whose instance was removed, before its end is ended by the daemon, before the worker_died event |
@@ -843,6 +844,7 @@ The codes omx-clap-host answers too (`reply.host.*`, the domain host's `HOST_REP
 | -107 | `reply.host.property-access` | a set of a property that is not writable, or a get of one that is not readable |
 | -108 | `reply.host.property-value-invalid` | a property value the host does not hand on: larger than OMX_CLAP_PROPERTY_VALUE_MAX with its NUL, not UTF-8, or a path that is not absolute |
 | -109 | `reply.host.property-queue-full` | the instance's property ring has no room before its next block: nothing of the set is kept, and it may be sent again |
+| -110 | `reply.host.state-save-failed` | state_save could not keep a plugin's state: the plugin gave none, or its file or the folder could not be written; the load's code, -105, is never answered for a save |
 | -201 | `reply.host.jack-client-creation` | mod-host's ERR_JACK_CLIENT_CREATION: no audio client could be made for the plugin |
 | -202 | `reply.host.jack-client-activation` | mod-host's ERR_JACK_CLIENT_ACTIVATION: the plugin's audio client would not start |
 | -203 | `reply.host.jack-client-deactivation` | mod-host's ERR_JACK_CLIENT_DEACTIVATION: the plugin's audio client would not stop |
@@ -875,7 +877,7 @@ The codes the daemon adds. A transient one says nothing about the plugin or the 
 | -509 | `PIN_BINARY_MISMATCH` |  |  | a pinned file is missing or its SHA-256 differs, or the plugin's manifest names a file the pin does not hold: add is refused and no worker sees it |
 | -510 | `PIN_LAYOUT_MISMATCH` |  |  | the worker found the parameter layout after init differs from the layout pin: the instance is destroyed before activate |
 | -511 | `NO_PARAM_CONTRACT` |  |  | the host holds no checked unit and scale for this parameter: fall back to qualification |
-| -512 | `LV2_ADAPTER_REFUSED` |  |  | the lv2-clap worker's LV2 adapter cannot run this plugin (MIDI it does not feed, a required feature it lacks, a layout it does not take): the worker answered the add -102, the lv2_adapter_refused event carries the hosting.* code of that reply; the plugin is never handed to another host; a plugin no bundle of the worker's world holds is no refusal: the worker's -101 is answered |
+| -512 | `LV2_ADAPTER_REFUSED` |  |  | the lv2-clap worker's LV2 adapter cannot run this plugin (MIDI it does not feed, a required feature it lacks, a layout it does not take): the worker answered the add -102, the lv2_adapter_refused event carries the hosting.* code of that reply and what it names after it; the plugin is never handed to another host; a plugin no bundle of the worker's world holds is no refusal: the worker's -101 is answered |
 | -513 | `NO_NOTE_INPUT` |  |  | the instance's plugin takes no notes (an effect): its worker answers note_on, note_off and all_notes_off with this code |
 | -514 | `NOTES_BY_JACK` |  |  | the instance's worker takes no notes on its socket (mod-host): the daemon answers the note verbs and note_input with this code, and the plugin is played through its jack MIDI input with connect |
 | -515 | `NO_PRESET_LIST` |  |  | the instance's worker cannot list the plugin's presets (mod-host): the daemon answers preset_list and preset_get with this code; preset_load still takes a preset the controller knows |
