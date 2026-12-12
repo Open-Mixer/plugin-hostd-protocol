@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openmixer.org/contract/search-paths",
+  "x-omx-contract": "0.23",
+  "info": {
+    "title": "Where plugins are looked for when nothing says otherwise",
+    "version": "0.1.0",
+    "x-owner": "plugin-hostd-protocol",
+    "x-stability": "experimental"
+  },
+  "components": {
+    "schemas": {
+      "SEARCH_PATHS_LV2": {
+        "description": "The folders LV2 bundles are searched in, in the order they are searched: the user's (lilv's ~/.lv2), the system's, the local ones, each with the multiarch folders of the architectures Debian ships a Pi on, then the lib64 folders of the distributions that have them. A folder that does not exist on a machine is skipped by every reader; a leading ~ is the home of whoever reads the list.",
+        "x-since": "0.1.0",
+        "x-kind": "sheet",
+        "x-file": "search-paths.json",
+        "x-value": {
+          "lv2": [
+            "~/.lv2",
+            "/usr/lib/lv2",
+            "/usr/lib/x86_64-linux-gnu/lv2",
+            "/usr/lib/aarch64-linux-gnu/lv2",
+            "/usr/lib/arm-linux-gnueabihf/lv2",
+            "/usr/local/lib/lv2",
+            "/usr/local/lib/x86_64-linux-gnu/lv2",
+            "/usr/local/lib/aarch64-linux-gnu/lv2",
+            "/usr/local/lib/arm-linux-gnueabihf/lv2",
+            "/usr/lib64/lv2",
+            "/usr/local/lib64/lv2"
+          ]
+        }
+      },
+      "SEARCH_PATHS_CLAP": {
+        "description": "The folders CLAP plugins are searched in, in the order they are searched: clap/entry.h's (~/.clap, /usr/lib/clap), then the folders distributions install CLAP plugins in. $CLAP_PATH, when set, comes before them, in whoever reads the list; a leading ~ is the home of whoever reads the list.",
+        "x-since": "0.1.0",
+        "x-kind": "sheet",
+        "x-file": "search-paths.json",
+        "x-value": {
+          "clap": [
+            "~/.clap",
+            "/usr/lib/clap",
+            "/usr/local/lib/clap",
+            "/usr/lib64/clap",
+            "/usr/local/lib64/clap"
+          ]
+        }
+      }
+    }
+  }
+}

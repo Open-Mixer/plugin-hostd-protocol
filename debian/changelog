@@ -8,6 +8,9 @@ plugin-hostd-protocol (0.23.0) unstable; urgency=medium
     its address clap:<path>#<id>, rendered into the C, TypeScript and Python
     faces, each formatting and reading both names (contract audit CSD-03,
     CSD-04).
+  * The default plugin search paths are one declaration: the domain
+    search-paths, from which search_paths.h is generated; the LV2 list gains
+    lilv's ~/.lv2; the Python client has search_paths() (CSD-02).
 
  -- Pau Aliagas <linuxnow@gmail.com>  Thu, 10 Dec 2026 23:30:00 +0100
 
