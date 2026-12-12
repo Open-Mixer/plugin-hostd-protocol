@@ -388,7 +388,8 @@ static inline int phd_has_display(void)
     X(CANCELLED, "probe.cancelled", "stopped by the busy signal, a client or shutdown") \
     X(NOT_ATTEMPTED, "probe.not-attempted", "the protocol did not ask for this step, or it does not apply") \
     X(CHILD_PROTOCOL, "probe.child-protocol", "the child wrote a record outside the step grammar") \
-    X(ERROR, "probe.error", "anything else; detail keeps the words")
+    X(ERROR, "probe.error", "anything else; detail keeps the words") \
+    X(STATE_LOST, "probe.state-lost", "a state restored into a fresh instance did not give back what was saved: a parameter, a stored property or the render differs, or the plugin refused the save or the restore")
 /* END GENERATED PHD_PROBE_OUTCOMES */
 
 /** @brief why a run was made, the document's run.reason: X(id, name, meaning)
@@ -507,7 +508,8 @@ static inline int phd_has_display(void)
     X(RT_SAFETY, "rt-safety", "what process() does under the interposer") \
     X(NOTE_SWEEP, "note-sweep", "a note input played") \
     X(SOAK, "soak", "a long render") \
-    X(REACTIVATE, "reactivate", "the one instance deactivated, then activated again at another rate, as the CLAP spec allows; rate is the rate it was activated at, fromRate the rate before")
+    X(REACTIVATE, "reactivate", "the one instance deactivated, then activated again at another rate, as the CLAP spec allows; rate is the rate it was activated at, fromRate the rate before") \
+    X(STATE_RESTORE, "state-restore", "the plugin's state saved with every parameter away from its default, then restored into a fresh instance at the same rate and into one at another rate; every parameter compared, and a short render where the plugin renders the same twice; detail names the stage that failed and carries the reproducer")
 /* END GENERATED PHD_PROBE_STEPS */
 
 /** @brief tells whether a string is a pool name

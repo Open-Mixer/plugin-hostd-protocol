@@ -23,6 +23,7 @@ outcomes 14 CANCELLED probe.cancelled stopped by the busy signal, a client or sh
 outcomes 15 NOT_ATTEMPTED probe.not-attempted the protocol did not ask for this step, or it does not apply
 outcomes 16 CHILD_PROTOCOL probe.child-protocol the child wrote a record outside the step grammar
 outcomes 17 ERROR probe.error anything else; detail keeps the words
+outcomes 18 STATE_LOST probe.state-lost a state restored into a fresh instance did not give back what was saved: a parameter, a stored property or the render differs, or the plugin refused the save or the restore
 steps 0 HASH hash the files the host loads, pinned
 steps 1 SCAN scan the plugin's descriptor read
 steps 2 INSTANTIATE instantiate created and initialised
@@ -33,3 +34,4 @@ steps 6 RT_SAFETY rt-safety what process() does under the interposer
 steps 7 NOTE_SWEEP note-sweep a note input played
 steps 8 SOAK soak a long render
 steps 9 REACTIVATE reactivate the one instance deactivated, then activated again at another rate, as the CLAP spec allows; rate is the rate it was activated at, fromRate the rate before
+steps 10 STATE_RESTORE state-restore the plugin's state saved with every parameter away from its default, then restored into a fresh instance at the same rate and into one at another rate; every parameter compared, and a short render where the plugin renders the same twice; detail names the stage that failed and carries the reproducer

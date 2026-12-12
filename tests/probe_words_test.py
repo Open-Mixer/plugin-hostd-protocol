@@ -6,7 +6,7 @@ domain `probe` (contract.d/probe/probe.json), and the rows of protocol.h's PHD_P
 PHD_PROBE_STEPS are generated from it, the meaning texts included (sorting pass V8).
 
 (a) golden: the three lists of protocol.h, expanded by tests/probe_words_dump.c, are the rows frozen from the hand-written
-    header (tests/golden/probe-words.txt, 35 rows);
+    header (tests/golden/probe-words.txt, 37 rows);
 (b) the domain holds exactly those rows: the word, the code (its place), the meaning (its description, first letter
     lowered unless the first word has another capital, no final stop), and include/plugin-hostd/probe_codes.h is the render of its x-c-codes items;
 (c) sabotage, in a scratch copy of the tree: a word, or a meaning, changed in the domain makes tools/probe-words-gen.py
@@ -52,7 +52,7 @@ def main():
     gold = open(os.path.join(ROOT, "tests", "golden", "probe-words.txt")).read()
     with tempfile.TemporaryDirectory() as tmp:
         got, err = dump(ROOT, tmp)
-        check(got == gold, "(a) the three lists of protocol.h are the golden 35 rows %s" % err.strip()[-200:])
+        check(got == gold, "(a) the three lists of protocol.h are the golden 37 rows %s" % err.strip()[-200:])
         doc_path = os.path.join(ROOT, "contract.d", "probe", "probe.json")
         if not os.path.isfile(doc_path):
             check(False, "(b) contract.d/probe/probe.json does not exist")

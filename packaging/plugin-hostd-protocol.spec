@@ -302,7 +302,9 @@ shows the English source sentence.
 %changelog
 * Thu Dec 10 2026 Pau Aliagas <linuxnow@gmail.com> - 0.23.0-1
 - the probe step reactivate (a crash on reactivation named by its step and
-  the rate it came from); the probe output format 2.1
+  the rate it came from); the probe step state-restore and the outcome
+  probe.state-lost (a state that does not come back, named by its stage);
+  the probe output format 2.1
 - The domain identity: the grammar of a plugin's key urn:clap:<id> and of its
   address clap:<path>#<id>, rendered into the C, TypeScript and Python faces,
   each formatting and reading both names (contract audit CSD-03, CSD-04).
