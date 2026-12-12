@@ -313,6 +313,9 @@ shows the English source sentence.
   (SEARCH_PATHS_LV2, SEARCH_PATHS_CLAP), from which search_paths.h is generated;
   the LV2 list gains lilv's ~/.lv2; the Python client has search_paths() and
   tools/search-paths.py prints a list (CSD-02).
+- A failed state_save answers its own code, -110 reply.host.state-save-failed
+  (host domain 0.2.0), never the load's -105; lv2_adapter_refused may name what
+  the refusal names.
 
 * Sat Dec 05 2026 Pau Aliagas <linuxnow@gmail.com> - 0.22.7-1
 - The socket loop's wake descriptor and next-deadline hook: the control loop
