@@ -1,3 +1,19 @@
+plugin-hostd-protocol (0.23.0) unstable; urgency=medium
+
+  * the probe step reactivate (a crash on reactivation named by its step and
+    the rate it came from); the probe step state-restore and the outcome
+    probe.state-lost (a state that does not come back, named by its stage);
+    the probe output format 2.1
+  * The domain identity: the grammar of a plugin's key urn:clap:<id> and of
+    its address clap:<path>#<id>, rendered into the C, TypeScript and Python
+    faces, each formatting and reading both names (contract audit CSD-03,
+    CSD-04).
+  * The default plugin search paths are one declaration: the domain
+    search-paths, from which search_paths.h is generated; the LV2 list gains
+    lilv's ~/.lv2; the Python client has search_paths() (CSD-02).
+
+ -- Pau Aliagas <linuxnow@gmail.com>  Thu, 10 Dec 2026 23:30:00 +0100
+
 plugin-hostd-protocol (0.22.7) unstable; urgency=medium
 
   * The socket loop's wake descriptor and next-deadline hook: the control

@@ -1,6 +1,6 @@
 {
   "name": "@openmixer/plugin-hostd-protocol",
-  "version": "0.22.7",
+  "version": "0.23.0",
   "description": "The plugin-hostd protocol's reply shapes (a JSON Schema and a TypeScript type for each document a reply carries, rendered from the schemas by omx-contract's pinned generator) its table-driven TypeScript codec, and the thin TypeScript client over that codec: the transport and curvePoints",
   "license": "GPL-3.0-or-later",
   "author": "Pau Aliagas <linuxnow@gmail.com>",
@@ -21,6 +21,10 @@
     "./client": {
       "types": "./clients/typescript/client.d.mts",
       "default": "./clients/typescript/client.mjs"
+    },
+    "./identity": {
+      "types": "./clients/typescript/codec/dist/identity.d.ts",
+      "default": "./clients/typescript/codec/dist/identity.js"
     },
     "./codec-vectors": "./clients/fixtures/codec.json",
     "./package.json": "./package.json"

@@ -38,6 +38,24 @@ clap = default(text, "PHD_DEFAULT_CLAP_PATH")
 check(lv2 is not None and clap is not None, "both defaults are read from search_paths.h")
 lv2, clap = lv2 or [], clap or []
 
+# the header is the render of the domain (the one declaration), and the Python face and the printing tool read the same
+sys.path.insert(0, os.path.join(ROOT, "clients", "python"))
+import plugin_hostd_protocol as phd  # noqa: E402
+import subprocess  # noqa: E402
+
+dirs = [os.path.join(ROOT, "contract.d")]
+check(phd.search_paths("lv2", dirs) == lv2 and phd.search_paths("clap", dirs) == clap,
+      "the Python face reads the domain and it is what the header holds")
+for kind, want in (("lv2", lv2), ("clap", clap)):
+    out = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "search-paths.py"), "--print", kind],
+                         capture_output=True, text=True).stdout.split()
+    check(out == want, "tools/search-paths.py --print %s prints the header's folders" % kind)
+# the multiarch folders of Debian's architectures, and lilv's own user folder, are in the list every reader reads
+check(all("/usr/lib/%s-linux-%s/lv2" % a in lv2 for a in (("x86_64", "gnu"), ("aarch64", "gnu"), ("arm", "gnueabihf")))
+      or all(d in lv2 for d in ("/usr/lib/x86_64-linux-gnu/lv2", "/usr/lib/aarch64-linux-gnu/lv2",
+                                "/usr/lib/arm-linux-gnueabihf/lv2")), "the LV2 default names the Debian multiarch folders")
+check("~/.lv2" in lv2, "the LV2 default names lilv's user folder ~/.lv2")
+
 distro = ["/usr/local/lib/%s", "/usr/lib64/%s", "/usr/local/lib64/%s"]
 check(all(d % "lv2" in lv2 for d in distro), "positive control: the LV2 default names /usr/local/lib, /usr/lib64 and "
       "/usr/local/lib64: %s" % lv2)

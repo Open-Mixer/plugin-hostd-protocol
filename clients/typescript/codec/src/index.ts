@@ -13,10 +13,8 @@ import { loadCatalog, sentenceOf, type Catalog } from '@openmixer/omx-contract/c
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 
-/** A line the table does not declare, an argument no form takes, a reply that is no reply. */
-export class ProtocolError extends Error {
-  override name = 'ProtocolError';
-}
+export { ProtocolError } from './errors.js';
+import { ProtocolError } from './errors.js';
 
 /** An argument of a command: a word, or a number. */
 export type Arg = string | number;
@@ -149,9 +147,6 @@ export interface Estimate {
 
 /** The daemon's tokenizer splits at C's isspace(): these six, and no other character. */
 const SPACE = ' \t\n\v\f\r';
-const CLAP_PREFIX = 'clap:';
-const ESCAPE = '%';
-const EXCLUDED = ',= \t\r\n';
 
 /**
  * The words of a line as the daemon reads them: split at whitespace; a word that starts with a quotation mark runs to
@@ -196,65 +191,22 @@ function word(value: string): string {
   return quote(value);
 }
 
-function escaped(c: string): boolean {
-  const code = c.codePointAt(0)!;
-  return code < 0x20 || code === 0x7f || c === ESCAPE || c === '"' || c === '\\' || EXCLUDED.includes(c);
-}
 
-/**
- * A path as the word of a pin: every separator of pin_set's words, whitespace, the escape, a quote, a backslash and a
- * control byte as %XX (uppercase hex) of its UTF-8 bytes, the rest as it is.
- */
-export function encodePath(path: string): string {
-  const utf8 = new TextEncoder();
-  let out = '';
-  for (const c of path) {
-    out += escaped(c) ? [...utf8.encode(c)].map((b) => '%' + b.toString(16).toUpperCase().padStart(2, '0')).join('') : c;
-  }
-  return out;
-}
-
-/** A percent-encoded path as it is; ProtocolError for a % not followed by two hex digits, as the daemon refuses. */
-export function decodePath(encoded: string): string {
-  const raw = new TextEncoder().encode(encoded);
-  const out: number[] = [];
-  for (let i = 0; i < raw.length; ) {
-    if (raw[i] === ESCAPE.charCodeAt(0)) {
-      const digits = String.fromCharCode(...raw.slice(i + 1, i + 3));
-      if (!/^[0-9a-fA-F]{2}$/.test(digits)) throw new ProtocolError(`'%' not followed by two hex digits in ${encoded}`);
-      out.push(parseInt(digits, 16));
-      i += 3;
-    } else {
-      out.push(raw[i]!);
-      i += 1;
-    }
-  }
-  return new TextDecoder().decode(new Uint8Array(out));
-}
-
-function splitUri(uri: string): [path: string, id: string] | undefined {
-  if (!uri.startsWith(CLAP_PREFIX) || !uri.includes('#')) return undefined;
-  const rest = uri.slice(CLAP_PREFIX.length);
-  const at = rest.lastIndexOf('#');
-  return [rest.slice(0, at), rest.slice(at + 1)];
-}
-
-/** A plugin uri as the daemon takes it: a clap: uri's path percent-encoded, so any file name is one bare word. */
-export function uriWord(uri: string): string {
-  const parts = splitUri(uri);
-  return parts ? `${CLAP_PREFIX}${encodePath(parts[0])}#${parts[1]}` : uri;
-}
-
-/** What a pin is keyed by: a clap: uri with its path decoded, so every spelling of one uri is one key. */
-export function pinKey(uri: string): string {
-  const parts = splitUri(uri);
-  if (!parts) return uri;
-  try {
-    return `${CLAP_PREFIX}${decodePath(parts[0])}#${parts[1]}`;
-  } catch {
-    return uri;
-  }
-}
+// ---- a plugin's identity (identity.ts, node-free): its key urn:clap:<id> and its address clap:<path>[#<id>]
+export {
+  CLAP_KEY_PREFIX,
+  CLAP_PREFIX,
+  clapAddress,
+  clapAddressOf,
+  clapAddressParts,
+  clapKey,
+  clapKeyId,
+  decodePath,
+  encodePath,
+  pinKey,
+  uriWord,
+  type ClapAddressParts,
+} from './identity.js';
 
 // ---- numbers
 

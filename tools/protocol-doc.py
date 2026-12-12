@@ -335,7 +335,15 @@ GROUP_NOTES = {
         "one word (`Surge XT.clap` is `Surge%20XT.clap`). `%` is always an escape: a file name that holds a `%` itself "
         "writes it `%25`, and a `%` not followed by two hex digits is refused. A pin is keyed by its `clap:` uri's path "
         "decoded: `\"clap:/c/Surge XT.clap#id\"`, quoted, and `clap:/c/Surge%20XT.clap#id` are one pin, whichever "
-        "spelling `pin_set`, `pin_clear` or `add` uses, and the pin store writes the decoded path as one quoted word."),
+        "spelling `pin_set`, `pin_clear` or `add` uses, and the pin store writes the decoded path as one quoted word. "
+        "A CLAP plugin has two names, both declared once by the domain identity (`contract.d/identity`, "
+        "`IDENTITY_GRAMMAR`): its key `urn:clap:<id>`, which names the plugin wherever it is installed, and its address "
+        "`clap:<path>#<id>`, the path percent-encoded as above, which names the file the daemon loads it from (with no "
+        "`#<id>` it names the file). The id is what follows the last `#`, so a path may hold one. Every writer and "
+        "reader formats and parses both through this package's codec, never by hand: `phd_clap_key_format`, "
+        "`phd_clap_key_id`, `phd_clap_address_format`, `phd_clap_address_parse` and `phd_clap_address_plain` (the path decoded: a pin's key) in C, `clapKey`, `clapKeyId`, "
+        "`clapAddress` and `clapAddressParts` in TypeScript, `clap_key`, `clap_key_id`, `clap_address` and "
+        "`clap_address_parts` in Python, all three held to the `clap_*` cases of `clients/fixtures/codec.json`."),
 }
 
 # the values the example sessions put in place of a word of the grammar; a word not here stays as the grammar says it

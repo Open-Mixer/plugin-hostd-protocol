@@ -8,3 +8,4 @@ usr/share/plugin-hostd-protocol/plugin-hostd.schema.json
 usr/share/plugin-hostd-protocol/shapes
 usr/share/plugin-hostd-protocol/protocol-gen.c
 usr/share/plugin-hostd-protocol/codec-fixtures.json
+usr/share/plugin-hostd-protocol/identity-ratchet.py
