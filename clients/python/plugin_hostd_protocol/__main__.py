@@ -11,8 +11,11 @@ from . import (Protocol, ProtocolError, clap_address, clap_address_of, clap_addr
 
 
 def answer(protocol, op, arg):
-    """One case of a batch answered. PRE: protocol a Protocol, op a str. POST: the operation's answer;
-    ProtocolError for an operation the batch does not know, or one the codec refuses."""  # noqa: D205, D209
+    """One case of a batch answered.
+
+    PRE: protocol a Protocol, op a str.
+    POST: the operation's answer; ProtocolError for an operation the batch does not know, or one the codec refuses.
+    """
     if op == "encode":
         return protocol.encode(*arg)
     if op == "decode":
