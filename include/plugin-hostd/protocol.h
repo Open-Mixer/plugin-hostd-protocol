@@ -712,9 +712,9 @@ static inline int phd_pool_name_valid(const char *name)
 /* The grammar of a plugin's identity, the domain identity's IDENTITY_GRAMMAR (contract.d/identity): its key
  * urn:clap:\<id\> and its address clap:\<path\>#\<id\>, formatted and read by phd_clap_key_* and phd_clap_address_*. */
 /* BEGIN GENERATED IDENTITY_GRAMMAR: tools/identity-gen.py, from contract.d/identity/identity.json */
-/** @brief the prefix of a CLAP plugin's key: urn:clap:<id> */
+/** @brief the prefix of a CLAP plugin's key: urn:clap:\<id\> */
 #define PHD_CLAP_KEY_PREFIX "urn:clap:"
-/** @brief the prefix of a CLAP plugin's address: clap:<percent-encoded path>[#<id>] */
+/** @brief the prefix of a CLAP plugin's address: clap:\<percent-encoded path\>[#\<id\>] */
 #define PHD_CLAP_URI_PREFIX "clap:"
 /** @brief separates an address's path from its id: the last one in the address */
 #define PHD_CLAP_ID_SEPARATOR "#"

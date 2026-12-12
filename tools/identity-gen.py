@@ -38,7 +38,10 @@ def faces(sheet):
         raise SystemExit("identity-gen: IDENTITY_GRAMMAR has no %s" % ", ".join(missing))
     def lit(v):
         return json.dumps(v)
-    c = ["/** @brief %s */\n#define %s %s" % (m, cn, lit(sheet[k])) for k, cn, _, m in ROWS]
+    def dox(m):
+        # doxygen reads <id> as an HTML tag (a warning the doxygen gate refuses): \< and \> print the angle brackets
+        return m.replace("<", "\\<").replace(">", "\\>")
+    c = ["/** @brief %s */\n#define %s %s" % (dox(m), cn, lit(sheet[k])) for k, cn, _, m in ROWS]
     ts = ["/** %s%s */\n%sconst %s = %s;" % (m[0].upper(), m[1:], "export " if n in ("CLAP_KEY_PREFIX", "CLAP_PREFIX") else "",
                                            n, "'%s'" % sheet[k]) for k, _, n, m in ROWS]
     py = ["%s = %s  # %s" % (n, lit(sheet[k]), m) for k, _, n, m in ROWS]
