@@ -22,6 +22,10 @@
       "types": "./clients/typescript/client.d.mts",
       "default": "./clients/typescript/client.mjs"
     },
+    "./identity": {
+      "types": "./clients/typescript/codec/dist/identity.d.ts",
+      "default": "./clients/typescript/codec/dist/identity.js"
+    },
     "./codec-vectors": "./clients/fixtures/codec.json",
     "./package.json": "./package.json"
   },

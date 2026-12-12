@@ -707,8 +707,18 @@ static inline int phd_pool_name_valid(const char *name)
  * row (PHD_FORMAT_LV2_CLAP runs an LV2 plugin, whose key is PHD_FORMAT_LV2) */
 #define PHD_DESCRIPTION_FORMAT_TYPE PHD_FORMAT_LV2 "|" PHD_FORMAT_CLAP
 
-/** @brief the prefix of a CLAP plugin's uri: clap:\<path\>#\<id\> */
+/* The grammar of a plugin's identity, the domain identity's IDENTITY_GRAMMAR (contract.d/identity): its key
+ * urn:clap:\<id\> and its address clap:\<path\>#\<id\>, formatted and read by phd_clap_key_* and phd_clap_address_*. */
+/* BEGIN GENERATED IDENTITY_GRAMMAR: tools/identity-gen.py, from contract.d/identity/identity.json */
+/** @brief the prefix of a CLAP plugin's key: urn:clap:<id> */
+#define PHD_CLAP_KEY_PREFIX "urn:clap:"
+/** @brief the prefix of a CLAP plugin's address: clap:<percent-encoded path>[#<id>] */
 #define PHD_CLAP_URI_PREFIX "clap:"
+/** @brief separates an address's path from its id: the last one in the address */
+#define PHD_CLAP_ID_SEPARATOR "#"
+/** @brief starts a percent-encoded byte of a path: two uppercase hex digits */
+#define PHD_IDENTITY_ESCAPE "%"
+/* END GENERATED IDENTITY_GRAMMAR */
 /** @brief reads the uri of an add, words[1] on, whole
  *
  * A clap: uri is clap:\<path\>#\<id\>, its path percent-encoded or in quotation marks when it holds a space; written
@@ -774,7 +784,7 @@ static inline const char *phd_add_uri(char *const *words, unsigned count, char *
  * path decoded, so the uri written with the space as it is (quoted) and written encoded name one pin (doc/protocol.md,
  * Pins and qualification).
  */
-#define PHD_PIN_PATH_ESCAPE      "%"
+#define PHD_PIN_PATH_ESCAPE      PHD_IDENTITY_ESCAPE
 
 /** @brief tells whether a byte of a path is written escaped
  *
@@ -878,6 +888,126 @@ static inline int phd_pin_path_decode(const char *word, char *out, size_t size)
             out[o++] = *word;
     }
     out[o] = '\0';
+    return 0;
+}
+
+/** @brief writes a CLAP plugin's key: PHD_CLAP_KEY_PREFIX and its id as it is
+ *
+ * @pre id and out are not NULL.
+ * @param[in] id the plugin's clap_plugin_descriptor.id, NUL-terminated.
+ * @param[out] out the buffer the key is written to, NUL-terminated.
+ * @param size the size of out in bytes.
+ * @return 0, or -1 when id is empty or out cannot hold the key and its NUL.
+ */
+static inline int phd_clap_key_format(const char *id, char *out, size_t size)
+{
+    size_t n = strlen(PHD_CLAP_KEY_PREFIX), len = strlen(id);
+
+    if (!len || n + len + 1 > size)
+        return -1;
+    memcpy(out, PHD_CLAP_KEY_PREFIX, n);
+    memcpy(out + n, id, len + 1);
+    return 0;
+}
+
+/** @brief reads the id a CLAP plugin's key names
+ *
+ * @pre key is not NULL.
+ * @param[in] key any NUL-terminated string.
+ * @return a pointer into key at the id after PHD_CLAP_KEY_PREFIX, or NULL when key is not a CLAP key (another prefix, or
+ *     the prefix with nothing after it).
+ */
+static inline const char *phd_clap_key_id(const char *key)
+{
+    size_t n = strlen(PHD_CLAP_KEY_PREFIX);
+
+    return strncmp(key, PHD_CLAP_KEY_PREFIX, n) || !key[n] ? NULL : key + n;
+}
+
+/** @brief writes a CLAP plugin's address: PHD_CLAP_URI_PREFIX, its path percent-encoded (phd_pin_path_encode), then
+ * PHD_CLAP_ID_SEPARATOR and its id; with id NULL, the address of the file
+ *
+ * @pre path and out are not NULL.
+ * @param[in] path the path of the .clap file as it is, NUL-terminated.
+ * @param[in] id the plugin's id, or NULL for the file's address.
+ * @param[out] out the buffer the address is written to, NUL-terminated.
+ * @param size the size of out in bytes.
+ * @return 0, or -1 when path is empty, id is empty or holds PHD_CLAP_ID_SEPARATOR, or out cannot hold the address and
+ *     its NUL.
+ */
+static inline int phd_clap_address_format(const char *path, const char *id, char *out, size_t size)
+{
+    size_t n = strlen(PHD_CLAP_URI_PREFIX), o, len;
+
+    if (!*path || (id && (!*id || strchr(id, PHD_CLAP_ID_SEPARATOR[0]))) || size <= n)
+        return -1;
+    memcpy(out, PHD_CLAP_URI_PREFIX, n);
+    if (phd_pin_path_encode(path, out + n, size - n))
+        return -1;
+    if (!id)
+        return 0;
+    o = strlen(out);
+    len = strlen(id);
+    if (o + 1 + len + 1 > size)
+        return -1;
+    out[o] = PHD_CLAP_ID_SEPARATOR[0];
+    memcpy(out + o + 1, id, len + 1);
+    return 0;
+}
+
+/** @brief reads a CLAP plugin's address: its path decoded, and its id, what follows the last PHD_CLAP_ID_SEPARATOR
+ *
+ * @pre address, path and id are not NULL.
+ * @param[in] address any NUL-terminated string.
+ * @param[out] path the buffer the decoded path is written to, NUL-terminated.
+ * @param size the size of path in bytes.
+ * @param[out] id set to a pointer into address at the id, or to NULL for a file's address (no separator).
+ * @return 0, or -1 when address is not a CLAP address: another prefix, an empty path or id, an escape not followed by
+ *     two hex digits, an escaped NUL, or a path that does not fit; path and id are then not to be read.
+ */
+static inline int phd_clap_address_parse(const char *address, char *path, size_t size, const char **id)
+{
+    size_t n = strlen(PHD_CLAP_URI_PREFIX), len;
+    const char *rest = address + n, *hash;
+    char encoded[4096];
+
+    if (strncmp(address, PHD_CLAP_URI_PREFIX, n))
+        return -1;
+    hash = strrchr(rest, PHD_CLAP_ID_SEPARATOR[0]);
+    len = hash ? (size_t)(hash - rest) : strlen(rest);
+    if (!len || len >= sizeof(encoded) || (hash && !hash[1]))
+        return -1;
+    memcpy(encoded, rest, len);
+    encoded[len] = '\0';
+    if (phd_pin_path_decode(encoded, path, size))
+        return -1;
+    *id = hash ? hash + 1 : NULL;
+    return 0;
+}
+/** @brief writes a CLAP plugin's address with its path decoded: the key of a pin, so every spelling of one address is
+ * one key, and the word a worker is handed (pinKey in the TypeScript face, pin_key in the Python one)
+ *
+ * @pre address and out are not NULL.
+ * @param[in] address any NUL-terminated string.
+ * @param[out] out the buffer the plain address is written to, NUL-terminated.
+ * @param size the size of out in bytes.
+ * @return 0, or -1 when address is not a CLAP address with an id (phd_clap_address_parse) or out cannot hold the plain
+ *     address and its NUL.
+ */
+static inline int phd_clap_address_plain(const char *address, char *out, size_t size)
+{
+    size_t n = strlen(PHD_CLAP_URI_PREFIX), len, ilen;
+    const char *id;
+
+    if (size <= n || phd_clap_address_parse(address, out + n, size - n, &id) || !id)
+        return -1;
+    memcpy(out, PHD_CLAP_URI_PREFIX, n);
+    len = strlen(out);
+    ilen = strlen(id);
+    if (len + 1 + ilen + 1 > size)
+        return -1;
+    out[len] = PHD_CLAP_ID_SEPARATOR[0];
+    memcpy(out + len + 1, id, ilen + 1);
     return 0;
 }
 /** @brief the layout word of a pin whose layout has not been learned yet

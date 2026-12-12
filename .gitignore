@@ -20,6 +20,7 @@
 /tests/bounds_test
 /tests/conf_keys_test
 /tests/number_test
+/tests/identity_dump
 /clients/typescript/codec/node_modules/
 /clients/typescript/codec/dist/
 __pycache__/

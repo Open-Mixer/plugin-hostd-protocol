@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openmixer.org/contract/identity",
+  "x-omx-contract": "0.23",
+  "info": {
+    "title": "The grammar of a plugin's identity: the catalog key urn:clap:<id> and plugin-hostd's address clap:<path>#<id>",
+    "version": "0.1.0",
+    "x-owner": "plugin-hostd-protocol",
+    "x-stability": "experimental"
+  },
+  "components": {
+    "schemas": {
+      "IDENTITY_GRAMMAR": {
+        "description": "The two names of a CLAP plugin. The key, keyPrefix and the plugin's clap_plugin_descriptor.id as it is, names the plugin wherever it is installed (a catalog, a store, a show). The address, addressPrefix, the path of its .clap file percent-encoded as a path of a pin (escape and two uppercase hex digits for every byte the pin's path codec escapes), then optionally idSeparator and the id, names the file plugin-hostd loads it from; with no id it names the file. The id is what follows the LAST idSeparator, so a path may hold it and an id never does. Every writer and reader of either name formats and parses it through this package's codec (C, TypeScript, Python: clap key and clap address, each formatted and read), never by hand.",
+        "x-since": "0.1.0",
+        "x-why": "Two console readers of the key with two contracts broke the console's devel line on 2026-12-10, and seven composers of the address outside this package wrote the path unencoded (contract audit 2026-12-10, CSD-03 and CSD-04).",
+        "x-kind": "sheet",
+        "x-value": {
+          "keyPrefix": "urn:clap:",
+          "addressPrefix": "clap:",
+          "idSeparator": "#",
+          "escape": "%"
+        }
+      }
+    }
+  }
+}
