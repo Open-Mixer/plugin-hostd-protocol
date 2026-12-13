@@ -1,5 +1,5 @@
 Name: plugin-hostd-protocol
-Version: 0.23.0
+Version: 0.23.1
 Release:        %{?omx_build}%{!?omx_build:1}%{?dist}
 License: GPL-3.0-or-later
 Summary: The plugin-hostd protocol library, a superset of mod-host's text protocol
@@ -301,6 +301,12 @@ shows the English source sentence.
 # END langpacks
 
 %changelog
+* Sun Dec 13 2026 Pau Aliagas <linuxnow@gmail.com> - 0.23.1-1
+- The Debian -dev package depends on python3: it ships identity-ratchet.py,
+  a Python 3 script installed executable (lintian
+  python3-script-but-no-python3-dep on 0.23.0); the rpm's dependency on
+  python3 is generated from the script's interpreter line
+
 * Thu Dec 10 2026 Pau Aliagas <linuxnow@gmail.com> - 0.23.0-1
 - the probe step reactivate (a crash on reactivation named by its step and
   the rate it came from); the probe step state-restore and the outcome

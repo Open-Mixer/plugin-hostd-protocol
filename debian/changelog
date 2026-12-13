@@ -1,3 +1,11 @@
+plugin-hostd-protocol (0.23.1) unstable; urgency=medium
+
+  * libplugin-hostd-protocol-dev depends on python3: it ships
+    identity-ratchet.py, a Python 3 script installed executable (lintian
+    python3-script-but-no-python3-dep on 0.23.0)
+
+ -- Pau Aliagas <linuxnow@gmail.com>  Sun, 13 Dec 2026 06:14:28 +0100
+
 plugin-hostd-protocol (0.23.0) unstable; urgency=medium
 
   * the probe step reactivate (a crash on reactivation named by its step and
