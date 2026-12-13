@@ -7,6 +7,13 @@ on:
   schedule:
     - cron: '17 4 * * *'
   workflow_dispatch:
+    inputs:
+      # CI protocol rule 2: the suites the change reaches, chosen by the preflight's fast tier from .omx/test-select;
+      # `all`, the default, runs every suite. A suite is a guarded step below.
+      tests:
+        description: "the suites to run: all, none, or the names of guarded steps"
+        required: false
+        default: all
 permissions:
   contents: read
 concurrency:
@@ -55,6 +62,9 @@ jobs:
     # the schedule is the render check alone (#27)
     if: github.event_name != 'schedule' && needs.checks.outputs.count != '0'
     runs-on: ${{ matrix.cell.runner }}
+    # the suites the change reaches (CI protocol rule 2): `all` unless a pull request's fast tier passes fewer
+    env:
+      OMX_TESTS: ${{ inputs.tests || 'all' }}
     # A backstop only.
     timeout-minutes: 20
     strategy:
@@ -106,7 +116,9 @@ jobs:
       - name: Build
         run: make
       - name: Tests (protocol, golden, install, symbols, version, the generated protocol and its sabotage)
-        run: make test
+        run: |
+          case " $OMX_TESTS " in *" all "*|*" test "*) ;; *) echo "NOT SELECTED: test"; exit 0 ;; esac
+          make test
       # the table-driven TypeScript codec (clients/typescript/codec) on the shared vectors, with omx-contract's staged
       # vocabulary and catalogs as test-codec reads them, so the sentence arms run. Fedora cells only: node 22 or later.
       # GroupingReason and RETRY_REASONS are written from plugin-hostd's domain plugin-hostd/grouping (tools/grouping-reasons.py)
@@ -114,6 +126,7 @@ jobs:
       - name: The TypeScript codec on the shared vectors, and its grouping reasons held to the golden list
         if: ${{ contains(matrix.cell.image, 'fedora') }}
         run: |
+          case " $OMX_TESTS " in *" all "*|*" test-ts-codec "*) ;; *) echo "NOT SELECTED: test-ts-codec"; exit 0 ;; esac
           set -euo pipefail
           # the builddeps may already carry node 22 (a second nodejs conflicts with it): add only what is missing
           command -v node >/dev/null || dnf -y install nodejs
@@ -133,6 +146,9 @@ jobs:
     needs: checks
     if: needs.checks.outputs.rpm-count != '0'
     runs-on: ${{ matrix.cell.runner }}
+    # the suites the change reaches (CI protocol rule 2): `all` unless a pull request's fast tier passes fewer
+    env:
+      OMX_TESTS: ${{ inputs.tests || 'all' }}
     timeout-minutes: 15
     strategy:
       fail-fast: false
@@ -180,7 +196,9 @@ jobs:
           python3 -m venv /opt/abnf
           /opt/abnf/bin/pip install 'abnf>=2.2'
       - name: make check-protocol-tools
-        run: make check-protocol-tools PYTHON=/opt/abnf/bin/python
+        run: |
+          case " $OMX_TESTS " in *" all "*|*" check-protocol-tools "*) ;; *) echo "NOT SELECTED: check-protocol-tools"; exit 0 ;; esac
+          make check-protocol-tools PYTHON=/opt/abnf/bin/python
       # check-rendered prints the difference (#26); this names what the channel served when it was taken
       - name: The served packages the render ran against
         if: failure()
@@ -208,6 +226,9 @@ jobs:
     name: reply shapes (schemas, TypeScript render, npm package)
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
+    # the suites the change reaches (CI protocol rule 2): `all` unless a pull request's fast tier passes fewer
+    env:
+      OMX_TESTS: ${{ inputs.tests || 'all' }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -233,19 +254,33 @@ jobs:
           (cd "$src" && npm ci --no-audit --no-fund)
           echo "OMX_CONTRACT_DIR=$src" >> "$GITHUB_ENV"
       - name: The schemas against the table and the replies
-        run: make test-reply-shapes
+        run: |
+          case " $OMX_TESTS " in *" all "*|*" test-reply-shapes "*) ;; *) echo "NOT SELECTED: test-reply-shapes"; exit 0 ;; esac
+          make test-reply-shapes
       - name: The TypeScript render is what the schemas render
-        run: make check-shapes-render
+        run: |
+          case " $OMX_TESTS " in *" all "*|*" check-shapes-render "*) ;; *) echo "NOT SELECTED: check-shapes-render"; exit 0 ;; esac
+          make check-shapes-render
       - name: The package, as a consumer imports it
-        run: make test-ts-package
+        run: |
+          case " $OMX_TESTS " in *" all "*|*" test-ts-package "*) ;; *) echo "NOT SELECTED: test-ts-package"; exit 0 ;; esac
+          make test-ts-package
       - name: One TypeScript encoder, the codec; the client and curvePoints over it
-        run: make test-ts-client
+        run: |
+          case " $OMX_TESTS " in *" all "*|*" test-ts-client "*) ;; *) echo "NOT SELECTED: test-ts-client"; exit 0 ;; esac
+          make test-ts-client
       - name: Each guard goes red on its fault
-        run: make test-shapes-sabotage
+        run: |
+          case " $OMX_TESTS " in *" all "*|*" test-shapes-sabotage "*) ;; *) echo "NOT SELECTED: test-shapes-sabotage"; exit 0 ;; esac
+          make test-shapes-sabotage
       - name: The version of package.json
-        run: make version-check
+        run: |
+          case " $OMX_TESTS " in *" all "*|*" version-check "*) ;; *) echo "NOT SELECTED: version-check"; exit 0 ;; esac
+          make version-check
       - name: No package below the highest version the channel ever served it at (#180)
-        run: make test-served-floor served-floor
+        run: |
+          case " $OMX_TESTS " in *" all "*|*" test-served-floor "*) ;; *) echo "NOT SELECTED: test-served-floor"; exit 0 ;; esac
+          make test-served-floor served-floor
 
   abi:
     # the baseline abi/ is written by fc45's libabigail (make abi-baseline there): an abidiff refuses a baseline of
@@ -254,6 +289,9 @@ jobs:
     # the schedule is the render check alone (#27)
     if: github.event_name != 'schedule'
     runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || vars.OMX_RUNNER || 'ubuntu-latest' }}
+    # the suites the change reaches (CI protocol rule 2): `all` unless a pull request's fast tier passes fewer
+    env:
+      OMX_TESTS: ${{ inputs.tests || 'all' }}
     timeout-minutes: 15
     container:
       image: fedora:45  # tool image: the libabigail that wrote the abi/ baseline: a tool artefact, not a release cell
@@ -272,9 +310,13 @@ jobs:
       - name: omx-dsp's curve function
         run: dnf builddep -y --setopt=install_weak_deps=False packaging/plugin-hostd-protocol.spec
       - name: Exported symbols
-        run: make test-abi
+        run: |
+          case " $OMX_TESTS " in *" all "*|*" test-abi "*) ;; *) echo "NOT SELECTED: test-abi"; exit 0 ;; esac
+          make test-abi
       - name: Types against the baseline
-        run: make abi-check
+        run: |
+          case " $OMX_TESTS " in *" all "*|*" abi-check "*) ;; *) echo "NOT SELECTED: abi-check"; exit 0 ;; esac
+          make abi-check
 
   # every site that writes the version, listed once in version-sites.txt (the list ops devel-bump.py raises)
   version-sites:
