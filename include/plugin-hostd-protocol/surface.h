@@ -28,7 +28,7 @@
  * its reply OMX_VERB_<VERB>_REPLY and its refusals OMX_VERB_<VERB>_CODES_INIT. The tables below take the words and the
  * replies from there and add the prose of the README. */
 
-/** @file protocol.h
+/** @file surface.h
  * @brief The protocol surface plugin-hostd owns, declared once.
  *
  * The phd_* inline functions keep no state of their own.
