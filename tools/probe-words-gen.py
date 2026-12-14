@@ -55,6 +55,10 @@ def render(text, doc):
 
 
 def main():
+    """writes the probe words of surface.h from contract.d/probe, or with --check holds them to it
+
+    PRE: none.
+    POST: the header is the render (written), or the exit status says whether it is (--check)."""
     doc = json.load(open(DOMAIN))
     text = open(HEADER).read()
     out = render(text, doc)

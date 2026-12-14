@@ -63,7 +63,10 @@ def load(rel):
 
 def message_max():
     """the longest message a peer reads, SOCKET_MSG_MAX_SIZE of include/plugin-hostd-protocol/socket.h, as a constant of the table: a client
-    reads its cap here and keeps no copy"""
+    reads its cap here and keeps no copy
+
+    PRE: none.
+    POST: the constant's row; a socket.h without SOCKET_MSG_MAX_SIZE of the form (a * b * c) fails by name."""
     m = re.search(r"#define SOCKET_MSG_MAX_SIZE\s+\((\d+) \* (\d+) \* (\d+)\)", read(SOCKET_H))
     if not m:
         fail(f"{SOCKET_H}: no SOCKET_MSG_MAX_SIZE of the form (a * b * c)")
@@ -98,6 +101,10 @@ def parse_format(fmt, where):
 
 
 def table():
+    """the one verb table, merged from mod-host.json, plugin-hostd.json, the rendered headers and the domain
+
+    PRE: none.
+    POST: the table as a dict; a word of ours that changes a mod-host word fails by name."""
     mod = load("protocol/mod-host.json")
     phd = load("protocol/plugin-hostd.json")
     verbs = protocol_words.items()

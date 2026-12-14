@@ -38,6 +38,10 @@ def template(name, value):
 
 
 def commands(text):
+    """the command and feedback templates of mod_host.h
+
+    PRE: none.
+    POST: (commands, feedback), each a non-empty list of templates; a header without them fails by name."""
     start = text.find("Protocol commands definition")
     cut = text.find("Feedback messages definition")
     if start < 0 or cut < start:
@@ -49,6 +53,10 @@ def commands(text):
 
 
 def protocol_errors(text):
+    """the protocol_parse() refusals of commands.h, each code with its message
+
+    PRE: none.
+    POST: a non-empty list of codes; a header that declares none fails by name."""
     messages = [(n, v) for n, v in string_defines(text) if n.startswith("MESSAGE_")]
     codes = re.findall(r"^#define\s+PROTOCOL_([A-Z][A-Z0-9_]*)\s+\((-\d+)\)", text, re.M)
     if not codes:
@@ -63,6 +71,10 @@ def protocol_errors(text):
 
 
 def host_errors(text):
+    """the reply codes of errors.h's enum, each with its value
+
+    PRE: none.
+    POST: the members in order with their values; a header without the enum fails by name."""
     m = re.search(r"enum\s*\{([\s\S]*?)\};", text)
     if not m:
         fail("errors.h has no enum")
@@ -91,6 +103,10 @@ def line(obj):
 
 
 def main():
+    """prints protocol/mod-host.json from mod_host.h, commands.h and errors.h of the include directory given
+
+    PRE: none (a missing argument exits with the usage).
+    POST: the JSON document on stdout."""
     if len(sys.argv) != 2 or not sys.argv[1]:
         sys.exit("usage: tools/mod-host-json.py <include dir> (make: no -I in the mod-host protocol flags; set MOD_HOST_INCLUDE)")
     read = lambda f: open(f"{sys.argv[1]}/{f}", encoding="utf-8").read()

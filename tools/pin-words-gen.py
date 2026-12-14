@@ -48,6 +48,10 @@ def render(text, doc):
 
 
 def main():
+    """writes the pin words of surface.h from contract.d/pin, or with --check holds them to it
+
+    PRE: none.
+    POST: the header is the render (written), or the exit status says whether it is (--check)."""
     doc = json.load(open(DOMAIN))
     text = open(HEADER).read()
     out = render(text, doc)

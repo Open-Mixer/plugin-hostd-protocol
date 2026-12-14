@@ -51,6 +51,10 @@ def render(text, doc):
 
 
 def main():
+    """writes PHD_PARAM_SCALES of surface.h from omx-contract's domain param, or with --check holds it to it
+
+    PRE: none.
+    POST: the header is the render (written), or the exit status says whether it is (--check)."""
     doc = read_domain("param", "param-scales-gen")
     text = open(HEADER).read()
     out = render(text, doc)
