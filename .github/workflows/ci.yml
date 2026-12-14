@@ -226,7 +226,7 @@ jobs:
           esac
           src=$RUNNER_TEMP/omx-contract
           git init -q "$src"
-          git -C "$src" fetch -q --depth 1 https://github.com/Open-Mixer/omx-contract "refs/heads/$branch"
+          git -C "$src" fetch -q --depth 1 ${{ github.server_url }}/${{ github.repository_owner }}/omx-contract "refs/heads/$branch"
           sha=$(git -C "$src" rev-parse -q --verify 'FETCH_HEAD^{commit}') || { echo "omx-contract's $branch did not resolve" >&2; exit 1; }
           git -C "$src" checkout -q "$sha"
           echo "omx-contract $branch at $sha"
