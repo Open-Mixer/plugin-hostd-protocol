@@ -9,7 +9,7 @@ protocol.h are generated from it, the meaning texts included; the reply of estim
 (a) golden: the two lists, every word, the patterns, the two arg types, the reply as contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json declares it, its
     row of PHD_REPLY_ARGS and the CPU ceiling, expanded by tests/estimate_words_dump.c, are tests/golden/estimate-words.txt;
 (b) the domain holds exactly those rows: word, code (its place), meaning (its description, first letter lowered, no final
-    stop), include/plugin-hostd/estimate_codes.h is the render of its x-c-codes items, and protocol.h is the generator's
+    stop), include/plugin-hostd-protocol/estimate_codes.h is the render of its x-c-codes items, and protocol.h is the generator's
     output;
 (c) sabotage, in a scratch copy of the tree: a word, or a meaning, changed in the domain makes
     tools/estimate-words-gen.py --check fail, and writing it changes what the call expands to;
@@ -86,7 +86,7 @@ def main():
             r = subprocess.run(OMX + ["render", "--target", "c", "--package", "estimate", "--installed",
                                       "--out", "include/plugin-hostd", "--check"], cwd=ROOT, env=render_env(ROOT),
                                      capture_output=True, text=True)
-            check(r.returncode == 0, "(b) include/plugin-hostd/estimate_codes.h is the render of the domain: %s"
+            check(r.returncode == 0, "(b) include/plugin-hostd-protocol/estimate_codes.h is the render of the domain: %s"
                   % (r.stderr.strip() or r.stdout.strip())[-200:])
         gen = os.path.join(ROOT, "tools", "estimate-words-gen.py")
         r = subprocess.run([sys.executable, gen, "--check"], cwd=ROOT, capture_output=True, text=True) if os.path.isfile(gen) else None

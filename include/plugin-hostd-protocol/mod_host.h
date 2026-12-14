@@ -33,8 +33,8 @@
  * nowhere, a host that serves them registers them.
  */
 
-#ifndef  MOD_HOST_H
-#define  MOD_HOST_H
+#ifndef  PLUGIN_HOSTD_PROTOCOL_MOD_HOST_H
+#define  PLUGIN_HOSTD_PROTOCOL_MOD_HOST_H
 
 
 /*

@@ -19,7 +19,7 @@ CC = os.environ.get("CC", "cc")
 DUMP = r'''
 #include <stdio.h>
 #include <string.h>
-#include <plugin-hostd/protocol.h>
+#include <plugin-hostd-protocol/surface.h>
 
 int main(void)
 {

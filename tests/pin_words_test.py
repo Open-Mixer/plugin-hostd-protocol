@@ -12,7 +12,7 @@ PHD_PIN_POOL_KEY are its keys with the equals sign.
     the words plugin-db's pin file wrote before this domain took them (tests/golden/pin-words.txt, 20 rows; the meanings
     of the two keys name the domain's own items);
 (b) the domain holds exactly those rows: word, code (its place), meaning (its description, first letter lowered, no final
-    stop), and include/plugin-hostd/pin_codes.h is the render of its x-c-codes items;
+    stop), and include/plugin-hostd-protocol/pin_codes.h is the render of its x-c-codes items;
 (c) sabotage, in a scratch copy of the tree: a word, or a meaning, changed in each item of the domain makes
     tools/pin-words-gen.py --check fail, and writing it changes what the call expands to;
 (d) protocol.h reads no plugin-db header: with the vendored plugin_db_vocabulary.h gone from a scratch copy, protocol.h
@@ -99,7 +99,7 @@ def main():
             r = subprocess.run(OMX + ["render", "--target", "c", "--package", "pin", "--installed",
                                       "--out", "include/plugin-hostd", "--check"], cwd=ROOT, env=render_env(ROOT),
                                      capture_output=True, text=True)
-            check(r.returncode == 0, "(b) include/plugin-hostd/pin_codes.h is the render of the domain: %s" % (r.stderr.strip() or r.stdout.strip())[-200:])
+            check(r.returncode == 0, "(b) include/plugin-hostd-protocol/pin_codes.h is the render of the domain: %s" % (r.stderr.strip() or r.stdout.strip())[-200:])
         gen = os.path.join(ROOT, "tools", "pin-words-gen.py")
         r = subprocess.run([sys.executable, gen, "--check"], cwd=ROOT, capture_output=True, text=True) if os.path.isfile(gen) else None
         check(r is not None and r.returncode == 0, "(b) protocol.h's pin words are the generator's output (--check)")

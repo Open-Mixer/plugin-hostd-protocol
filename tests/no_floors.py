@@ -99,7 +99,7 @@ texts = {SPEC: spec, CONTROL: control, "Makefile": makefile}
 for pattern in PROSE_GLOBS:
     for path in sorted(glob.glob(os.path.join(ROOT, pattern))):
         texts[os.path.relpath(path, ROOT)] = read(os.path.relpath(path, ROOT))
-PROTOCOL_H = "include/plugin-hostd/protocol.h"
+PROTOCOL_H = "include/plugin-hostd-protocol/surface.h"
 domain = "contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json"
 as_map = json.loads(domains[domain])
 as_map["info"]["x-requires"] = {n: ">= 1.0.0" for n in as_map["info"].get("x-requires", ["host"])}

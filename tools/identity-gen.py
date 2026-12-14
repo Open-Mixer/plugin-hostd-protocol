@@ -4,7 +4,7 @@
 """tools/identity-gen.py: the grammar of a plugin's identity (contract.d/identity/identity.json, IDENTITY_GRAMMAR)
 written into its three faces, each between BEGIN and END GENERATED IDENTITY_GRAMMAR markers:
 
-  include/plugin-hostd/protocol.h                       PHD_CLAP_KEY_PREFIX, PHD_CLAP_URI_PREFIX, PHD_CLAP_ID_SEPARATOR,
+  include/plugin-hostd-protocol/surface.h                       PHD_CLAP_KEY_PREFIX, PHD_CLAP_URI_PREFIX, PHD_CLAP_ID_SEPARATOR,
                                                         PHD_IDENTITY_ESCAPE
   clients/typescript/codec/src/identity.ts                 CLAP_KEY_PREFIX, CLAP_PREFIX, ID_SEPARATOR, ESCAPE
   clients/python/plugin_hostd_protocol/__init__.py      CLAP_KEY_PREFIX, CLAP_PREFIX, ID_SEPARATOR, ESCAPE

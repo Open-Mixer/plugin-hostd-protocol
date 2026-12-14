@@ -27,8 +27,8 @@
  * @brief The declarations of utils.h.
  */
 
-#ifndef UTILS_H
-#define UTILS_H
+#ifndef PLUGIN_HOSTD_PROTOCOL_UTILS_H
+#define PLUGIN_HOSTD_PROTOCOL_UTILS_H
 
 
 /*
@@ -207,7 +207,7 @@ float clampf(float value, float min, float max)
 /** @brief gives Qt a platform that needs no display, in a host that has none
  *
  * When neither DISPLAY nor WAYLAND_DISPLAY is set and not empty (phd_has_display), it sets QT_QPA_PLATFORM to
- * PHD_HEADLESS_QT_PLATFORM (plugin-hostd/protocol.h), unless the environment already holds a QT_QPA_PLATFORM: without
+ * PHD_HEADLESS_QT_PLATFORM (plugin-hostd-protocol/surface.h), unless the environment already holds a QT_QPA_PLATFORM: without
  * one, a Qt-linked plugin aborts as it is instantiated. Not thread-safe: it writes the environment with setenv.
  */
 void phd_headless_qt(void);

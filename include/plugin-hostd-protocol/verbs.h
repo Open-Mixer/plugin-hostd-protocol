@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
-#ifndef PLUGIN_HOSTD_PROTOCOL_HOST_VERBS_H
-#define PLUGIN_HOSTD_PROTOCOL_HOST_VERBS_H
+#ifndef PLUGIN_HOSTD_PROTOCOL_VERBS_H
+#define PLUGIN_HOSTD_PROTOCOL_VERBS_H
 /*
  * GENERATED: DO NOT EDIT BY HAND.
  * Produced by `omx-contract render --target c` from plugin-hostd-protocol's files.
@@ -524,4 +524,4 @@ static inline enum omx_host_verb_level plugin_hostd_protocol_host_verb_level(con
   return v && host < OMX_HOST_VERB_HOST_COUNT ? v->level[host] : OMX_HOST_VERB_UNSUPPORTED;
 }
 
-#endif /* PLUGIN_HOSTD_PROTOCOL_HOST_VERBS_H */
+#endif /* PLUGIN_HOSTD_PROTOCOL_VERBS_H */

@@ -5,7 +5,7 @@
 
 The lists are the items SEARCH_PATHS_LV2 and SEARCH_PATHS_CLAP of this package's domain search-paths
 (contract.d/search-paths/search-paths.json). This tool writes PHD_DEFAULT_LV2_PATH and PHD_DEFAULT_CLAP_PATH of
-include/plugin-hostd/search_paths.h from it, between BEGIN and END GENERATED markers, and prints a list for the scripts
+include/plugin-hostd-protocol/search_paths.h from it, between BEGIN and END GENERATED markers, and prints a list for the scripts
 that need folders and not a header.
 
   search-paths.py                  write search_paths.h
@@ -80,7 +80,7 @@ def main(argv):
     out = render(text, doc)
     if "--check" in argv:
         if out != text:
-            print("search-paths: include/plugin-hostd/search_paths.h is not the render of contract.d/search-paths/search-paths.json: run make gen")
+            print("search-paths: include/plugin-hostd-protocol/search_paths.h is not the render of contract.d/search-paths/search-paths.json: run make gen")
             return 1
         return 0
     open(HEADER, "w").write(out)

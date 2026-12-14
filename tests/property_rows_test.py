@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
-"""tests/property_rows_test.py: the property verbs (omx-clap-core#15, lane 2) in the daemon's tables and the grammar.
+"""tests/property_rows_test.py: the property verbs (omx-clap#15, lane 2) in the daemon's tables and the grammar.
 
 The domain plugin-hostd-protocol declares property_list, property_info, property_get and property_set among the verbs
 omx-clap-host shares with plugin-hostd (PLUGIN_HOSTD_PROTOCOL_SHARED_VERBS), rendered into

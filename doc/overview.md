@@ -29,7 +29,7 @@ The commands and the error codes: [doc/protocol.md](protocol.md).
 
 What plugin-hostd declares of the protocol is installed with the development package, so no consumer keeps a copy:
 
-- `<plugin-hostd/protocol.h>` (under `<includedir>/plugin-hostd-protocol/`, found with this package's Cflags): the
+- `<plugin-hostd-protocol/surface.h>` (under `<includedir>/plugin-hostd-protocol/`, found with this package's Cflags): the
   verbs, the placement, the reply codes, the events, the host verb table and the settings, with the headers omx-contract
   renders from the domains `plugin-hostd-protocol`, `host` and `hosting-verb` of this tree (`contract.d`:
   `plugin_hostd_protocol_host_verbs.h`, `plugin_hostd_protocol_vocabulary.h`: the verbs plugin-hostd adds, the ones

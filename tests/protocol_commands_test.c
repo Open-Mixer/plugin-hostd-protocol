@@ -8,7 +8,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "../include/protocol.h"
+#include <plugin-hostd-protocol/commands.h>
 
 static void callback(proto_t *proto)
 {

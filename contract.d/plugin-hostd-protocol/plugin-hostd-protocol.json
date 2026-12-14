@@ -15,7 +15,7 @@
   "components": {
     "schemas": {
       "PLUGIN_HOSTD_PROTOCOL_REPLY_CODES": {
-        "description": "The refusals only plugin-hostd answers by number (include/plugin-hostd/protocol.h PHD_ERRORS), and the curve verbs' own, which any host that registers them through this library answers. The numbers it answers in common with omx-clap-host are the domain host's HOST_REPLY_CODES.",
+        "description": "The refusals only plugin-hostd answers by number (include/plugin-hostd-protocol/surface.h PHD_ERRORS), and the curve verbs' own, which any host that registers them through this library answers. The numbers it answers in common with omx-clap-host are the domain host's HOST_REPLY_CODES.",
         "x-since": "0.1.0",
         "x-kind": "codes",
         "x-file": "verbs.json",

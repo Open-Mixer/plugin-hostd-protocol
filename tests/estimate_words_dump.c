@@ -4,7 +4,7 @@
  * "<list> <index> <id> <word> <meaning>", in the header's order, then each word by its own name, "word <NAME> <value>",
  * the two patterns, the arg types the reply is typed with, the reply as contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json declares it and its row of
  * PHD_REPLY_ARGS, then the CPU ceiling and its unit (tests/estimate_words_test.py compares it with tests/golden/estimate-words.txt). */
-#include <plugin-hostd/protocol.h>
+#include <plugin-hostd-protocol/surface.h>
 
 #include <stdio.h>
 #include <string.h>

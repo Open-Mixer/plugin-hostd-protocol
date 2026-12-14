@@ -103,8 +103,8 @@ faults = {
     "a workflow install": planted(files, ".github/workflows/ci.yml", files.get(".github/workflows/ci.yml", "")
                                   + "          dnf -y install omx-contract plugin-db-contract\n"),
     "a rendered header": planted(files, "include/plugin-hostd/plugin_db_vocabulary.h", "/* rendered */\n"),
-    "an include": planted(files, "include/plugin-hostd/protocol.h", '#include "plugin_db_vocabulary.h"\n'
-                          + files["include/plugin-hostd/protocol.h"]),
+    "an include": planted(files, "include/plugin-hostd-protocol/surface.h", '#include "plugin_db_vocabulary.h"\n'
+                          + files["include/plugin-hostd-protocol/surface.h"]),
     "an installed header": planted(files, "tests/install-check.sh", files["tests/install-check.sh"]
                                    + "for h in plugin_db_vocabulary.h; do :; done\n"),
 }

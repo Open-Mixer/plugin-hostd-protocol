@@ -149,7 +149,7 @@ faults = {
     "a Makefile render": planted(files, "Makefile", files["Makefile"]
                                  + "\t$(OMX_CONTRACT) render --target c --package omx-clap --installed --out x\n"),
     "a workflow clone": planted(files, ".github/workflows/ci.yml", files.get(".github/workflows/ci.yml", "")
-                                + "          url=https://github.com/Open-Mixer/omx-clap-core\n"),
+                                + "          url=https://github.com/Open-Mixer/omx-clap\n"),
     "a rendered header": planted(files, "include/plugin-hostd/omx_clap_vocabulary.h", "/* rendered */\n"),
     "an include": planted(files, "src/protocol.c", '#include "plugin-hostd/omx_clap_host_verbs.h"\n'
                           + files["src/protocol.c"]),
