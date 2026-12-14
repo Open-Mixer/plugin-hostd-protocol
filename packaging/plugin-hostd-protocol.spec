@@ -1,5 +1,5 @@
 Name: plugin-hostd-protocol
-Version: 0.23.1
+Version: 0.24.0
 Release:        %{?omx_build}%{!?omx_build:1}%{?dist}
 License: GPL-3.0-or-later
 Summary: The plugin-hostd protocol library, a superset of mod-host's text protocol
@@ -301,6 +301,14 @@ shows the English source sentence.
 # END langpacks
 
 %changelog
+* Mon Dec 14 2026 Pau Aliagas <linuxnow@gmail.com> - 0.24.0-1
+- The naming standard: every header is installed under
+  include/plugin-hostd-protocol/ (backend.h, dispatch.h, errors.h, scenario.h,
+  mod_host.h, commands.h, socket.h, utils.h, surface.h, verbs.h, vocabulary.h
+  and the codes headers), each guarded by its path, and the .pc's Cflags are
+  -I${includedir}: an incompatible change, every consumer changes its include
+  lines.
+
 * Sun Dec 13 2026 Pau Aliagas <linuxnow@gmail.com> - 0.23.1-1
 - The Debian -dev package depends on python3: it ships identity-ratchet.py,
   a Python 3 script installed executable (lintian
