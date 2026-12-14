@@ -12,8 +12,8 @@ CC=${CC:-cc}
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 failed=0
-c_arm() {  # c_arm <what> <sed script over protocol.h>
-    mkdir -p "$work/inc/plugin-hostd"; cp include/plugin-hostd/*.h "$work/inc/plugin-hostd/"
+c_arm() {  # c_arm <what> <sed script over surface.h>
+    mkdir -p "$work/inc/plugin-hostd-protocol"; cp include/plugin-hostd-protocol/*.h "$work/inc/plugin-hostd-protocol/"
     sed -i "$2" "$work/inc/plugin-hostd-protocol/surface.h"
     if cmp -s include/plugin-hostd-protocol/surface.h "$work/inc/plugin-hostd-protocol/surface.h"; then
         echo "FAIL $1: the sabotage changed nothing"; failed=1; return; fi

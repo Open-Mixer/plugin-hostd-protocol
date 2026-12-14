@@ -23,8 +23,8 @@
 ************************************************************************************************************************
 */
 
-/** @file host-errors.h
- * @brief The declarations of host-errors.h.
+/** @file errors.h
+ * @brief The declarations of errors.h.
  */
 
 #ifndef PLUGIN_HOSTD_PROTOCOL_ERRORS_H

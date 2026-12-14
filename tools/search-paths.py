@@ -19,7 +19,7 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-HEADER = os.path.join(ROOT, "include", "plugin-hostd", "search_paths.h")
+HEADER = os.path.join(ROOT, "include", "plugin-hostd-protocol", "search_paths.h")
 DOMAIN = os.path.join(ROOT, "contract.d", "search-paths", "search-paths.json")
 # the kind of a list, its item of the domain, the define the header writes it as and the line it is documented by
 KINDS = {"lv2": ("SEARCH_PATHS_LV2", "PHD_DEFAULT_LV2_PATH", "the default lv2_path: the LV2 folders, ':' separated, in the order they are searched"),

@@ -23,8 +23,8 @@
 ************************************************************************************************************************
 */
 
-/** @file host-dispatch.h
- * @brief The declarations of host-dispatch.h.
+/** @file dispatch.h
+ * @brief The declarations of dispatch.h.
  */
 
 #ifndef PLUGIN_HOSTD_PROTOCOL_DISPATCH_H

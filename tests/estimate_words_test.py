@@ -84,7 +84,7 @@ def main():
             want = [l for l in gold.splitlines() if l.split(" ")[0] in ("verdicts", "reasons", "word")]
             check(domain_rows(doc) == want, "(b) the domain holds exactly the golden rows, meanings included")
             r = subprocess.run(OMX + ["render", "--target", "c", "--package", "estimate", "--installed",
-                                      "--out", "include/plugin-hostd", "--check"], cwd=ROOT, env=render_env(ROOT),
+                                      "--out", "include", "--check"], cwd=ROOT, env=render_env(ROOT),
                                      capture_output=True, text=True)
             check(r.returncode == 0, "(b) include/plugin-hostd-protocol/estimate_codes.h is the render of the domain: %s"
                   % (r.stderr.strip() or r.stdout.strip())[-200:])
@@ -129,7 +129,7 @@ def ceiling(gold, tmp, doc_path, gen):
     check(item.get("x-unit") in [w["const"] for w in units],
           "(d) its x-unit %r is a word of omx-contract's PARAM_UNITS" % item.get("x-unit"))
     check([str(item.get("x-value")), item.get("x-unit")] == want[1:], "(d) its value and unit are the golden %s" % want[1:])
-    text = open(os.path.join(ROOT, "include", "plugin-hostd", "protocol.h")).read()
+    text = open(os.path.join(ROOT, "include", "plugin-hostd-protocol", "surface.h")).read()
     outside = re.sub(r"/\* BEGIN GENERATED (\w+):.*?/\* END GENERATED \1 \*/", "", text, flags=re.S)
     check(not re.search(r"#define\s+PHD_ESTIMATE_CPU_CEILING", outside), "(d) protocol.h defines no ceiling by hand")
     if not os.path.isfile(gen):
@@ -153,7 +153,7 @@ def ceiling(gold, tmp, doc_path, gen):
     for name in ("PHD_ESTIMATE_CPU_CEILING_PCT", "PHD_ESTIMATE_CPU_CEILING"):
         scratch = os.path.join(tmp, "tree-hand-" + name)
         shutil.copytree(ROOT, scratch, ignore=shutil.ignore_patterns(".git", "build", "node_modules"))
-        h = os.path.join(scratch, "include", "plugin-hostd", "protocol.h")
+        h = os.path.join(scratch, "include", "plugin-hostd-protocol", "surface.h")
         text = open(h).read()
         open(h, "w").write(text.replace("#endif", "#define %s 60\n#endif" % name, 1) if name.endswith("_PCT") else
                            text.replace("/* ---------------------------------------------------------------- instance verbs */",

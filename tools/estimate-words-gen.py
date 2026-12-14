@@ -17,7 +17,7 @@ them: the domain is its one holder.
 import json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-HEADER = os.path.join(ROOT, "include", "plugin-hostd", "protocol.h")
+HEADER = os.path.join(ROOT, "include", "plugin-hostd-protocol", "surface.h")
 DOMAIN = os.path.join(ROOT, "contract.d", "estimate", "estimate.json")
 LISTS = (("PHD_ESTIMATE_VERDICTS", "PHD_ESTIMATE_VERDICT_", "ESTIMATE_VERDICTS"),
          ("PHD_ESTIMATE_REASONS", "PHD_ESTIMATE_REASON_", "ESTIMATE_REASONS"))

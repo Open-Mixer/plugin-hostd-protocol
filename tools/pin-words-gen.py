@@ -14,7 +14,7 @@ and rows sit between BEGIN and END GENERATED markers.
 import json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-HEADER = os.path.join(ROOT, "include", "plugin-hostd", "protocol.h")
+HEADER = os.path.join(ROOT, "include", "plugin-hostd-protocol", "surface.h")
 DOMAIN = os.path.join(ROOT, "contract.d", "pin", "pin.json")
 LISTS = (("PHD_PIN_VERDICTS", "PHD_PIN_VERDICT_", "PIN_VERDICTS"), ("PHD_PIN_POOLS", "PHD_PIN_POOL_", "PIN_POOLS"),
          ("PHD_PIN_KEYS", "PHD_PIN_KEY_", "PIN_KEYS"), ("PHD_PIN_CHANGES", "PHD_PIN_CHANGED_", "PIN_CHANGES"))

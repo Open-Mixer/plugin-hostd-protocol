@@ -23,8 +23,8 @@
 ************************************************************************************************************************
 */
 
-/** @file host-backend.h
- * @brief The declarations of host-backend.h.
+/** @file backend.h
+ * @brief The declarations of backend.h.
  */
 
 #ifndef PLUGIN_HOSTD_PROTOCOL_BACKEND_H

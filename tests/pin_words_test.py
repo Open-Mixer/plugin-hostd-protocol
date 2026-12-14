@@ -97,7 +97,7 @@ def main():
                 rows.append("word %s %s=" % (macro, const(doc, "PIN_KEYS", title)))
             check("\n".join(rows) + "\n" == gold, "(b) the domain holds exactly the golden rows, meanings included")
             r = subprocess.run(OMX + ["render", "--target", "c", "--package", "pin", "--installed",
-                                      "--out", "include/plugin-hostd", "--check"], cwd=ROOT, env=render_env(ROOT),
+                                      "--out", "include", "--check"], cwd=ROOT, env=render_env(ROOT),
                                      capture_output=True, text=True)
             check(r.returncode == 0, "(b) include/plugin-hostd-protocol/pin_codes.h is the render of the domain: %s" % (r.stderr.strip() or r.stdout.strip())[-200:])
         gen = os.path.join(ROOT, "tools", "pin-words-gen.py")
@@ -130,7 +130,7 @@ def main():
         # (d) protocol.h reads no plugin-db header (since #163 the tree carries none; a copy planted back is dropped)
         scratch = os.path.join(tmp, "tree-vendored")
         shutil.copytree(ROOT, scratch, ignore=shutil.ignore_patterns(".git", "build", "node_modules"))
-        vendored = os.path.join(scratch, "include", "plugin-hostd", "plugin_db_vocabulary.h")
+        vendored = os.path.join(scratch, "include", "plugin-hostd-protocol", "plugin_db_vocabulary.h")
         if os.path.exists(vendored):
             os.unlink(vendored)
         out, err = dump(scratch, tmp)

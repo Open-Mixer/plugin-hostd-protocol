@@ -67,7 +67,7 @@ def main():
                                                     w["const"], meaning(w)))
             check("\n".join(rows) + "\n" == gold, "(b) the domain holds exactly the golden rows, meanings included")
             r = subprocess.run(OMX + ["render", "--target", "c", "--package", "probe", "--installed",
-                                      "--out", "include/plugin-hostd", "--check"], cwd=ROOT, env=render_env(ROOT),
+                                      "--out", "include", "--check"], cwd=ROOT, env=render_env(ROOT),
                                      capture_output=True, text=True)
             check(r.returncode == 0, "(b) include/plugin-hostd-protocol/probe_codes.h is the render of the domain: %s" % (r.stderr.strip() or r.stdout.strip())[-200:])
         gen = os.path.join(ROOT, "tools", "probe-words-gen.py")

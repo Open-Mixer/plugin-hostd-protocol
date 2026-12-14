@@ -23,8 +23,8 @@
 ************************************************************************************************************************
 */
 
-/** @file host-scenario.h
- * @brief The declarations of host-scenario.h.
+/** @file scenario.h
+ * @brief The declarations of scenario.h.
  */
 
 #ifndef PLUGIN_HOSTD_PROTOCOL_SCENARIO_H

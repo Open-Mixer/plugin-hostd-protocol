@@ -46,7 +46,7 @@ def faces(sheet):
                                            n, "'%s'" % sheet[k]) for k, _, n, m in ROWS]
     py = ["%s = %s  # %s" % (n, lit(sheet[k]), m) for k, _, n, m in ROWS]
     return {
-        os.path.join(ROOT, "include", "plugin-hostd", "protocol.h"): ("/* ", " */", "\n".join(c)),
+        os.path.join(ROOT, "include", "plugin-hostd-protocol", "surface.h"): ("/* ", " */", "\n".join(c)),
         os.path.join(ROOT, "clients", "typescript", "codec", "src", "identity.ts"): ("// ", "", "\n".join(ts)),
         os.path.join(ROOT, "clients", "python", "plugin_hostd_protocol", "__init__.py"): ("# ", "", "\n".join(py)),
     }
