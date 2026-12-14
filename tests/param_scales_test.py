@@ -97,7 +97,7 @@ def main():
         c = gen(["--check"], empty, ROOT, **held_out)
         check(c.returncode != 0 and "no domain param" in (c.stderr + c.stdout), "(c) no domain param in the contract directories is a refusal naming it")
     src = open(os.path.join(ROOT, "tools", "protocol-gen.c")).read()
-    check("omxcontract/" not in src and "OMX_PARAM_SCALES" not in src, "(d) tools/protocol-gen.c reads no omx-contract header and spells no OMX_PARAM_SCALES")
+    check("omx-contract/" not in src and "OMX_PARAM_SCALES" not in src, "(d) tools/protocol-gen.c reads no omx-contract header and spells no OMX_PARAM_SCALES")
     return 1 if failed else 0
 
 

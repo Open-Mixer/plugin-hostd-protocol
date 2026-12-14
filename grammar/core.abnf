@@ -49,7 +49,7 @@ bare-char        = %x21 / %x23-7E / %x80-10FFFF
 quoted           = DQUOTE *(escaped-char / plain-char) DQUOTE
 escaped-char     = %x5C (DQUOTE / %x5C)
 plain-char       = %x20-21 / %x23-5B / %x5D-7E / %x80-10FFFF
-; a quoted value that is text, not a word (a property's value): the one quoted spelling (omx-clap-core#15)
+; a quoted value that is text, not a word (a property's value): the one quoted spelling (omx-clap#15)
 quoted-escaped   = quoted
 
 ; the tail of a format line that ends in ...: any further words

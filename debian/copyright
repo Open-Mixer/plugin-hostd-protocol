@@ -17,7 +17,7 @@ Comment: mod-host's protocol code (https://github.com/mod-audio/mod-host), from
  Open-Mixer/mod-host, branch freemixer, 013ac7d. doc/protocol.md is written by
  tools/protocol-doc.py and carries doc/mod-host-commands.md, mod-host's text.
 
-Files: include/plugin-hostd/*
+Files: include/plugin-hostd-protocol/*
 Copyright: 2026 Pau Aliagas <linuxnow@gmail.com>
 License: GPL-3+
 Comment: plugin-hostd's declared protocol, moved here from

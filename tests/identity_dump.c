@@ -7,7 +7,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#include <plugin-hostd/protocol.h>
+#include <plugin-hostd-protocol/surface.h>
 
 /* the field separator of a case and of its answer: the unit separator, a byte no case holds (a path may hold a tab) */
 #define US '\x1f'

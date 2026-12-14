@@ -4,7 +4,7 @@
 """tools/identity-gen.py: the grammar of a plugin's identity (contract.d/identity/identity.json, IDENTITY_GRAMMAR)
 written into its three faces, each between BEGIN and END GENERATED IDENTITY_GRAMMAR markers:
 
-  include/plugin-hostd/protocol.h                       PHD_CLAP_KEY_PREFIX, PHD_CLAP_URI_PREFIX, PHD_CLAP_ID_SEPARATOR,
+  include/plugin-hostd-protocol/surface.h                       PHD_CLAP_KEY_PREFIX, PHD_CLAP_URI_PREFIX, PHD_CLAP_ID_SEPARATOR,
                                                         PHD_IDENTITY_ESCAPE
   clients/typescript/codec/src/identity.ts                 CLAP_KEY_PREFIX, CLAP_PREFIX, ID_SEPARATOR, ESCAPE
   clients/python/plugin_hostd_protocol/__init__.py      CLAP_KEY_PREFIX, CLAP_PREFIX, ID_SEPARATOR, ESCAPE
@@ -46,7 +46,7 @@ def faces(sheet):
                                            n, "'%s'" % sheet[k]) for k, _, n, m in ROWS]
     py = ["%s = %s  # %s" % (n, lit(sheet[k]), m) for k, _, n, m in ROWS]
     return {
-        os.path.join(ROOT, "include", "plugin-hostd", "protocol.h"): ("/* ", " */", "\n".join(c)),
+        os.path.join(ROOT, "include", "plugin-hostd-protocol", "surface.h"): ("/* ", " */", "\n".join(c)),
         os.path.join(ROOT, "clients", "typescript", "codec", "src", "identity.ts"): ("// ", "", "\n".join(ts)),
         os.path.join(ROOT, "clients", "python", "plugin_hostd_protocol", "__init__.py"): ("# ", "", "\n".join(py)),
     }

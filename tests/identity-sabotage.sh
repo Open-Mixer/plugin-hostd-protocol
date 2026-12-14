@@ -12,10 +12,10 @@ CC=${CC:-cc}
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 failed=0
-c_arm() {  # c_arm <what> <sed script over protocol.h>
-    mkdir -p "$work/inc/plugin-hostd"; cp include/plugin-hostd/*.h "$work/inc/plugin-hostd/"
-    sed -i "$2" "$work/inc/plugin-hostd/protocol.h"
-    if cmp -s include/plugin-hostd/protocol.h "$work/inc/plugin-hostd/protocol.h"; then
+c_arm() {  # c_arm <what> <sed script over surface.h>
+    mkdir -p "$work/inc/plugin-hostd-protocol"; cp include/plugin-hostd-protocol/*.h "$work/inc/plugin-hostd-protocol/"
+    sed -i "$2" "$work/inc/plugin-hostd-protocol/surface.h"
+    if cmp -s include/plugin-hostd-protocol/surface.h "$work/inc/plugin-hostd-protocol/surface.h"; then
         echo "FAIL $1: the sabotage changed nothing"; failed=1; return; fi
     $CC -std=gnu99 -D_GNU_SOURCE -I"$work/inc" -o "$work/dump" tests/identity_dump.c
     if IDENTITY_DUMP="$work/dump" python3 tests/identity_test.py >"$work/log" 2>&1; then

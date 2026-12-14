@@ -23,12 +23,12 @@
 ************************************************************************************************************************
 */
 
-/** @file host-scenario.h
- * @brief The declarations of host-scenario.h.
+/** @file scenario.h
+ * @brief The declarations of scenario.h.
  */
 
-#ifndef HOST_SCENARIO_H
-#define HOST_SCENARIO_H
+#ifndef PLUGIN_HOSTD_PROTOCOL_SCENARIO_H
+#define PLUGIN_HOSTD_PROTOCOL_SCENARIO_H
 
 
 /*
@@ -38,7 +38,7 @@
 */
 
 #include <stddef.h>
-#include "host-backend.h"
+#include <plugin-hostd-protocol/backend.h>
 
 
 /*

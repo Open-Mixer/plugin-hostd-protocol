@@ -8,10 +8,10 @@
 #include <limits.h>
 #include <math.h>
 #include <stdio.h>
-#include "../include/host-backend.h"
-#include "../include/host-dispatch.h"
-#include "../include/host-errors.h"
-#include "../include/plugin-hostd/protocol.h"
+#include <plugin-hostd-protocol/backend.h>
+#include <plugin-hostd-protocol/dispatch.h>
+#include <plugin-hostd-protocol/errors.h>
+#include <plugin-hostd-protocol/surface.h>
 
 static unsigned g_salt;
 
@@ -280,7 +280,7 @@ __attribute__((noinline)) static void check_value(int modeled, const char *expec
        input: extra-8
        mutant: src/host-dispatch.c:543 `"Infinity"` -> `"inf"`
        input: param-info-inf
-       mutant: src/utils.c:215 `quote = 0;` -> ``
+       mutant: src/utils.c:216 `quote = 0;` -> ``
        input: track-info-quoted
        mutant: src/host-dispatch.c:421 ` && *p >= 0xc2` -> ``
        input: track-info-overlong

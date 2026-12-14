@@ -42,7 +42,7 @@
 typedef int SOCKET;
 #endif
 
-#include "socket.h"
+#include <plugin-hostd-protocol/socket.h>
 #include "session.h"
 
 

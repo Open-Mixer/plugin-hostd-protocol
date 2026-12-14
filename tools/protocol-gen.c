@@ -18,7 +18,7 @@
  * Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
  */
 
-/* What this library generates from include/plugin-hostd/protocol.h, compiled against it, so the values are the
+/* What this library generates from include/plugin-hostd-protocol/surface.h, compiled against it, so the values are the
  * header's own (a consumer generates its own pages from the installed header the same way):
  *
  *   protocol-gen json          protocol/plugin-hostd.json on stdout
@@ -30,7 +30,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <plugin-hostd/protocol.h>
+#include <plugin-hostd-protocol/surface.h>
 
 /* ---------------------------------------------------------------- json */
 

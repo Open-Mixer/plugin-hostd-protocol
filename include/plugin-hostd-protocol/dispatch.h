@@ -23,12 +23,12 @@
 ************************************************************************************************************************
 */
 
-/** @file host-dispatch.h
- * @brief The declarations of host-dispatch.h.
+/** @file dispatch.h
+ * @brief The declarations of dispatch.h.
  */
 
-#ifndef HOST_DISPATCH_H
-#define HOST_DISPATCH_H
+#ifndef PLUGIN_HOSTD_PROTOCOL_DISPATCH_H
+#define PLUGIN_HOSTD_PROTOCOL_DISPATCH_H
 
 
 /*
@@ -37,8 +37,8 @@
 ************************************************************************************************************************
 */
 
-#include "protocol.h"
-#include "host-backend.h"
+#include <plugin-hostd-protocol/commands.h>
+#include <plugin-hostd-protocol/backend.h>
 
 #include <stdint.h>
 

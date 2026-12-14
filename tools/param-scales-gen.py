@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
-"""tools/param-scales-gen.py: PHD_PARAM_SCALES of include/plugin-hostd/protocol.h written from omx-contract's domain `param`
+"""tools/param-scales-gen.py: PHD_PARAM_SCALES of include/plugin-hostd-protocol/surface.h written from omx-contract's domain `param`
 (its item PARAM_SCALES, read from the contract directory tools/domain_path.py names), one X(id, name, meaning) row per
 word in the order of its codes: the id the word's title in upper snake case, the name its `const`, the meaning its
 `description` with the first letter lowered and no final stop. The rows sit between BEGIN and END GENERATED markers; the
@@ -17,7 +17,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from domain_path import read_domain  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-HEADER = os.path.join(ROOT, "include", "plugin-hostd", "protocol.h")
+HEADER = os.path.join(ROOT, "include", "plugin-hostd-protocol", "surface.h")
 MACRO = "PHD_PARAM_SCALES"
 
 
@@ -51,12 +51,16 @@ def render(text, doc):
 
 
 def main():
+    """writes PHD_PARAM_SCALES of surface.h from omx-contract's domain param, or with --check holds it to it
+
+    PRE: none.
+    POST: the header is the render (written), or the exit status says whether it is (--check)."""
     doc = read_domain("param", "param-scales-gen")
     text = open(HEADER).read()
     out = render(text, doc)
     if "--check" in sys.argv:
         if out != text:
-            print("param-scales-gen: include/plugin-hostd/protocol.h is not the render of omx-contract's domain param: run make gen")
+            print("param-scales-gen: include/plugin-hostd-protocol/surface.h is not the render of omx-contract's domain param: run make gen")
             return 1
         return 0
     open(HEADER, "w").write(out)

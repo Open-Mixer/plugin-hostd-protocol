@@ -23,8 +23,9 @@
 ************************************************************************************************************************
 */
 
-#include "utils.h"
-#include "plugin-hostd/protocol.h"
+#include <plugin-hostd-protocol/utils.h>
+#include <plugin-hostd-protocol/surface.h>
+#include <assert.h>
 #include <stdlib.h>
 #include <math.h>
 #include <string.h>
@@ -265,4 +266,5 @@ void phd_headless_qt(void)
 {
     if (!phd_has_display())
         setenv("QT_QPA_PLATFORM", PHD_HEADLESS_QT_PLATFORM, 0);
+    assert(phd_has_display() || getenv("QT_QPA_PLATFORM") != NULL);
 }

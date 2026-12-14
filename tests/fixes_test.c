@@ -30,10 +30,10 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "../include/host-backend.h"
-#include "../include/host-dispatch.h"
-#include "../include/host-errors.h"
-#include "../include/host-scenario.h"
+#include <plugin-hostd-protocol/backend.h>
+#include <plugin-hostd-protocol/dispatch.h>
+#include <plugin-hostd-protocol/errors.h>
+#include <plugin-hostd-protocol/scenario.h>
 
 static char g_calls[1024];
 static int g_failures;

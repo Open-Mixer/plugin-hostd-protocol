@@ -35,12 +35,12 @@ def main():
     doc = json.loads(base)
     assert doc["protocol"] == "mod-host" and doc["commands"] and doc["protocol_errors"] and doc["host_errors"]
     with tempfile.TemporaryDirectory() as tmp:
-        for f in ("mod-host.h", "protocol.h", "host-errors.h"):
+        for f in ("mod_host.h", "commands.h", "errors.h"):
             shutil.copy(os.path.join(include, f), tmp)
-        edit(os.path.join(tmp, "mod-host.h"), r'"remove %i"', '"destroy %i"')
-        edit(os.path.join(tmp, "protocol.h"), r"PROTOCOL_MANY_ARGUMENTS\s+\(-2\)", "PROTOCOL_MANY_ARGUMENTS     (-7)")
-        edit(os.path.join(tmp, "protocol.h"), r'"many arguments"', '"too many arguments"')
-        edit(os.path.join(tmp, "host-errors.h"), r"ERR_INVALID_OPERATION = -902", "ERR_INVALID_OPERATION = -909")
+        edit(os.path.join(tmp, "mod_host.h"), r'"remove %i"', '"destroy %i"')
+        edit(os.path.join(tmp, "commands.h"), r"PROTOCOL_MANY_ARGUMENTS\s+\(-2\)", "PROTOCOL_MANY_ARGUMENTS     (-7)")
+        edit(os.path.join(tmp, "commands.h"), r'"many arguments"', '"too many arguments"')
+        edit(os.path.join(tmp, "errors.h"), r"ERR_INVALID_OPERATION = -902", "ERR_INVALID_OPERATION = -909")
         rc, moved, err = gen(tmp)
         assert rc == 0, err
         m = json.loads(moved)
@@ -48,7 +48,7 @@ def main():
         assert {c["name"]: c["verb"] for c in m["commands"]}["EFFECT_REMOVE"] == "destroy"
         assert {e["name"]: (e["code"], e["message"]) for e in m["protocol_errors"]}["PROTOCOL_MANY_ARGUMENTS"] == (-7, "too many arguments")
         assert {e["name"]: e["value"] for e in m["host_errors"]}["ERR_INVALID_OPERATION"] == -909
-        edit(os.path.join(tmp, "mod-host.h"), r'"destroy %i"', '"destroy %x"')
+        edit(os.path.join(tmp, "mod_host.h"), r'"destroy %i"', '"destroy %x"')
         rc, _, err = gen(tmp)
         assert rc != 0 and "is not %i, %s or %f" in err, err
     print("mod-host.json follows its headers")

@@ -22,8 +22,8 @@
  * @brief The declarations of search_paths.h.
  */
 
-#ifndef PLUGIN_HOSTD_SEARCH_PATHS_H
-#define PLUGIN_HOSTD_SEARCH_PATHS_H
+#ifndef PLUGIN_HOSTD_PROTOCOL_SEARCH_PATHS_H
+#define PLUGIN_HOSTD_PROTOCOL_SEARCH_PATHS_H
 
 /* Where plugins are looked for when nothing says otherwise. The lists are DECLARED once, in this package's domain
  * search-paths (contract.d/search-paths/search-paths.json, SEARCH_PATHS_LV2 and SEARCH_PATHS_CLAP, installed by
