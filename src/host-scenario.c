@@ -40,7 +40,7 @@
 #include <plugin-hostd-protocol/scenario.h>
 #include <plugin-hostd-protocol/dispatch.h>
 #include <plugin-hostd-protocol/errors.h>
-#include "protocol.h"
+#include <plugin-hostd-protocol/commands.h>
 #include <plugin-hostd-protocol/socket.h>
 #include <plugin-hostd-protocol/utils.h>
 // the declared verbs and what each host owes them (contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json)

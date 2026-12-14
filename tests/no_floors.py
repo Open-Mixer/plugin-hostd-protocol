@@ -29,7 +29,7 @@ PKG_CONFIG_VERSION = re.compile(r"--(atleast|exact|max)-version|(>=|<=|<|>) *[0-
 
 OUR = r"(?:omx-[a-z-]+|omxdsp|libomx[a-z-]*|plugin-hostd[a-z-]*|plugin-db[a-z-]*|plugin-qualif[a-z-]*|openmixer[a-z-]*)"
 PROSE_FLOOR = re.compile(r"\b%s[ -]+v?[0-9]+\.[0-9]+(?:\.[0-9]+)? +or +(?:later|newer|above)" % OUR, re.I)
-PROSE_GLOBS = ("include/*.h", "include/plugin-hostd/*.h", "src/*.c", "src/*.h", "tools/*.py", "tools/*.c",
+PROSE_GLOBS = ("include/plugin-hostd-protocol/*.h", "src/*.c", "src/*.h", "tools/*.py", "tools/*.c",
                "contract.d/*/*.json", "protocol/*.json", "doc/*.md")
 
 

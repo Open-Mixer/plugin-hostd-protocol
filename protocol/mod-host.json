@@ -1,7 +1,7 @@
 {
   "protocol": "mod-host",
   "version": 1,
-  "headers": ["mod-host.h", "protocol.h", "host-errors.h"],
+  "headers": ["mod_host.h", "commands.h", "errors.h"],
   "commands": [
     {"name": "EFFECT_ADD", "verb": "add", "args": ["%s", "%i"], "optional_tail": true},
     {"name": "EFFECT_REMOVE", "verb": "remove", "args": ["%i"], "optional_tail": false},

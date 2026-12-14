@@ -13,7 +13,7 @@ The rows sit between BEGIN and END GENERATED markers; the doc comment above each
 import json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-HEADER = os.path.join(ROOT, "include", "plugin-hostd", "protocol.h")
+HEADER = os.path.join(ROOT, "include", "plugin-hostd-protocol", "surface.h")
 DOMAIN = os.path.join(ROOT, "contract.d", "probe", "probe.json")
 LISTS = (("PHD_PROBE_REASONS", "PROBE_REASONS", False), ("PHD_PROBE_OUTCOMES", "PROBE_OUTCOMES", True),
          ("PHD_PROBE_STEPS", "PROBE_STEPS", False))

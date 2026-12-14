@@ -31,7 +31,7 @@
 #include <unistd.h>
 #endif
 
-#include "protocol.h"
+#include <plugin-hostd-protocol/commands.h>
 #include <plugin-hostd-protocol/utils.h>
 #include <plugin-hostd-protocol/errors.h>
 #include "session.h"
