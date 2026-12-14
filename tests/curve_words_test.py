@@ -17,7 +17,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 GRAMMAR = os.environ.get("CURVE_WORDS_GRAMMAR") or os.path.join(ROOT, "grammar", "core.abnf")
 # the -I directories given, then the C compiler's own, where omx-dsp-devel installs omx-dsp/ when pkg-config names no -I
 dirs = [a[2:] for a in sys.argv[1:] if a.startswith("-I")] + ["/usr/local/include", "/usr/include"]
-header = next((os.path.join(d, "omxdsp", "omx_curve.h") for d in dirs if os.path.isfile(os.path.join(d, "omxdsp", "omx_curve.h"))), None)
+header = next((os.path.join(d, "omx-dsp", "curve.h") for d in dirs if os.path.isfile(os.path.join(d, "omx-dsp", "curve.h"))), None)
 if header is None:
     sys.exit("FAIL no omx-dsp/curve.h under the -I directories given: %s" % dirs)
 text = open(header).read()
