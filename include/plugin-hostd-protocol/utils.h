@@ -209,6 +209,9 @@ float clampf(float value, float min, float max)
  * When neither DISPLAY nor WAYLAND_DISPLAY is set and not empty (phd_has_display), it sets QT_QPA_PLATFORM to
  * PHD_HEADLESS_QT_PLATFORM (plugin-hostd-protocol/surface.h), unless the environment already holds a QT_QPA_PLATFORM: without
  * one, a Qt-linked plugin aborts as it is instantiated. Not thread-safe: it writes the environment with setenv.
+ *
+ * PRE: none.
+ * POST: QT_QPA_PLATFORM is set when the host has no display; the environment is unchanged otherwise.
  */
 void phd_headless_qt(void);
 
