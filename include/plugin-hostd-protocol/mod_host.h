@@ -23,8 +23,8 @@
 ************************************************************************************************************************
 */
 
-/** @file mod-host.h
- * @brief The declarations of mod-host.h.
+/** @file mod_host.h
+ * @brief The declarations of mod_host.h.
  *
  * The forms of mod-host's commands, as protocol_add_command takes them: \%i takes a whole number, \%f a number, \%s
  * any word, and a last "..." any more words. What each command does and answers is in doc/protocol.md. The library
@@ -33,8 +33,8 @@
  * nowhere, a host that serves them registers them.
  */
 
-#ifndef  MOD_HOST_H
-#define  MOD_HOST_H
+#ifndef  PLUGIN_HOSTD_PROTOCOL_MOD_HOST_H
+#define  PLUGIN_HOSTD_PROTOCOL_MOD_HOST_H
 
 
 /*

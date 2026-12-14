@@ -42,8 +42,9 @@ sudo dnf install nodejs-plugin-hostd-protocol     # Fedora
 sudo apt install nodejs-plugin-hostd-protocol     # Debian
 ```
 
-The headers keep the names and the API of `libmod-host-protocol` (`protocol.h`, `socket.h`, `host-dispatch.h`, ...),
-so a program built against `mod-host-protocol` changes only the package name it asks pkg-config for.
+The headers keep the API of `libmod-host-protocol` under `<plugin-hostd-protocol/...>` (its `protocol.h` is `commands.h`,
+`host-dispatch.h` is `dispatch.h`, `socket.h` stays `socket.h`, ...), so a program built against `mod-host-protocol`
+changes its include lines and the package name it asks pkg-config for.
 
 ## Documentation
 

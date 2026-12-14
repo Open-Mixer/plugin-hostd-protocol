@@ -8,8 +8,8 @@
 #include <string.h>
 #include <unistd.h>
 
-#include "../include/utils.h"
-#include "../include/protocol.h"
+#include <plugin-hostd-protocol/utils.h>
+#include <plugin-hostd-protocol/commands.h>
 
 #define FUZZ_MAX_INPUT 8192
 

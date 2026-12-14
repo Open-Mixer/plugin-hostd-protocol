@@ -40,7 +40,7 @@ RULES = (
 )
 # the owner's own: the codec and its generator, where the grammar is implemented once
 OWNER_FILES = {
-    "include/plugin-hostd/protocol.h", "clients/typescript/codec/src/identity.ts",
+    "include/plugin-hostd-protocol/surface.h", "clients/typescript/codec/src/identity.ts",
     "clients/python/plugin_hostd_protocol/__init__.py", "tools/identity-gen.py", "tools/identity-ratchet.py",
 }
 

@@ -3,16 +3,16 @@
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 #
 # mod-host's protocol, written out as JSON for readers that are not C: the command and feedback
-# templates of mod-host.h, the protocol_parse() refusals of protocol.h and the reply codes of
-# host-errors.h, read from the headers this daemon compiles against (the include directory given,
+# templates of mod_host.h, the protocol_parse() refusals of commands.h and the reply codes of
+# errors.h, read from the headers this daemon compiles against (the include directory given,
 # which the Makefile takes from pkg-config mod-host-protocol or MOD_HOST_DIR/src).
 #
-#   tools/mod-host-json.py <include dir>      prints protocol/mod-host.json
+#   tools/mod-host-json.py <include dir>      prints protocol/mod-host.json (the dir holds mod_host.h, commands.h, errors.h)
 import json
 import re
 import sys
 
-HEADERS = ["mod-host.h", "protocol.h", "host-errors.h"]
+HEADERS = ["mod_host.h", "commands.h", "errors.h"]
 
 
 def fail(msg):
@@ -38,21 +38,29 @@ def template(name, value):
 
 
 def commands(text):
+    """the command and feedback templates of mod_host.h
+
+    PRE: none.
+    POST: (commands, feedback), each a non-empty list of templates; a header without them fails by name."""
     start = text.find("Protocol commands definition")
     cut = text.find("Feedback messages definition")
     if start < 0 or cut < start:
-        fail('mod-host.h has no "Protocol commands" block followed by a "Feedback messages" block')
+        fail('mod_host.h has no "Protocol commands" block followed by a "Feedback messages" block')
     cmds = [template(n, v) for n, v in string_defines(text[start:cut])]
     if not cmds:
-        fail("mod-host.h declares no command template")
+        fail("mod_host.h declares no command template")
     return cmds, [template(n, v) for n, v in string_defines(text[cut:])]
 
 
 def protocol_errors(text):
+    """the protocol_parse() refusals of commands.h, each code with its message
+
+    PRE: none.
+    POST: a non-empty list of codes; a header that declares none fails by name."""
     messages = [(n, v) for n, v in string_defines(text) if n.startswith("MESSAGE_")]
     codes = re.findall(r"^#define\s+PROTOCOL_([A-Z][A-Z0-9_]*)\s+\((-\d+)\)", text, re.M)
     if not codes:
-        fail("protocol.h declares no PROTOCOL_* code")
+        fail("commands.h declares no PROTOCOL_* code")
     out = []
     for suffix, code in codes:
         hit = [v for n, v in messages if n == f"MESSAGE_{suffix}" or n.endswith(f"_{suffix}")]
@@ -63,16 +71,20 @@ def protocol_errors(text):
 
 
 def host_errors(text):
+    """the reply codes of errors.h's enum, each with its value
+
+    PRE: none.
+    POST: the members in order with their values; a header without the enum fails by name."""
     m = re.search(r"enum\s*\{([\s\S]*?)\};", text)
     if not m:
-        fail("host-errors.h has no enum")
+        fail("errors.h has no enum")
     values = {}
     out = []
     for raw in re.sub(r"/\*[\s\S]*?\*/|//[^\n]*", "", m.group(1)).split(","):
         e = re.fullmatch(r"\s*([A-Z][A-Z0-9_]*)\s*=\s*(-?\d+|[A-Z][A-Z0-9_]*)\s*", raw)
         if not e:
             if raw.strip():
-                fail(f'host-errors.h member "{raw.strip()}" has no value')
+                fail(f'errors.h member "{raw.strip()}" has no value')
             continue
         name, v = e.groups()
         if re.fullmatch(r"-?\d+", v):
@@ -80,7 +92,7 @@ def host_errors(text):
         elif v in values:
             value = values[v]
         else:
-            fail(f"host-errors.h {name} names {v}, not declared above it")
+            fail(f"errors.h {name} names {v}, not declared above it")
         values[name] = value
         out.append({"name": name, "value": value})
     return out
@@ -91,15 +103,19 @@ def line(obj):
 
 
 def main():
+    """prints protocol/mod-host.json from mod_host.h, commands.h and errors.h of the include directory given
+
+    PRE: none (a missing argument exits with the usage).
+    POST: the JSON document on stdout."""
     if len(sys.argv) != 2 or not sys.argv[1]:
         sys.exit("usage: tools/mod-host-json.py <include dir> (make: no -I in the mod-host protocol flags; set MOD_HOST_INCLUDE)")
     read = lambda f: open(f"{sys.argv[1]}/{f}", encoding="utf-8").read()
-    cmds, feedback = commands(read("mod-host.h"))
+    cmds, feedback = commands(read("mod_host.h"))
     sections = [
         ("commands", cmds),
         ("feedback", feedback),
-        ("protocol_errors", protocol_errors(read("protocol.h"))),
-        ("host_errors", host_errors(read("host-errors.h"))),
+        ("protocol_errors", protocol_errors(read("commands.h"))),
+        ("host_errors", host_errors(read("errors.h"))),
     ]
     out = ["{", '  "protocol": "mod-host",', '  "version": 1,', f'  "headers": {line(HEADERS)},']
     for i, (key, rows) in enumerate(sections):

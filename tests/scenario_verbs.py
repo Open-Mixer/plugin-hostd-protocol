@@ -28,7 +28,7 @@ def exercised(path):
 
 
 def table():
-    h = open(os.path.join(ROOT, "include", "plugin-hostd", "protocol.h"), encoding="utf-8").read()
+    h = open(os.path.join(ROOT, "include", "plugin-hostd-protocol", "surface.h"), encoding="utf-8").read()
     i = h.index("#define PHD_HOST_VERBS(X)")
     return set(re.findall(r'X\("([a-z_]+)"', h[i:h.index("\n\n", i)]))
 

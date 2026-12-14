@@ -34,15 +34,15 @@
  * The phd_* inline functions keep no state of their own.
  */
 
-#ifndef PLUGIN_HOSTD_PROTOCOL_H
-#define PLUGIN_HOSTD_PROTOCOL_H
+#ifndef PLUGIN_HOSTD_PROTOCOL_SURFACE_H
+#define PLUGIN_HOSTD_PROTOCOL_SURFACE_H
 
 #include <limits.h>
 #include <stdlib.h>
 #include <string.h>
 
-#include "plugin_hostd_protocol_host_verbs.h"
-#include "plugin_hostd_protocol_vocabulary.h"
+#include <plugin-hostd-protocol/verbs.h>
+#include <plugin-hostd-protocol/vocabulary.h>
 
 /** @brief the version of the protocol this header declares
  *
@@ -1443,7 +1443,7 @@ static inline int phd_clap_address_plain(const char *address, char *out, size_t 
 #define PHD_PRESET_FORMAT_2   "org.openmixer.preset/2"
 /** @brief the protocol's ceiling on a user-preset file, in bytes: a reader refuses a longer one. A daemon may hold a stricter
  * limit of its own and must assert at build time that it is at most this one (ruled 2026-11-23 on #70: omx-clap-core keeps
- * 3 MiB with a static assert against this, Open-Mixer/omx-clap-core#182) */
+ * 3 MiB with a static assert against this, Open-Mixer/omx-clap#182) */
 #define PHD_PRESET_FILE_MAX   (64 * 1024 * 1024)
 /** @brief the parameters on one remote page */
 #define PHD_REMOTE_PAGE_SLOTS 8
@@ -1507,7 +1507,7 @@ static inline int phd_clap_address_plain(const char *address, char *out, size_t 
 /* END GENERATED PHD_PARAM_SCALES */
 
 /* what the ledger keeps of a verb: nothing; the latest one per instance; or the latest one per instance and first argument
- * (replace-keyed, ruling of 2026-11-14 on omx-clap-core#15: a property is the daemon's state, so a respawned worker gets
+ * (replace-keyed, ruling of 2026-11-14 on omx-clap#15: a property is the daemon's state, so a respawned worker gets
  * back every symbol it was given, each the latest set of it, in the order they were first set). Replayed after the add. */
 /** @brief the word of the show_external_ui verb
  *
@@ -2565,7 +2565,7 @@ static inline int phd_is_note_verb(const char *verb)
 
 /* ---------------------------------------------------------------- settings */
 
-#include <plugin-hostd/search_paths.h>
+#include <plugin-hostd-protocol/search_paths.h>
 
 /** @brief the default of the mod_host setting */
 #define PHD_DEFAULT_MOD_HOST          "mod-host"

@@ -6,14 +6,14 @@
 # and every line the feedback port carries, each once, with where it comes from (its origin), its argument types, its
 # reply and its refusals. It is merged from the declarations this tree holds and checks, and from nothing else:
 #
-#   protocol/mod-host.json        mod-host's commands and feedback, written from include/mod-host.h (check-generated)
-#   protocol/plugin-hostd.json    what include/plugin-hostd/protocol.h declares (check-generated)
+#   protocol/mod-host.json        mod-host's commands and feedback, written from include/plugin-hostd-protocol/mod_host.h (check-generated)
+#   protocol/plugin-hostd.json    what include/plugin-hostd-protocol/surface.h declares (check-generated)
 #   contract.d/plugin-hostd-protocol       the domain plugin-hostd-protocol: the verbs plugin-hostd adds, the protocol's own (hello),
 #                                 the verbs omx-clap-host shares with plugin-hostd and the ones it adds, and the
 #                                 extensions hello grants, as omx-contract declares them (check-rendered)
-#   include/plugin-hostd/plugin_hostd_protocol_vocabulary.h   the numbers of the domain host's HOST_REPLY_CODES, as
+#   include/plugin-hostd-protocol/vocabulary.h   the numbers of the domain host's HOST_REPLY_CODES, as
 #                                 omx-contract renders them
-#   include/socket.h              SOCKET_MSG_MAX_SIZE, the constant message_max
+#   include/plugin-hostd-protocol/socket.h              SOCKET_MSG_MAX_SIZE, the constant message_max
 #
 # A word of ours never shadows or changes a mod-host word. A verb of another origin that has a mod-host word either
 # extends mod-host's command (takes mod-host's arguments, in its types, as its own first arguments, and more only where
@@ -34,8 +34,8 @@ import protocol_words  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = "protocol/plugin-hostd-protocol.json"
-VOCAB_H = "include/plugin-hostd/plugin_hostd_protocol_vocabulary.h"
-SOCKET_H = "include/socket.h"
+VOCAB_H = "include/plugin-hostd-protocol/vocabulary.h"
+SOCKET_H = "include/plugin-hostd-protocol/socket.h"
 # the items of the verbs omx-clap-host adds to mod-host's protocol: the ones plugin-hostd answers too, and its own
 SHARED_ITEMS = ["PLUGIN_HOSTD_PROTOCOL_SHARED_VERBS", "PLUGIN_HOSTD_PROTOCOL_CLAP_HOST_VERBS"]
 
@@ -62,8 +62,11 @@ def load(rel):
 
 
 def message_max():
-    """the longest message a peer reads, SOCKET_MSG_MAX_SIZE of include/socket.h, as a constant of the table: a client
-    reads its cap here and keeps no copy"""
+    """the longest message a peer reads, SOCKET_MSG_MAX_SIZE of include/plugin-hostd-protocol/socket.h, as a constant of the table: a client
+    reads its cap here and keeps no copy
+
+    PRE: none.
+    POST: the constant's row; a socket.h without SOCKET_MSG_MAX_SIZE of the form (a * b * c) fails by name."""
     m = re.search(r"#define SOCKET_MSG_MAX_SIZE\s+\((\d+) \* (\d+) \* (\d+)\)", read(SOCKET_H))
     if not m:
         fail(f"{SOCKET_H}: no SOCKET_MSG_MAX_SIZE of the form (a * b * c)")
@@ -98,6 +101,10 @@ def parse_format(fmt, where):
 
 
 def table():
+    """the one verb table, merged from mod-host.json, plugin-hostd.json, the rendered headers and the domain
+
+    PRE: none.
+    POST: the table as a dict; a word of ours that changes a mod-host word fails by name."""
     mod = load("protocol/mod-host.json")
     phd = load("protocol/plugin-hostd.json")
     verbs = protocol_words.items()
@@ -146,7 +153,7 @@ def table():
     commands = {}
     for c in mod["commands"]:
         commands[c["verb"]] = {
-            "verb": c["verb"], "origin": "mod-host", "declared": f"include/mod-host.h {c['name']}",
+            "verb": c["verb"], "origin": "mod-host", "declared": f"include/plugin-hostd-protocol/mod_host.h {c['name']}",
             "forms": [{"args": [TYPES[a] for a in c["args"]], "tail": c["optional_tail"], "origin": "mod-host"}],
             "reply": None, "codes": [], "sent_by": "controller", "extended_by": [],
         }

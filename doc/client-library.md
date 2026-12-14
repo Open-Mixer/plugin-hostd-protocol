@@ -46,7 +46,7 @@ granted.
 3. Three quoting rules: the console's encoder refuses whitespace, plugin-qualify quotes, Zynthian quotes and doubles
    backslashes. The grammar's `quoted` now reads `\\` as one backslash (#88), as the tokenizer does, so Zynthian's
    spelling is the grammar's; a writer that does not double a backslash writes a word that may never close.
-4. The 16 MiB cap is a C macro in `include/socket.h`; the JSON's `line_max` (4096) is the initial buffer.
+4. The 16 MiB cap is a C macro in `include/plugin-hostd-protocol/socket.h`; the JSON's `line_max` (4096) is the initial buffer.
 5. The tokenizer (`src/utils.c`) reads `""` inside a quoted word as a quote; the grammar has no such form.
 6. Fakes exist apart: plugin-hostd's `fake-host`, Zynthian's `tests/fake_plugin_hostd.py`, two in the console.
 

@@ -4,7 +4,7 @@
 # The probe output is format 2.1: 2.0 (#172) changed the cost unit to nsPerSample, a changed code, so the major went to 2;
 # 2.1 adds the step word `reactivate` and its fromRate (a crash on reactivation is named by the step it died in), and the
 # step word `state-restore` with the outcome `probe.state-lost` (a state that does not come back is named by its step), new
-# codes, so the minor. The readers (plugin-qualify, plugin-db-qualification, the catalog) read format 2 only,
+# codes, so the minor. The readers (plugin-qualify, plugin-qualification-db, the catalog) read format 2 only,
 # so a header that says 1.x, or a 2.x the readers were not cut for, is a release they cannot read. protocol.h's
 # PHD_PROBE_FORMAT_MAJOR and PHD_PROBE_FORMAT_MINOR are held to 2 and 1 here; moving either is a deliberate change of
 # this test and of the readers together. The check proves it sees a major and a minor moved before it trusts the tree.
@@ -13,7 +13,7 @@
 import os, re, sys
 
 ROOT = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-HEADER = os.path.join(ROOT, "include/plugin-hostd/protocol.h")
+HEADER = os.path.join(ROOT, "include/plugin-hostd-protocol/surface.h")
 WANT = (2, 1)
 
 

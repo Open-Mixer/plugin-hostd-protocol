@@ -1,7 +1,7 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Checks `make install` the way a consumer meets it: the library, its soname link and development link, the headers,
-# the scenario corpus, the declared protocol (plugin-hostd/protocol.h and the headers it includes, the verb table, the
+# the scenario corpus, the declared protocol (plugin-hostd-protocol/surface.h and the headers it includes, the verb table, the
 # grammar and the JSON documents) and plugin-hostd-protocol.pc, installed with no source tree in reach. A program built from
 # `pkg-config --cflags --libs plugin-hostd-protocol` alone must compile against every header, link and run; the
 # framing (mod-audio/mod-host#113), command-table (mod-audio/mod-host#116) and bind-address checks run against the
@@ -40,25 +40,17 @@ libs=$(pkg-config --libs $name)
     && [ -f "$prefix/share/$name/codec-fixtures.json" ] || fail "the codecfixtures variable does not name the installed fixtures"
 [ "$(pkg-config --variable=protocoldoc $name)" = "$prefix/share/$name/protocol.md" ] || fail "the protocoldoc variable is wrong"
 
-# every installed header stands alone, and every header the build lists is installed
-for h in host-backend.h host-dispatch.h host-errors.h mod-host.h host-scenario.h protocol.h socket.h utils.h; do
-    [ -f "$prefix/include/$name/$h" ] || fail "$h is not installed"
+# every installed header stands alone under plugin-hostd-protocol/, and every header the build lists is installed: the
+# library's and the declared protocol's (surface.h and the headers it includes); a consumer of surface.h reads a verb,
+# a reply code and the table of what each host owes each verb
+for h in backend.h dispatch.h errors.h mod_host.h scenario.h commands.h socket.h utils.h \
+         surface.h search_paths.h probe_codes.h pin_codes.h estimate_codes.h verbs.h vocabulary.h; do
+    [ -f "$prefix/include/$name/$h" ] || fail "$name/$h is not installed"
 done
 for h in "$prefix/include/$name"/*.h; do
-    printf '#include <%s>\nint main(void) { return 0; }\n' "$(basename "$h")" > "$work/one.c"
+    printf '#include <%s/%s>\nint main(void) { return 0; }\n' "$name" "$(basename "$h")" > "$work/one.c"
     # shellcheck disable=SC2086
-    $CC -std=gnu99 -Wall -Wextra -Werror $cflags -fsyntax-only "$work/one.c" || fail "$(basename "$h") does not compile alone"
-done
-
-# the declared protocol: each header stands alone under plugin-hostd/, the files the .pc names are the installed ones,
-# and a consumer of protocol.h reads a verb, a reply code and the table of what each host owes each verb
-for h in protocol.h search_paths.h plugin_hostd_protocol_host_verbs.h plugin_hostd_protocol_vocabulary.h; do
-    [ -f "$prefix/include/$name/plugin-hostd/$h" ] || fail "plugin-hostd/$h is not installed"
-done
-for h in "$prefix/include/$name"/plugin-hostd/*.h; do
-    printf '#include <plugin-hostd/%s>\nint main(void) { return 0; }\n' "$(basename "$h")" > "$work/one.c"
-    # shellcheck disable=SC2086
-    $CC -std=c99 -Wall -Wextra -Werror $cflags -fsyntax-only "$work/one.c" || fail "plugin-hostd/$(basename "$h") does not compile alone"
+    $CC -std=gnu99 -Wall -Wextra -Werror $cflags -fsyntax-only "$work/one.c" || fail "$name/$(basename "$h") does not compile alone"
 done
 [ "$(pkg-config --variable=protocoldir $name)" = "$prefix/share/$name" ] || fail "the protocoldir variable is wrong"
 for v in table:plugin-hostd-protocol.json grammar:plugin-hostd-protocol.abnf protocoljson:plugin-hostd.json \
@@ -75,7 +67,7 @@ for f in shapes/*.schema.json; do
 done
 [ "$(find "$prefix/share/$name/shapes" -type f | wc -l)" = "$(find shapes -type f | wc -l)" ] || fail "shapesdir holds a file shapes/ does not"
 cat > "$work/declared.c" <<'C'
-#include <plugin-hostd/protocol.h>
+#include <plugin-hostd-protocol/surface.h>
 #include <stdio.h>
 int main(void)
 {
@@ -87,14 +79,14 @@ int main(void)
 }
 C
 # shellcheck disable=SC2086
-$CC -std=c99 -Wall -Wextra -Werror $cflags -o "$work/declared" "$work/declared.c" || fail "a consumer of plugin-hostd/protocol.h does not build"
-"$work/declared" >/dev/null || fail "a consumer of plugin-hostd/protocol.h does not read the declared chain verb"
+$CC -std=c99 -Wall -Wextra -Werror $cflags -o "$work/declared" "$work/declared.c" || fail "a consumer of plugin-hostd-protocol/surface.h does not build"
+"$work/declared" >/dev/null || fail "a consumer of plugin-hostd-protocol/surface.h does not read the declared chain verb"
 
 # a consumer built from pkg-config alone links the library and runs from it
 cat > "$work/consumer.c" <<'C'
-#include <socket.h>
-#include <protocol.h>
-#include <host-dispatch.h>
+#include <plugin-hostd-protocol/socket.h>
+#include <plugin-hostd-protocol/commands.h>
+#include <plugin-hostd-protocol/dispatch.h>
 #include <stdio.h>
 #include <string.h>
 static void quit(proto_t *proto) { protocol_response_int(0, proto); }

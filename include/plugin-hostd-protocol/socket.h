@@ -27,8 +27,8 @@
  * @brief The declarations of socket.h.
  */
 
-#ifndef SOCKET_H
-#define SOCKET_H
+#ifndef PLUGIN_HOSTD_PROTOCOL_SOCKET_H
+#define PLUGIN_HOSTD_PROTOCOL_SOCKET_H
 
 /*
 ************************************************************************************************************************
@@ -36,7 +36,7 @@
 ************************************************************************************************************************
 */
 
-#include "utils.h"       // just for get the msg_t struct
+#include <plugin-hostd-protocol/utils.h>       // just for get the msg_t struct
 
 
 /*
