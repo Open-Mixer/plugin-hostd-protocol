@@ -24,7 +24,7 @@
 #include <plugin-hostd-protocol/errors.h>
 #include <plugin-hostd-protocol/mod_host.h>
 #include <plugin-hostd-protocol/surface.h>
-#include <plugin-hostd-protocol/verbs.h>
+#include <plugin-hostd-protocol/host_verbs.h>
 #include <plugin-hostd-protocol/vocabulary.h>
 
 /* mod-host's remove of every instance */

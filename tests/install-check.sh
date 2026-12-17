@@ -44,7 +44,7 @@ libs=$(pkg-config --libs $name)
 # library's and the declared protocol's (surface.h and the headers it includes); a consumer of surface.h reads a verb,
 # a reply code and the table of what each host owes each verb
 for h in backend.h dispatch.h errors.h mod_host.h scenario.h commands.h socket.h utils.h \
-         surface.h search_paths.h probe_codes.h pin_codes.h estimate_codes.h verbs.h vocabulary.h; do
+         surface.h search_paths.h probe_codes.h pin_codes.h estimate_codes.h host_verbs.h vocabulary.h; do
     [ -f "$prefix/include/$name/$h" ] || fail "$name/$h is not installed"
 done
 for h in "$prefix/include/$name"/*.h; do

@@ -55,7 +55,7 @@ GRAMMAR = "grammar/plugin-hostd-protocol.abnf"
 MOD_HOST_PAGE = "doc/mod-host-commands.md"
 SCHEMAS = ["protocol/plugin-hostd.schema.json"]
 VOCAB_H = "include/plugin-hostd-protocol/vocabulary.h"
-SHARED_H = "include/plugin-hostd-protocol/verbs.h"
+SHARED_H = "include/plugin-hostd-protocol/host_verbs.h"
 # the items of the verbs omx-clap-host adds to mod-host's protocol: the ones plugin-hostd answers too, and its own
 SHARED_ITEMS = ["PLUGIN_HOSTD_PROTOCOL_SHARED_VERBS", "PLUGIN_HOSTD_PROTOCOL_CLAP_HOST_VERBS"]
 EVIDENCE = "doc/mod-ui-verbs.tsv"

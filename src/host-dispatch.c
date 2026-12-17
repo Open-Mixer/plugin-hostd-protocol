@@ -43,7 +43,7 @@
 #include "session.h"
 #include <plugin-hostd-protocol/socket.h>
 // the bulk verbs, declared with the protocol's own (contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json)
-#include <plugin-hostd-protocol/verbs.h>
+#include <plugin-hostd-protocol/host_verbs.h>
 #include <plugin-hostd-protocol/surface.h>
 
 

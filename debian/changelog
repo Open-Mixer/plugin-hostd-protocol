@@ -3,7 +3,7 @@ plugin-hostd-protocol (0.24.0) unstable; urgency=medium
   * The naming standard: every header is installed under
     include/plugin-hostd-protocol/ (backend.h, dispatch.h, errors.h,
     scenario.h, mod_host.h, commands.h, socket.h, utils.h, surface.h,
-    verbs.h, vocabulary.h and the codes headers), each guarded by its path,
+    host_verbs.h, vocabulary.h and the codes headers), each guarded by its path,
     and the .pc's Cflags are -I${includedir}: an incompatible change, every
     consumer changes its include lines.
 

@@ -44,7 +44,7 @@
 #include <plugin-hostd-protocol/socket.h>
 #include <plugin-hostd-protocol/utils.h>
 // the declared verbs and what each host owes them (contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json)
-#include <plugin-hostd-protocol/verbs.h>
+#include <plugin-hostd-protocol/host_verbs.h>
 
 
 /*

@@ -41,7 +41,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <plugin-hostd-protocol/verbs.h>
+#include <plugin-hostd-protocol/host_verbs.h>
 #include <plugin-hostd-protocol/vocabulary.h>
 
 /** @brief the version of the protocol this header declares

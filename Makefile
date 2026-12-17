@@ -54,7 +54,7 @@ HEADERS = include/plugin-hostd-protocol/backend.h include/plugin-hostd-protocol/
 # (#163: the pin words are this tree's domain pin); installed under
 # <includedir>/plugin-hostd-protocol/, so a consumer includes <plugin-hostd-protocol/surface.h> with this package's
 # Cflags. src/protocol.c reads the protocol version, hello's line and the extensions hello grants from them.
-RENDERED = include/plugin-hostd-protocol/verbs.h include/plugin-hostd-protocol/vocabulary.h
+RENDERED = include/plugin-hostd-protocol/host_verbs.h include/plugin-hostd-protocol/vocabulary.h
 # the probe domain's codes header (the render of the items of contract.d/probe marked x-c-codes), committed
 PROBE_CODES = include/plugin-hostd-protocol/probe_codes.h
 # the pin domain's codes header, the same way

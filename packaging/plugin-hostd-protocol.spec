@@ -304,7 +304,7 @@ shows the English source sentence.
 * Mon Dec 14 2026 Pau Aliagas <linuxnow@gmail.com> - 0.24.0-1
 - The naming standard: every header is installed under
   include/plugin-hostd-protocol/ (backend.h, dispatch.h, errors.h, scenario.h,
-  mod_host.h, commands.h, socket.h, utils.h, surface.h, verbs.h, vocabulary.h
+  mod_host.h, commands.h, socket.h, utils.h, surface.h, host_verbs.h, vocabulary.h
   and the codes headers), each guarded by its path, and the .pc's Cflags are
   -I${includedir}: an incompatible change, every consumer changes its include
   lines.
