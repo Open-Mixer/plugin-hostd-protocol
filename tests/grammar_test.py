@@ -235,24 +235,24 @@ if error_answers == 0:
     fail("the golden transcript holds no refusal with its error word")
 
 # ---- the curve verbs' words (core.abnf, curve-binding) ----
-# the role and shape words are omx-dsp's: the grammar's alternatives, the words omx_curve.h holds, one for one; a
-# unit is a word, and every id of omx-dsp's CURVE_UNITS (OMX_CURVE_UNIT_WORDS, omx_curve.h: the PARAM_UNITS ids) is one
-def header_words(table_name, header="omx_curve.h"):
+# the role and shape words are omx-dsp's: the grammar's alternatives, the words omx-dsp/curve.h holds, one for one; a
+# unit is a word, and every id of omx-dsp's CURVE_UNITS (OMX_CURVE_UNIT_WORDS, omx-dsp/curve.h: the PARAM_UNITS ids) is one
+def header_words(table_name, header="curve.h"):
     import subprocess
     try:
         flags = subprocess.run(["pkg-config", "--cflags-only-I", "omx-dsp"], capture_output=True, text=True,
                                check=True).stdout.split()
     except (OSError, subprocess.CalledProcessError):
-        fail("no omx-dsp for pkg-config: the curve words cannot be held to %s" % header)
+        fail("no omx-dsp for pkg-config: the curve words cannot be held to omx-dsp/%s" % header)
         return []
     for d in [f[2:] for f in flags] + ["/usr/include"]:
-        h = os.path.join(d, "omxdsp", header)
+        h = os.path.join(d, "omx-dsp", header)
         if os.path.exists(h):
             text = open(h, encoding="utf-8").read()
             m = re.search(table_name + r"\[[A-Z_]+\] = \{([^}]*)\}", text)
             if m:
                 return re.findall(r'"([^"]*)"', m.group(1))
-    fail(f"{header} declares no {table_name}")
+    fail(f"omx-dsp/{header} declares no {table_name}")
     return []
 
 
@@ -264,10 +264,10 @@ def grammar_words(rule):
 for rule, table_name in (("curve-role", "OMX_CURVE_ROLE_WORDS"), ("curve-shape", "OMX_CURVE_SHAPE_WORDS")):
     have, want = grammar_words(rule), header_words(table_name)
     if sorted(have) != sorted(want) or not want:
-        fail(f"{rule} is {have}, omx_curve.h's {table_name} is {want}")
+        fail(f"{rule} is {have}, omx-dsp/curve.h's {table_name} is {want}")
 units = header_words("OMX_CURVE_UNIT_WORDS")
 if not units:
-    fail("omx_curve.h's OMX_CURVE_UNIT_WORDS holds no unit")
+    fail("omx-dsp/curve.h's OMX_CURVE_UNIT_WORDS holds no unit")
 for unit in units:
     if not parses("curve-unit", unit):
         fail(f"curve-unit refuses {unit!r}, an id of omx-dsp's OMX_CURVE_UNIT_WORDS")
