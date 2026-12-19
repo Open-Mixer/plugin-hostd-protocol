@@ -1,5 +1,5 @@
 Name: plugin-hostd-protocol
-Version: 0.24.0
+Version: 0.24.1
 Release:        %{?omx_build}%{!?omx_build:1}%{?dist}
 License: GPL-3.0-or-later
 Summary: The plugin-hostd protocol library, a superset of mod-host's text protocol
@@ -301,6 +301,9 @@ shows the English source sentence.
 # END langpacks
 
 %changelog
+* Fri Dec 18 2026 Pau Aliagas <linuxnow@gmail.com> - 0.24.1-1
+- Release of the wave merged on devel.
+
 * Mon Dec 14 2026 Pau Aliagas <linuxnow@gmail.com> - 0.24.0-1
 - The naming standard: every header is installed under
   include/plugin-hostd-protocol/ (backend.h, dispatch.h, errors.h, scenario.h,
