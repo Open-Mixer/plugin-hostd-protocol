@@ -50,7 +50,7 @@ curve_bind 3 0 transfer_curve dynamics threshold=$PARAM:dB ratio=$PARAM:ratio =>
 @curve_bind curve_bind 3 0 transfer_curve dynamics threshold=no_such_symbol:dB => resp -103
 @curve_bind curve_bind 3 0 transfer_curve reverb threshold=$PARAM:dB => resp -536
 @curve_bind curve_bind 3 0 transfer_curve dynamics threshold=$PARAM:Hz => resp -538
-@curve_bind curve_bind 3 0 transfer_curve dynamics threshold=$PARAM:dB@bell => resp -902
+@curve_bind curve_bind 3 0 transfer_curve dynamics threshold=$PARAM:dB@peaking => resp -902
 @curve_bind curve_bind 3 0 clear => resp 0
 @curve_bind curve_points 3 0 3 => resp -537
 

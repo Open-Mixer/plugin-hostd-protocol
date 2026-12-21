@@ -603,7 +603,14 @@ CURVE_VERBS = ("curve_bind", "curve_points")
 
 
 def curves(w):
-    """the curve verbs, from the table and their declaration"""
+    """the curve verbs, from the table and their declaration
+
+    PRE: w a callable writing one line of doc/protocol.md.
+    POST: the Curves section is written through w, its shape words omx-dsp's CURVE_SHAPES spelling; fail() when
+    the table does not hold both curve verbs.
+    """
+    if not callable(w):
+        raise SystemExit("protocol-doc: curves needs a line writer")
     own = VERBS["PLUGIN_HOSTD_PROTOCOL_LIBRARY_VERBS"]["verbs"]
     rows = [c for c in TABLE["commands"] if c["verb"] in CURVE_VERBS]
     if len(rows) != len(CURVE_VERBS):
@@ -631,16 +638,16 @@ def curves(w):
     w("")
     w("A term is `<role>[.<index>]=<symbol>[:<unit>][@<shape>|<shape>...]`: the role word and the band's index as the "
       "description gives them, the parameter's symbol (a host's own control starts with `:`), the unit token, and the "
-      "shapes (`off`, `bell`, `lowshelf`, `highshelf`, `highpass`, `lowpass`, `notch`, or `-` for a choice value with "
+      "shapes (`off`, `peaking`, `lowShelf`, `highShelf`, `highpass`, `lowpass`, `notch`, or `-` for a choice value with "
       "no closed form). The words are omx-dsp's `CURVE_ROLES`, `CURVE_UNITS` and `CURVE_SHAPES`; the grammar spells "
       "them as `curve-term`; since omx-dsp 0.32 there are 37 roles, the delay's and the reverb's among them, and a "
       "display of the `time_response` kind. A reply carries at most omx-dsp's `CURVE_POINTS_MAX` points, 256, an EQ's three anchors "
       "a drawn band among them, so a caller asks for 256 less three times the drawn bands at most.")
     w("")
     w("```")
-    w("> curve_bind 3 0 eq_response eq band_freq.0=f_0:Hz band_gain.0=g_0:coef band_q.0=w_0:oct band_type.0=ft_0@off|bell|lowshelf|highshelf")
+    w("> curve_bind 3 0 eq_response eq band_freq.0=f_0:Hz band_gain.0=g_0:coef band_q.0=w_0:oct band_type.0=ft_0@off|peaking|lowShelf|highShelf")
     w("< resp 0")
-    w("> curve_bind 3 0 eq_response eq band_freq.1=f_1:Hz band_gain.1=g_1:coef band_q.1=w_1:oct band_type.1=ft_1@off|bell|lowshelf|highshelf")
+    w("> curve_bind 3 0 eq_response eq band_freq.1=f_1:Hz band_gain.1=g_1:coef band_q.1=w_1:oct band_type.1=ft_1@off|peaking|lowShelf|highShelf")
     w("< resp 0")
     w("> curve_points 3 0 128")
     w("< resp 0 134 - 20.00,0.00 20.54,0.00 ...")
