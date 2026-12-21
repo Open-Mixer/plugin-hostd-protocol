@@ -184,6 +184,7 @@ make test-node-installed PREFIX=%{_prefix}
 %{_datadir}/plugin-hostd-protocol/plugin-hostd.schema.json
 %{_datadir}/plugin-hostd-protocol/shapes/
 %{_datadir}/plugin-hostd-protocol/protocol-gen.c
+%{_datadir}/plugin-hostd-protocol/surface_names.h
 %{_datadir}/plugin-hostd-protocol/codec-fixtures.json
 %{_datadir}/plugin-hostd-protocol/identity-ratchet.py
 %{_datadir}/plugin-hostd-protocol/search-paths-ratchet.py

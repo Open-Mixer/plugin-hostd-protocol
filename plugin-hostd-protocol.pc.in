@@ -29,7 +29,8 @@ protocoljson=${protocoldir}/plugin-hostd.json
 protocolschema=${protocoldir}/plugin-hostd.schema.json
 modhostjson=${protocoldir}/mod-host.json
 # the source of the generator of protocoljson: a consumer that checks its own pages against a changed copy of the
-# headers builds it against that copy (cc -I<copy> <omx-contract cflags> protocol-gen.c; protocol-gen json)
+# headers builds it against that copy (cc -I<copy> <omx-contract cflags> protocol-gen.c; protocol-gen json), with
+# surface_names.h beside it: the names its surface section writes, each as the compiler expands it
 protocolgen=${protocoldir}/protocol-gen.c
 # the reply shapes (doc/reply-shapes.md): a JSON Schema 2020-12 document per reply the table types, shapes/reply_<verb>.schema.json,
 # for a reader that validates a parsed reply; the types of them are the npm package @openmixer/plugin-hostd-protocol

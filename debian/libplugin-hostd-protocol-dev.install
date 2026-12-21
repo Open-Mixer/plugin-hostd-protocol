@@ -7,6 +7,7 @@ usr/share/plugin-hostd-protocol/protocol.md
 usr/share/plugin-hostd-protocol/plugin-hostd.schema.json
 usr/share/plugin-hostd-protocol/shapes
 usr/share/plugin-hostd-protocol/protocol-gen.c
+usr/share/plugin-hostd-protocol/surface_names.h
 usr/share/plugin-hostd-protocol/codec-fixtures.json
 usr/share/plugin-hostd-protocol/identity-ratchet.py
 usr/share/plugin-hostd-protocol/search-paths-ratchet.py
