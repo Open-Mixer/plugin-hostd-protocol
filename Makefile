@@ -61,7 +61,12 @@ PROBE_CODES = include/plugin-hostd-protocol/probe_codes.h
 PIN_CODES = include/plugin-hostd-protocol/pin_codes.h
 # the estimate domain's codes header (the insert verdict's words), the same way
 ESTIMATE_CODES = include/plugin-hostd-protocol/estimate_codes.h
-PROTOCOL_HEADERS = include/plugin-hostd-protocol/surface.h include/plugin-hostd-protocol/search_paths.h $(PROBE_CODES) $(PIN_CODES) $(ESTIMATE_CODES) $(RENDERED)
+# the resource hint carriers, rendered from the resource domain (contract.d/resource) by omx-contract's
+# `render --package plugin-hostd-protocol` (W12 D2): the CLAP draft header, and the LV2 properties
+# installed in this package's datadir; omx-contract carried both until the domain moved here
+RESOURCE_HINTS = include/plugin-hostd-protocol/resource_hints.h
+HINTS_TTL = lv2/omx-resource-hints.ttl
+PROTOCOL_HEADERS = include/plugin-hostd-protocol/surface.h include/plugin-hostd-protocol/search_paths.h $(PROBE_CODES) $(PIN_CODES) $(ESTIMATE_CODES) $(RESOURCE_HINTS) $(RENDERED)
 
 PC_LIBDIR = $(patsubst $(PREFIX)/%,$${prefix}/%,$(LIBDIR))
 PC_INCLUDEDIR = $(patsubst $(PREFIX)/%,$${prefix}/%,$(INCLUDEDIR))
@@ -112,6 +117,7 @@ install: $(LIB_FILE)
 	install -m 644 $(PROTOCOL_HEADERS) $(DESTDIR)$(INCLUDEDIR)/$(NAME)/
 	install -m 644 protocol/plugin-hostd-protocol.json $(DESTDIR)$(DATADIR)/$(NAME)/plugin-hostd-protocol.json
 	install -m 644 grammar/plugin-hostd-protocol.abnf $(DESTDIR)$(DATADIR)/$(NAME)/plugin-hostd-protocol.abnf
+	install -m 644 $(HINTS_TTL) $(DESTDIR)$(DATADIR)/$(NAME)/omx-resource-hints.ttl
 	install -m 644 protocol/plugin-hostd.json $(DESTDIR)$(DATADIR)/$(NAME)/plugin-hostd.json
 	install -m 644 protocol/plugin-hostd.schema.json $(DESTDIR)$(DATADIR)/$(NAME)/plugin-hostd.schema.json
 	install -d $(DESTDIR)$(DATADIR)/$(NAME)/shapes
@@ -950,7 +956,9 @@ test-protocol-domain:
 # tree's contract.d first, then the contract directories render-verbs reads (OMX_CONTRACT_PATH, then the installed
 # one): the domain plugin-hostd-protocol names HOST_REPLY_CODES and HOSTING_VERB_HOSTS, which this tree's domains host and
 # hosting-verb declare, so the read needs no other package's domain (#67); the installed omx-contract is read less the
-# files whose items a domain here now declares (CONTRACT_SHADOW, W12)
+# files whose items a domain here now declares (CONTRACT_SHADOW, W12). The same read renders the resource hint carriers
+# for this package, which owns the resource domain (W12 D2): $(RESOURCE_HINTS) and $(HINTS_TTL); it needs omx-contract's
+# W12 tool (render --target lv2 --package), older tools refuse it
 DOMAIN_RENDERS = pin estimate probe
 .PHONY: render-domains check-domain-renders test-domain-renders
 render-domains check-domain-renders:
@@ -959,6 +967,10 @@ render-domains check-domain-renders:
 	for p in $(DOMAIN_RENDERS); do \
 	  OMX_CONTRACT_PATH=$(abspath contract.d)$(if $(wildcard $(CONTRACTDIR)),:$$tmp/shadow)$(if $(OMX_CONTRACT_PATH),:$(OMX_CONTRACT_PATH))$(if $(wildcard $(CONTRACTDIR)),:$(CONTRACTDIR)) \
 	    $(OMX_CONTRACT) render --target c --package $$p --installed --out include $(if $(filter check-domain-renders,$@),--check); \
+	done; \
+	for t in c:include lv2:$(dir $(HINTS_TTL)); do \
+	  OMX_CONTRACT_PATH=$(abspath contract.d)$(if $(wildcard $(CONTRACTDIR)),:$$tmp/shadow)$(if $(OMX_CONTRACT_PATH),:$(OMX_CONTRACT_PATH))$(if $(wildcard $(CONTRACTDIR)),:$(CONTRACTDIR)) \
+	    $(OMX_CONTRACT) render --target $${t%%:*} --package $(NAME) --installed --out $${t#*:} $(if $(filter check-domain-renders,$@),--check); \
 	done
 
 # check-domain-renders resolves the domain plugin-hostd-protocol's HOST_REPLY_CODES in this tree's domain host, with or

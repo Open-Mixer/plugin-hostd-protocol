@@ -171,6 +171,8 @@ make test-node-installed PREFIX=%{_prefix}
 %dir %{_datadir}/plugin-hostd-protocol
 %{_datadir}/plugin-hostd-protocol/plugin-hostd-protocol.json
 %{_datadir}/plugin-hostd-protocol/plugin-hostd-protocol.abnf
+# the LV2 properties of the resource hints, rendered from the resource domain (W12; omx-contract shipped them until then)
+%{_datadir}/plugin-hostd-protocol/omx-resource-hints.ttl
 %{_datadir}/plugin-hostd-protocol/plugin-hostd.json
 %{_datadir}/plugin-hostd-protocol/mod-host.json
 
