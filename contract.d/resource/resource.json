@@ -1,0 +1,310 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openmixer.org/contract/resource",
+  "x-omx-contract": "0.23",
+  "info": {
+    "title": "The resources a host plans a plugin for, and the hints a plugin declares about its own",
+    "version": "0.1.0",
+    "x-owner": "plugin-hostd-protocol",
+    "x-stability": "experimental"
+  },
+  "components": {
+    "schemas": {
+      "RESOURCE_KINDS": {
+        "description": "Every resource a host plans a plugin for: each measured per machine class, judged per host profile, and unknown, never a pass, when it has no figure.",
+        "x-since": "0.1.0",
+        "oneOf": [
+          {
+            "const": "cpu",
+            "title": "cpu",
+            "description": "The cost per sample at a rate and quantum, its percentile and its tail (plugin-qualification#115).",
+            "x-code": 0,
+            "x-text": "The cost per sample at a rate and quantum, its percentile and its tail."
+          },
+          {
+            "const": "memory",
+            "title": "memory",
+            "description": "The footprint per instance and its growth over a soak (plugin-qualification#114).",
+            "x-code": 1,
+            "x-text": "The footprint per instance and its growth over a soak."
+          },
+          {
+            "const": "scratch-memory",
+            "title": "scratchMemory",
+            "description": "The memory a plugin asks of its host for its process call.",
+            "x-code": 2,
+            "x-text": "The memory a plugin asks of its host for its process call."
+          },
+          {
+            "const": "latency",
+            "title": "latency",
+            "description": "The frames a plugin delays its output by, per rate and quantum.",
+            "x-code": 3,
+            "x-text": "The frames a plugin delays its output by, per rate and quantum."
+          },
+          {
+            "const": "tail",
+            "title": "tail",
+            "description": "How long a plugin keeps sounding once its input goes silent.",
+            "x-code": 4,
+            "x-text": "How long a plugin keeps sounding once its input goes silent."
+          },
+          {
+            "const": "voices",
+            "title": "voices",
+            "description": "The notes an instrument plays at once.",
+            "x-code": 5,
+            "x-text": "The notes an instrument plays at once."
+          },
+          {
+            "const": "startup",
+            "title": "startup",
+            "description": "The wall time of instantiate, activate and the first block.",
+            "x-code": 6,
+            "x-text": "The wall time of instantiate, activate and the first block."
+          },
+          {
+            "const": "threads",
+            "title": "threads",
+            "description": "The threads a plugin starts and their scheduling class, or the host thread pool it asks for.",
+            "x-code": 7,
+            "x-text": "The threads a plugin starts and their scheduling class, or the host thread pool it asks for."
+          },
+          {
+            "const": "worker",
+            "title": "worker",
+            "description": "The work a plugin hands to a non-real-time thread of the host.",
+            "x-code": 8,
+            "x-text": "The work a plugin hands to a non-real-time thread of the host."
+          },
+          {
+            "const": "block-length",
+            "title": "blockLength",
+            "description": "The block lengths a plugin accepts.",
+            "x-code": 9,
+            "x-text": "The block lengths a plugin accepts."
+          },
+          {
+            "const": "open-files",
+            "title": "openFiles",
+            "description": "The file descriptors a plugin holds after activate, and their growth.",
+            "x-code": 10,
+            "x-text": "The file descriptors a plugin holds after activate, and their growth."
+          },
+          {
+            "const": "disk-io",
+            "title": "diskIo",
+            "description": "The bytes a plugin reads at load and while it processes.",
+            "x-code": 11,
+            "x-text": "The bytes a plugin reads at load and while it processes."
+          },
+          {
+            "const": "network",
+            "title": "network",
+            "description": "Any socket a plugin opens.",
+            "x-code": 12,
+            "x-text": "Any socket a plugin opens."
+          },
+          {
+            "const": "state",
+            "title": "state",
+            "description": "The size of a plugin's saved state, its save and restore time, and its round trip.",
+            "x-code": 13,
+            "x-text": "The size of a plugin's saved state, its save and restore time, and its round trip."
+          }
+        ],
+        "x-kind": "words",
+        "x-file": "resource-profile.json"
+      },
+      "RESOURCE_UNITS": {
+        "description": "The units a resource figure is given in; an LV2 unit's name where LV2 has one.",
+        "x-since": "0.1.0",
+        "oneOf": [
+          {
+            "const": "nsPerSample",
+            "title": "nsPerSample",
+            "description": "Nanoseconds per sample.",
+            "x-code": 0,
+            "x-text": "Nanoseconds per sample."
+          },
+          {
+            "const": "frames",
+            "title": "frames",
+            "description": "A count of audio frames.",
+            "x-code": 1,
+            "x-text": "A count of audio frames."
+          },
+          {
+            "const": "ms",
+            "title": "ms",
+            "description": "Milliseconds.",
+            "x-code": 2,
+            "x-text": "Milliseconds."
+          },
+          {
+            "const": "us",
+            "title": "us",
+            "description": "Microseconds.",
+            "x-code": 3,
+            "x-text": "Microseconds."
+          },
+          {
+            "const": "s",
+            "title": "s",
+            "description": "Seconds.",
+            "x-code": 4,
+            "x-text": "Seconds."
+          },
+          {
+            "const": "bytes",
+            "title": "bytes",
+            "description": "Bytes.",
+            "x-code": 5,
+            "x-text": "Bytes."
+          },
+          {
+            "const": "count",
+            "title": "plainCount",
+            "description": "A plain count, with no unit.",
+            "x-code": 6,
+            "x-text": "A plain count, with no unit."
+          },
+          {
+            "const": "ratio",
+            "title": "ratio",
+            "description": "A ratio, with no unit.",
+            "x-code": 7,
+            "x-text": "A ratio, with no unit."
+          },
+          {
+            "const": "flag",
+            "title": "flag",
+            "description": "A yes or a no: one when the plugin does the thing, zero when it does not.",
+            "x-code": 8,
+            "x-text": "A yes or a no: one when the plugin does the thing, zero when it does not."
+          }
+        ],
+        "x-kind": "words",
+        "x-file": "resource-profile.json"
+      },
+      "RESOURCE_BASES": {
+        "description": "How a resource figure was known: what the plugin declares, what a run measured, or a count the caller gave the probe.",
+        "x-since": "0.1.0",
+        "oneOf": [
+          {
+            "const": "declared",
+            "title": "declared",
+            "description": "What the plugin declares about itself.",
+            "x-code": 0,
+            "x-text": "What the plugin declares about itself."
+          },
+          {
+            "const": "measured",
+            "title": "measured",
+            "description": "What a run measured.",
+            "x-code": 1,
+            "x-text": "What a run measured."
+          },
+          {
+            "const": "probe",
+            "title": "probe",
+            "description": "A count the caller gave the probe.",
+            "x-code": 2,
+            "x-text": "A count the caller gave the probe."
+          }
+        ],
+        "x-kind": "words",
+        "x-file": "resource-profile.json"
+      },
+      "RESOURCE_HINTS": {
+        "description": "What a plugin declares about its own footprint, in openmixer's own hints: each a claim plugin-qualify measures and checks, carried by the extension below, as the CLAP draft and as LV2 properties. A hint a plugin does not state is unknown, never zero.",
+        "x-since": "0.1.0",
+        "x-groups": "RESOURCE_KINDS",
+        "x-units": "RESOURCE_UNITS",
+        "x-bases": "RESOURCE_BASES",
+        "x-extension": {
+          "clap": "org.openmixer.resource-hints.draft/0",
+          "clapFactory": "org.openmixer.resource-hints-factory.draft/0",
+          "lv2": {
+            "prefix": "omxres",
+            "namespace": "https://www.openmixer.org/ns/resource-hints#"
+          }
+        },
+        "oneOf": [
+          {
+            "const": "footprint-at-rest",
+            "title": "footprintAtRest",
+            "description": "The memory one instance holds at rest, once activated and idle, with no note playing.",
+            "x-code": 0,
+            "x-text": "The memory one instance holds at rest, once activated and idle, with no note playing.",
+            "x-group": "memory",
+            "x-figure-unit": "bytes",
+            "x-basis": "declared"
+          },
+          {
+            "const": "footprint-per-voice",
+            "title": "footprintPerVoice",
+            "description": "The memory each voice adds while it plays, for an instrument.",
+            "x-code": 1,
+            "x-text": "The memory each voice adds while it plays, for an instrument.",
+            "x-group": "memory",
+            "x-figure-unit": "bytes",
+            "x-basis": "declared"
+          },
+          {
+            "const": "shared-load",
+            "title": "sharedLoad",
+            "description": "The one-time load every instance of the plugin shares, counted once however many are instantiated.",
+            "x-code": 2,
+            "x-text": "The one-time load every instance of the plugin shares, counted once however many are instantiated.",
+            "x-group": "memory",
+            "x-figure-unit": "bytes",
+            "x-basis": "declared"
+          },
+          {
+            "const": "threads-spawned",
+            "title": "threadsSpawned",
+            "description": "The threads the plugin starts itself, apart from any it asks the host pool for.",
+            "x-code": 3,
+            "x-text": "The threads the plugin starts itself, apart from any it asks the host pool for.",
+            "x-group": "threads",
+            "x-figure-unit": "count",
+            "x-basis": "declared"
+          },
+          {
+            "const": "streams-from-disk",
+            "title": "streamsFromDisk",
+            "description": "Whether the plugin reads from disk while it processes.",
+            "x-code": 4,
+            "x-text": "Whether the plugin reads from disk while it processes.",
+            "x-group": "disk-io",
+            "x-figure-unit": "flag",
+            "x-basis": "declared"
+          },
+          {
+            "const": "opens-sockets",
+            "title": "opensSockets",
+            "description": "Whether the plugin opens any socket.",
+            "x-code": 5,
+            "x-text": "Whether the plugin opens any socket.",
+            "x-group": "network",
+            "x-figure-unit": "flag",
+            "x-basis": "declared"
+          },
+          {
+            "const": "activate-time",
+            "title": "activateTime",
+            "description": "The wall time of activate and the first block the plugin expects.",
+            "x-code": 6,
+            "x-text": "The wall time of activate and the first block the plugin expects.",
+            "x-group": "startup",
+            "x-figure-unit": "ms",
+            "x-basis": "declared"
+          }
+        ],
+        "x-kind": "words",
+        "x-file": "resource-profile.json"
+      }
+    }
+  }
+}

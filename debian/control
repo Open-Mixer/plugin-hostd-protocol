@@ -101,7 +101,8 @@ Description: plugin-hostd protocol, its verbs in omx-contract's contract directo
  The domain plugin-hostd-protocol, the verbs and reply codes
  plugin-hostd adds to mod-host's protocol, in omx-contract's contract directory,
  under /usr/share/omx-contract/contract.d/plugin-hostd-protocol, beside its
- domains probe, pin and estimate.
+ domains probe, pin, estimate and resource (the resources a host plans a
+ plugin for and the hints a plugin declares).
  .
  Its documentation is on openmixer.org.
 
