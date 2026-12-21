@@ -1,0 +1,294 @@
+{
+  "$schema": "../schema/omx-contract.schema.json",
+  "RESOURCE_KINDS": {
+    "kind": "words",
+    "since": "2.18.0",
+    "doc": "Every resource a host plans a plugin for: each measured per machine class, judged per host profile, and unknown, never a pass, when it has no figure.",
+    "words": {
+      "cpu": {
+        "word": "cpu",
+        "doc": "The cost per sample at a rate and quantum, its percentile and its tail (plugin-qualification#115).",
+        "text": {
+          "en": "The cost per sample at a rate and quantum, its percentile and its tail."
+        }
+      },
+      "memory": {
+        "word": "memory",
+        "doc": "The footprint per instance and its growth over a soak (plugin-qualification#114).",
+        "text": {
+          "en": "The footprint per instance and its growth over a soak."
+        }
+      },
+      "scratchMemory": {
+        "word": "scratch-memory",
+        "doc": "The memory a plugin asks of its host for its process call.",
+        "text": {
+          "en": "The memory a plugin asks of its host for its process call."
+        }
+      },
+      "latency": {
+        "word": "latency",
+        "doc": "The frames a plugin delays its output by, per rate and quantum.",
+        "text": {
+          "en": "The frames a plugin delays its output by, per rate and quantum."
+        }
+      },
+      "tail": {
+        "word": "tail",
+        "doc": "How long a plugin keeps sounding once its input goes silent.",
+        "text": {
+          "en": "How long a plugin keeps sounding once its input goes silent."
+        }
+      },
+      "voices": {
+        "word": "voices",
+        "doc": "The notes an instrument plays at once.",
+        "text": {
+          "en": "The notes an instrument plays at once."
+        }
+      },
+      "startup": {
+        "word": "startup",
+        "doc": "The wall time of instantiate, activate and the first block.",
+        "text": {
+          "en": "The wall time of instantiate, activate and the first block."
+        }
+      },
+      "threads": {
+        "word": "threads",
+        "doc": "The threads a plugin starts and their scheduling class, or the host thread pool it asks for.",
+        "text": {
+          "en": "The threads a plugin starts and their scheduling class, or the host thread pool it asks for."
+        }
+      },
+      "worker": {
+        "word": "worker",
+        "doc": "The work a plugin hands to a non-real-time thread of the host.",
+        "text": {
+          "en": "The work a plugin hands to a non-real-time thread of the host."
+        }
+      },
+      "blockLength": {
+        "word": "block-length",
+        "doc": "The block lengths a plugin accepts.",
+        "text": {
+          "en": "The block lengths a plugin accepts."
+        }
+      },
+      "openFiles": {
+        "word": "open-files",
+        "doc": "The file descriptors a plugin holds after activate, and their growth.",
+        "text": {
+          "en": "The file descriptors a plugin holds after activate, and their growth."
+        }
+      },
+      "diskIo": {
+        "word": "disk-io",
+        "doc": "The bytes a plugin reads at load and while it processes.",
+        "text": {
+          "en": "The bytes a plugin reads at load and while it processes."
+        }
+      },
+      "network": {
+        "word": "network",
+        "doc": "Any socket a plugin opens.",
+        "text": {
+          "en": "Any socket a plugin opens."
+        }
+      },
+      "state": {
+        "word": "state",
+        "doc": "The size of a plugin's saved state, its save and restore time, and its round trip.",
+        "text": {
+          "en": "The size of a plugin's saved state, its save and restore time, and its round trip."
+        }
+      }
+    }
+  },
+  "RESOURCE_UNITS": {
+    "kind": "words",
+    "since": "2.18.0",
+    "doc": "The units a resource figure is given in; an LV2 unit's name where LV2 has one.",
+    "words": {
+      "nsPerSample": {
+        "word": "nsPerSample",
+        "doc": "Nanoseconds per sample.",
+        "text": {
+          "en": "Nanoseconds per sample."
+        }
+      },
+      "frames": {
+        "word": "frames",
+        "doc": "A count of audio frames.",
+        "text": {
+          "en": "A count of audio frames."
+        }
+      },
+      "ms": {
+        "word": "ms",
+        "doc": "Milliseconds.",
+        "text": {
+          "en": "Milliseconds."
+        }
+      },
+      "us": {
+        "word": "us",
+        "doc": "Microseconds.",
+        "text": {
+          "en": "Microseconds."
+        }
+      },
+      "s": {
+        "word": "s",
+        "doc": "Seconds.",
+        "text": {
+          "en": "Seconds."
+        }
+      },
+      "bytes": {
+        "word": "bytes",
+        "doc": "Bytes.",
+        "text": {
+          "en": "Bytes."
+        }
+      },
+      "plainCount": {
+        "word": "count",
+        "doc": "A plain count, with no unit.",
+        "text": {
+          "en": "A plain count, with no unit."
+        }
+      },
+      "ratio": {
+        "word": "ratio",
+        "doc": "A ratio, with no unit.",
+        "text": {
+          "en": "A ratio, with no unit."
+        }
+      },
+      "flag": {
+        "word": "flag",
+        "doc": "A yes or a no: one when the plugin does the thing, zero when it does not.",
+        "text": {
+          "en": "A yes or a no: one when the plugin does the thing, zero when it does not."
+        }
+      }
+    }
+  },
+  "RESOURCE_BASES": {
+    "kind": "words",
+    "since": "2.18.0",
+    "doc": "How a resource figure was known: what the plugin declares, what a run measured, or a count the caller gave the probe.",
+    "words": {
+      "declared": {
+        "word": "declared",
+        "doc": "What the plugin declares about itself.",
+        "text": {
+          "en": "What the plugin declares about itself."
+        }
+      },
+      "measured": {
+        "word": "measured",
+        "doc": "What a run measured.",
+        "text": {
+          "en": "What a run measured."
+        }
+      },
+      "probe": {
+        "word": "probe",
+        "doc": "A count the caller gave the probe.",
+        "text": {
+          "en": "A count the caller gave the probe."
+        }
+      }
+    }
+  },
+  "RESOURCE_HINTS": {
+    "kind": "words",
+    "since": "3.1.0",
+    "doc": "What a plugin declares about its own footprint, in openmixer's own hints: each a claim plugin-qualify measures and checks, carried by the extension below, as the CLAP draft and as LV2 properties. A hint a plugin does not state is unknown, never zero.",
+    "groups": "RESOURCE_KINDS",
+    "units": "RESOURCE_UNITS",
+    "bases": "RESOURCE_BASES",
+    "extension": {
+      "clap": "org.openmixer.resource-hints.draft/0",
+      "clapFactory": "org.openmixer.resource-hints-factory.draft/0",
+      "lv2": {
+        "prefix": "omxres",
+        "namespace": "https://www.openmixer.org/ns/resource-hints#"
+      }
+    },
+    "words": {
+      "footprintAtRest": {
+        "word": "footprint-at-rest",
+        "group": "memory",
+        "figureUnit": "bytes",
+        "basis": "declared",
+        "doc": "The memory one instance holds at rest, once activated and idle, with no note playing.",
+        "text": {
+          "en": "The memory one instance holds at rest, once activated and idle, with no note playing."
+        }
+      },
+      "footprintPerVoice": {
+        "word": "footprint-per-voice",
+        "group": "memory",
+        "figureUnit": "bytes",
+        "basis": "declared",
+        "doc": "The memory each voice adds while it plays, for an instrument.",
+        "text": {
+          "en": "The memory each voice adds while it plays, for an instrument."
+        }
+      },
+      "sharedLoad": {
+        "word": "shared-load",
+        "group": "memory",
+        "figureUnit": "bytes",
+        "basis": "declared",
+        "doc": "The one-time load every instance of the plugin shares, counted once however many are instantiated.",
+        "text": {
+          "en": "The one-time load every instance of the plugin shares, counted once however many are instantiated."
+        }
+      },
+      "threadsSpawned": {
+        "word": "threads-spawned",
+        "group": "threads",
+        "figureUnit": "count",
+        "basis": "declared",
+        "doc": "The threads the plugin starts itself, apart from any it asks the host pool for.",
+        "text": {
+          "en": "The threads the plugin starts itself, apart from any it asks the host pool for."
+        }
+      },
+      "streamsFromDisk": {
+        "word": "streams-from-disk",
+        "group": "disk-io",
+        "figureUnit": "flag",
+        "basis": "declared",
+        "doc": "Whether the plugin reads from disk while it processes.",
+        "text": {
+          "en": "Whether the plugin reads from disk while it processes."
+        }
+      },
+      "opensSockets": {
+        "word": "opens-sockets",
+        "group": "network",
+        "figureUnit": "flag",
+        "basis": "declared",
+        "doc": "Whether the plugin opens any socket.",
+        "text": {
+          "en": "Whether the plugin opens any socket."
+        }
+      },
+      "activateTime": {
+        "word": "activate-time",
+        "group": "startup",
+        "figureUnit": "ms",
+        "basis": "declared",
+        "doc": "The wall time of activate and the first block the plugin expects.",
+        "text": {
+          "en": "The wall time of activate and the first block the plugin expects."
+        }
+      }
+    }
+  }
+}
