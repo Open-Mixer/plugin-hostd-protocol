@@ -12,6 +12,10 @@ codecfixtures=${datadir}/plugin-hostd-protocol/codec-fixtures.json
 # the ratchet that refuses a plugin's key urn:clap:<id> or address clap:<path>#<id> built or read by hand outside this
 # package's codec (python3 <identityratchet> <tree>): every repository that names a plugin runs it, with no allow-list
 identityratchet=${datadir}/plugin-hostd-protocol/identity-ratchet.py
+# the ratchet that refuses a second list of the default plugin search paths (two or more folders of SEARCH_PATHS_LV2 or
+# SEARCH_PATHS_CLAP in one file) outside the domain search-paths (python3 <searchpathsratchet> [--skip <part>]... <tree>):
+# every repository that reads the lists runs it over its own tree; it reads the installed domain
+searchpathsratchet=${datadir}/plugin-hostd-protocol/search-paths-ratchet.py
 # the commands, replies and error codes (doc/protocol.md)
 protocoldoc=${datadir}/plugin-hostd-protocol/protocol.md
 # the declared protocol: the one verb table, the grammar of a line (ABNF), what plugin-hostd-protocol/surface.h declares as JSON

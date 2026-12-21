@@ -120,6 +120,7 @@ install: $(LIB_FILE)
 	install -m 644 tools/protocol-gen.c $(DESTDIR)$(DATADIR)/$(NAME)/protocol-gen.c
 	install -m 644 clients/fixtures/codec.json $(DESTDIR)$(DATADIR)/$(NAME)/codec-fixtures.json
 	install -m 755 tools/identity-ratchet.py $(DESTDIR)$(DATADIR)/$(NAME)/identity-ratchet.py
+	install -m 755 tools/search-paths-ratchet.py $(DESTDIR)$(DATADIR)/$(NAME)/search-paths-ratchet.py
 	sed -e 's,@PREFIX@,$(PREFIX),' -e 's,@LIBDIR@,$(PC_LIBDIR),' -e 's,@INCLUDEDIR@,$(PC_INCLUDEDIR),' \
 	    -e 's,@DATADIR@,$(PC_DATADIR),' -e 's,@VERSION@,$(VERSION),' $(NAME).pc.in > $(DESTDIR)$(LIBDIR)/pkgconfig/$(NAME).pc
 	chmod 644 $(DESTDIR)$(LIBDIR)/pkgconfig/$(NAME).pc
@@ -565,6 +566,13 @@ test-search-paths:
 	python3 tests/search_paths_test.py
 	python3 tools/search-paths-ratchet.py --self-test
 	python3 tools/search-paths-ratchet.py $(SEARCH_PATHS_SKIP) .
+	# installed, outside this tree, it reads the domain OMX_CONTRACT_PATH holds (the consumers' run): its self-test there,
+	# and a domain that is not there refused rather than read as no list
+	@rm -rf build/sp-ratchet && mkdir -p build/sp-ratchet/share build/sp-ratchet/contract
+	cp tools/search-paths-ratchet.py build/sp-ratchet/share/
+	cp -r contract.d/search-paths build/sp-ratchet/contract/
+	OMX_CONTRACT_PATH=/nowhere:$(abspath build/sp-ratchet/contract) python3 build/sp-ratchet/share/search-paths-ratchet.py --self-test
+	! python3 build/sp-ratchet/share/search-paths-ratchet.py --domain build/sp-ratchet/nowhere.json . 2>/dev/null
 
 # the property verbs in the daemon's tables and the grammar (omx-clap#15)
 test-property-rows:

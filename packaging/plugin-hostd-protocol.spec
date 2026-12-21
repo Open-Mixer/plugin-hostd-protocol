@@ -186,6 +186,7 @@ make test-node-installed PREFIX=%{_prefix}
 %{_datadir}/plugin-hostd-protocol/protocol-gen.c
 %{_datadir}/plugin-hostd-protocol/codec-fixtures.json
 %{_datadir}/plugin-hostd-protocol/identity-ratchet.py
+%{_datadir}/plugin-hostd-protocol/search-paths-ratchet.py
 
 %files -n python3-plugin-hostd-client
 %license COPYING
