@@ -647,7 +647,8 @@ install-contract:
 # the resource profile, W12), staged at $$tmp/shadow ahead of the installed directory,
 # so a read of the whole directory finds one home per item while the served omx-contract still carries its copy. Empty,
 # and so the installed package itself, once omx-contract has dropped them.
-CONTRACT_SHADOW = mx=$$(python3 tools/moving-in.py $(CONTRACTDIR) contract.d); mkdir -p $$tmp/shadow; \
+CONTRACT_SHADOW = mkdir -p $$tmp/shadow; mx=; \
+	if [ -d $(CONTRACTDIR)/omx-contract ]; then mx=$$(python3 tools/moving-in.py $(CONTRACTDIR) contract.d); fi; \
 	if [ -n "$$mx" ]; then echo "$@: the served omx-contract's $$(echo $$mx) left out: their items are this package's"; \
 	  sh $(INSTALL_CONTRACT_DIR) -x MANIFEST.json $$(for f in $$mx; do printf -- '-x %s ' "$$f"; done) omx-contract \
 	    "$$($(PKG_CONFIG) --modversion omx-contract)" $(CONTRACTDIR)/omx-contract $$tmp/shadow data >/dev/null; fi
@@ -948,13 +949,15 @@ test-protocol-domain:
 # render-domains writes them, check-domain-renders holds them byte for byte (check-generated runs it). They read this
 # tree's contract.d first, then the contract directories render-verbs reads (OMX_CONTRACT_PATH, then the installed
 # one): the domain plugin-hostd-protocol names HOST_REPLY_CODES and HOSTING_VERB_HOSTS, which this tree's domains host and
-# hosting-verb declare, so the read needs no other package's domain (#67)
+# hosting-verb declare, so the read needs no other package's domain (#67); the installed omx-contract is read less the
+# files whose items a domain here now declares (CONTRACT_SHADOW, W12)
 DOMAIN_RENDERS = pin estimate probe
 .PHONY: render-domains check-domain-renders test-domain-renders
 render-domains check-domain-renders:
 	@command -v $(OMX_CONTRACT) >/dev/null || { echo "$@: no $(OMX_CONTRACT) command: install omx-contract" >&2; exit 1; }
-	@set -e; for p in $(DOMAIN_RENDERS); do \
-	  OMX_CONTRACT_PATH=$(abspath contract.d)$(if $(OMX_CONTRACT_PATH),:$(OMX_CONTRACT_PATH))$(if $(wildcard $(CONTRACTDIR)),:$(CONTRACTDIR)) \
+	@set -e; tmp=$$(mktemp -d); trap 'rm -rf $$tmp' EXIT; $(if $(wildcard $(CONTRACTDIR)),$(CONTRACT_SHADOW);) \
+	for p in $(DOMAIN_RENDERS); do \
+	  OMX_CONTRACT_PATH=$(abspath contract.d)$(if $(wildcard $(CONTRACTDIR)),:$$tmp/shadow)$(if $(OMX_CONTRACT_PATH),:$(OMX_CONTRACT_PATH))$(if $(wildcard $(CONTRACTDIR)),:$(CONTRACTDIR)) \
 	    $(OMX_CONTRACT) render --target c --package $$p --installed --out include $(if $(filter check-domain-renders,$@),--check); \
 	done
 
