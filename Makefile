@@ -643,24 +643,36 @@ install-contract:
 	install -d $(DESTDIR)$(DATADIR)/$(NAME)/catalogs
 	install -m 644 catalogs/*.json $(DESTDIR)$(DATADIR)/$(NAME)/catalogs/
 
+# The installed omx-contract package less the files whose every item a domain here now declares (tools/moving-in.py:
+# the resource profile, W12), staged at $$tmp/shadow ahead of the installed directory,
+# so a read of the whole directory finds one home per item while the served omx-contract still carries its copy. Empty,
+# and so the installed package itself, once omx-contract has dropped them.
+CONTRACT_SHADOW = mx=$$(python3 tools/moving-in.py $(CONTRACTDIR) contract.d); mkdir -p $$tmp/shadow; \
+	if [ -n "$$mx" ]; then echo "$@: the served omx-contract's $$(echo $$mx) left out: their items are this package's"; \
+	  sh $(INSTALL_CONTRACT_DIR) -x MANIFEST.json $$(for f in $$mx; do printf -- '-x %s ' "$$f"; done) omx-contract \
+	    "$$($(PKG_CONFIG) --modversion omx-contract)" $(CONTRACTDIR)/omx-contract $$tmp/shadow data >/dev/null; fi
+CONTRACT_READ_PATH = $$tmp$(CONTRACTDIR):$$tmp/shadow$(if $(OMX_CONTRACT_PATH),:$(OMX_CONTRACT_PATH)):$(CONTRACTDIR)
+
 # the staged package validates together with the installed contract directory; an absent omx-contract is red
 check-contract-dir:
 	@command -v $(OMX_CONTRACT) >/dev/null || { echo "$@: no $(OMX_CONTRACT) command: install omx-contract" >&2; exit 1; }
 	@set -e; tmp=$$(mktemp -d); trap 'rm -rf $$tmp' EXIT; \
-	$(MAKE) --no-print-directory install-contract DESTDIR=$$tmp >/dev/null; \
-	OMX_CONTRACT_PATH=$$tmp$(CONTRACTDIR)$(if $(OMX_CONTRACT_PATH),:$(OMX_CONTRACT_PATH)):$(CONTRACTDIR) $(OMX_CONTRACT) validate --installed --catalogs catalogs
+	$(MAKE) --no-print-directory install-contract DESTDIR=$$tmp >/dev/null; $(CONTRACT_SHADOW); \
+	OMX_CONTRACT_PATH=$(CONTRACT_READ_PATH) $(OMX_CONTRACT) validate --installed --catalogs catalogs
 
 # the catalogs through omx-contract's release gate (translate --check, 3.16.0): every listed language has its catalog,
 # no key is missing and no entry is stale. The contract is staged as check-contract-dir stages it (#15). The words are the domain plugin-hostd-protocol (V16), named
 # after the package that owns it, so the --package translate keeps the items of is the domain (ruling V16, 2026-11-23).
 # The domains host and hosting-verb carry their own catalogs (contract.d/<domain>/catalogs, installed with each), held the
-# same way; hosting-verb's came from omx-clap-core's catalogs/ with the item (ruling R5), word for word.
+# same way; hosting-verb's came from omx-clap-core's catalogs/ with the item (ruling R5), word for word, and resource's
+# from omx-contract's catalogs/ with its items (W12), read beside the served omx-contract less its copy (CONTRACT_SHADOW).
 check-catalogs:
 	@set -e; tmp=$$(mktemp -d); trap 'rm -rf $$tmp' EXIT; \
-	$(MAKE) --no-print-directory install-contract DESTDIR=$$tmp >/dev/null; \
-	OMX_CONTRACT_PATH=$$tmp$(CONTRACTDIR)$(if $(OMX_CONTRACT_PATH),:$(OMX_CONTRACT_PATH)):$(CONTRACTDIR) $(OMX_CONTRACT) translate --check --installed --catalogs catalogs --package plugin-hostd-protocol; \
-	OMX_CONTRACT_PATH=$$tmp$(CONTRACTDIR)$(if $(OMX_CONTRACT_PATH),:$(OMX_CONTRACT_PATH)):$(CONTRACTDIR) $(OMX_CONTRACT) translate --check --installed --catalogs contract.d/host/catalogs --package host; \
-	OMX_CONTRACT_PATH=$$tmp$(CONTRACTDIR)$(if $(OMX_CONTRACT_PATH),:$(OMX_CONTRACT_PATH)):$(CONTRACTDIR) $(OMX_CONTRACT) translate --check --installed --catalogs contract.d/hosting-verb/catalogs --package hosting-verb
+	$(MAKE) --no-print-directory install-contract DESTDIR=$$tmp >/dev/null; $(CONTRACT_SHADOW); \
+	OMX_CONTRACT_PATH=$(CONTRACT_READ_PATH) $(OMX_CONTRACT) translate --check --installed --catalogs catalogs --package plugin-hostd-protocol; \
+	OMX_CONTRACT_PATH=$(CONTRACT_READ_PATH) $(OMX_CONTRACT) translate --check --installed --catalogs contract.d/host/catalogs --package host; \
+	OMX_CONTRACT_PATH=$(CONTRACT_READ_PATH) $(OMX_CONTRACT) translate --check --installed --catalogs contract.d/hosting-verb/catalogs --package hosting-verb; \
+	OMX_CONTRACT_PATH=$(CONTRACT_READ_PATH) $(OMX_CONTRACT) translate --check --installed --catalogs contract.d/resource/catalogs --package resource
 
 # a served contract package that changes the render turns main red when it is served: ci.yml's schedule (#27)
 test-served-render-ci:
