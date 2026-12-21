@@ -32,6 +32,7 @@ def own_items(tree):
         if os.path.isfile(doc):
             with open(doc, encoding='utf-8') as f:
                 names.update(json.load(f).get('components', {}).get('schemas', {}))
+    assert all(isinstance(n, str) for n in names), "POST: item names are strings"
     return names
 
 
@@ -57,7 +58,9 @@ def moving_in(contractdir, tree):
             items = [k for k in doc if not k.startswith('$') and k != 'render'] if isinstance(doc, dict) else []
             if items and all(k in mine for k in items):
                 out.append(os.path.relpath(path, pkg))
-    return sorted(out)
+    out.sort()
+    assert 'MANIFEST.json' not in out and not any(os.path.isabs(r) for r in out), "POST: package-relative data files: %s" % out
+    return out
 
 
 if __name__ == '__main__':
