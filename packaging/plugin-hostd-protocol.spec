@@ -1,5 +1,5 @@
 Name: plugin-hostd-protocol
-Version: 0.25.0
+Version: 0.26.0
 Release:        %{?omx_build}%{!?omx_build:1}%{?dist}
 License: GPL-3.0-or-later
 Summary: The plugin-hostd protocol library, a superset of mod-host's text protocol
@@ -306,6 +306,13 @@ shows the English source sentence.
 # END langpacks
 
 %changelog
+* Tue Dec 22 2026 Pau Aliagas <linuxnow@gmail.com> - 0.26.0-1
+- The resource profile's domain, resource, with its catalogs, and its
+  renders: <plugin-hostd-protocol/resource_hints.h> and omx-resource-
+  hints.ttl.
+- The curve verbs' shape words are omx-dsp's camelCase spelling, lowShelf
+  and highShelf.
+
 * Tue Dec 22 2026 Pau Aliagas <linuxnow@gmail.com> - 0.25.0-1
 - The protocol JSON gains the section surface: every define and table of
   surface.h with the value the compiler gives it, and the words of
