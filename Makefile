@@ -348,7 +348,7 @@ tests/hello_test: tests/hello_test.c tests/test-client.h $(SRC) $(HEADERS) $(PRO
 # the curve verbs (tests/curve_test.c): curve_points is omx_curve_points over the values the instance holds, a binding
 # kept, replaced, started again and dropped with its instance, each refusal by its code
 CURVE_PORT ?= 15596
-# the grammar's curve-origin and curve-leg alternatives are omx-dsp's words, read from its installed omx_curve.h, and the
+# the grammar's curve-origin and curve-leg alternatives are omx-dsp's words, read from its installed curve_words.h, and the
 # sabotage that drops and adds one of each
 .PHONY: test-curve-words
 test-curve-words:
