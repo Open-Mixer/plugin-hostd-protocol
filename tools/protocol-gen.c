@@ -28,9 +28,12 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <assert.h>
 #include <string.h>
 
 #include <plugin-hostd-protocol/surface.h>
+
+#include "surface_names.h"
 
 /* ---------------------------------------------------------------- json */
 
@@ -71,9 +74,389 @@ static void jlist(const char *s)
     }
 }
 
-static void json(void)
+/* ---------------------------------------------------------------- surface */
+
+/* The surface (CSD-08): every object-like define and X table surface.h declares, and the words of host_verbs.h and
+ * vocabulary.h, each by the compiler's own expansion: a name is stringified after expansion (SURFACE_TEXT), and the text,
+ * which then holds only literals, is read here as a JSON value. A reader of the protocol reads this section and never
+ * the headers. The names are tools/surface_names.h's, written from the headers by tools/surface-names.py. */
+#define SURFACE_STR(...) #__VA_ARGS__
+#define SURFACE_TEXT(...) SURFACE_STR(__VA_ARGS__)
+
+/* the kinds of value a text holds */
+enum surface_kind { SURFACE_NONE, SURFACE_STRING, SURFACE_NUMBER, SURFACE_WORD, SURFACE_LIST };
+
+/** Moves *p past blanks.
+ * PRE: p and *p are not NULL.
+ * POST: **p is no blank. */
+static void surface_skip(const char **p)
+{
+    assert(p != NULL && *p != NULL);
+    while (**p == ' ' || **p == '\t' || **p == '\n')
+        (*p)++;
+    assert(**p != ' ' && **p != '\t' && **p != '\n');
+}
+
+/** One string literal at *p, decoded and written as a JSON string's body when `write`; 0 when *p holds none or an
+ * escape this reader does not take.
+ * PRE: p and *p are not NULL.
+ * POST: 1 and *p past the literal, the body written; 0 and *p unchanged, nothing written. */
+static int surface_string(const char **p, int write)
+{
+    const char *q = *p;
+    char out[4096];
+    size_t n = 0;
+
+    assert(p != NULL && *p != NULL);
+    if (*q != '"')
+        return 0;
+    for (q++; *q && *q != '"'; q++)
+    {
+        char c = *q;
+
+        if (c == '\\')
+        {
+            q++;
+            switch (*q)
+            {
+            case 'n': c = '\n'; break;
+            case 't': c = '\t'; break;
+            case 'r': c = '\r'; break;
+            case '"': case '\\': case '\'': case '?': c = *q; break;
+            default: return 0;
+            }
+        }
+        if (n + 1 >= sizeof(out))
+            return 0;
+        out[n++] = c;
+    }
+    if (*q != '"')
+        return 0;
+    out[n] = '\0';
+    if (write)
+    {
+        const char *r;
+
+        for (r = out; *r; r++)
+        {
+            if ((unsigned char)*r < 0x20)
+                printf("\\u%04x", (unsigned char)*r);
+            else if (*r == '"' || *r == '\\')
+                printf("\\%c", *r);
+            else
+                putchar(*r);
+        }
+    }
+    *p = q + 1;
+    assert(*p - q == 1);
+    return 1;
+}
+
+/** An integer at *p: a decimal or 0x literal with u/l suffixes, under any parentheses and a leading - or +.
+ * PRE: p and *p are not NULL.
+ * POST: 1 and *v the value, *p past it; 0 and *p unchanged. */
+static int surface_number(const char **p, long long *v)
+{
+    const char *q = *p;
+    int depth = 0, neg = 0;
+    char *end;
+
+    assert(p != NULL && *p != NULL && v != NULL);
+    for (;;)
+    {
+        surface_skip(&q);
+        if (*q == '(') { depth++; q++; }
+        else if (*q == '-') { neg = !neg; q++; }
+        else if (*q == '+') q++;
+        else break;
+    }
+    if (*q < '0' || *q > '9')
+        return 0;
+    *v = strtoll(q, &end, 0);
+    while (*end == 'u' || *end == 'U' || *end == 'l' || *end == 'L')
+        end++;
+    for (q = end; depth > 0; depth--)
+    {
+        surface_skip(&q);
+        if (*q != ')')
+            return 0;
+        q++;
+    }
+    if (neg)
+        *v = -*v;
+    *p = q;
+    assert(*p != NULL);
+    return 1;
+}
+
+/** What the whole text holds, written as one JSON value when `write`: adjacent string literals as one string, an integer
+ * as a number, a lone identifier as its spelling (tables: a bare name), a braced list of literals as an array.
+ * PRE: text is not NULL.
+ * POST: the kind; SURFACE_NONE (nothing written) when the text is none of them. */
+static enum surface_kind surface_value(const char *text, int write)
+{
+    const char *p = text;
+    long long v;
+    enum surface_kind kind = SURFACE_NONE;
+
+    assert(text != NULL);
+    surface_skip(&p);
+    if (*p == '"')
+    {
+        const char *q = p;
+
+        while (*q == '"' && surface_string(&q, 0))
+            surface_skip(&q);
+        if (*q)
+            return SURFACE_NONE;
+        if (write)
+        {
+            putchar('"');
+            while (*p == '"' && surface_string(&p, 1))
+                surface_skip(&p);
+            putchar('"');
+        }
+        kind = SURFACE_STRING;
+    }
+    else if (*p == '{')
+    {
+        char item[4096];
+        const char *q = p + 1;
+        int first = 1;
+
+        if (write)
+            putchar('[');
+        for (;;)
+        {
+            size_t n = 0;
+            int depth = 0, quoted = 0;
+
+            surface_skip(&q);
+            if (*q == '}')
+                break;
+            int esc = 0;
+
+            for (; *q && (quoted || depth || (*q != ',' && *q != '}')); q++)
+            {
+                if (quoted && esc)
+                    esc = 0;
+                else if (quoted && *q == '\\')
+                    esc = 1;
+                else if (*q == '"')
+                    quoted = !quoted;
+                else if (!quoted && *q == '(')
+                    depth++;
+                else if (!quoted && *q == ')')
+                    depth--;
+                if (n + 1 >= sizeof(item))
+                    return SURFACE_NONE;
+                item[n++] = *q;
+            }
+            item[n] = '\0';
+            if (!*q)
+                return SURFACE_NONE;
+            if (write && !first)
+                printf(", ");
+            if (surface_value(item, 0) == SURFACE_NONE || surface_value(item, 0) == SURFACE_LIST)
+                return SURFACE_NONE;
+            if (write)
+                surface_value(item, 1);
+            first = 0;
+            if (*q == ',')
+                q++;
+        }
+        q++;
+        surface_skip(&q);
+        if (*q)
+            return SURFACE_NONE;
+        if (write)
+            putchar(']');
+        kind = SURFACE_LIST;
+    }
+    else if (surface_number(&p, &v))
+    {
+        surface_skip(&p);
+        if (*p)
+            return SURFACE_NONE;
+        if (write)
+            printf("%lld", v);
+        kind = SURFACE_NUMBER;
+    }
+    else if ((*p >= 'A' && *p <= 'Z') || (*p >= 'a' && *p <= 'z') || *p == '_')
+    {
+        const char *q = p;
+
+        while ((*q >= 'A' && *q <= 'Z') || (*q >= 'a' && *q <= 'z') || (*q >= '0' && *q <= '9') || *q == '_')
+            q++;
+        surface_skip(&q);
+        if (*q)
+            return SURFACE_NONE;
+        if (write)
+            printf("\"%.*s\"", (int)(q - p), p);
+        kind = SURFACE_WORD;
+    }
+    assert(!(kind == SURFACE_NONE && write));
+    return kind;
+}
+
+/* the "defines" or "library" member: each name whose expansion is a string or a number (a list too, for the library's
+ * _INIT words), [name, value]; a name whose expansion is neither is listed under "not_values" with its text, so nothing
+ * is left out silently */
+static const char *surface_sep;
+static int surface_fail;
+
+/** One [name, value] pair of "defines" or "library", when the text is a string or a number (a list too when `lists`).
+ * PRE: name and text are not NULL.
+ * POST: the pair written and surface_sep the separator, or nothing written. */
+static void surface_define(const char *name, const char *text, int lists)
+{
+    enum surface_kind kind;
+
+    assert(name != NULL && text != NULL);
+    kind = surface_value(text, 0);
+
+    if (kind == SURFACE_STRING || kind == SURFACE_NUMBER || (lists && kind == SURFACE_LIST))
+    {
+        printf("%s      [", surface_sep);
+        jstr(name);
+        printf(", ");
+        surface_value(text, 1);
+        printf("]");
+        surface_sep = ",\n";
+    }
+    assert(surface_sep != NULL);
+}
+
+/** One [name, expansion] pair of "not_values", when the text is no value surface_define writes.
+ * PRE: name and text are not NULL.
+ * POST: the pair written, or nothing written. */
+static void surface_not_value(const char *name, const char *text, int lists)
+{
+    enum surface_kind kind;
+
+    assert(name != NULL && text != NULL);
+    kind = surface_value(text, 0);
+
+    if (!(kind == SURFACE_STRING || kind == SURFACE_NUMBER || (lists && kind == SURFACE_LIST)))
+    {
+        printf("%s      [", surface_sep);
+        jstr(name);
+        printf(", ");
+        jstr(text);
+        printf("]");
+        surface_sep = ",\n";
+    }
+    assert(surface_sep != NULL);
+}
+
+/** One row of a table: its arguments' text, "(a, b, ...)", split at the top-level commas, each written as a value.
+ * PRE: table and text are not NULL.
+ * POST: the row written; surface_fail set and the argument named on stderr when one is no value. */
+static void surface_row(const char *table, const char *text)
+{
+    char item[4096];
+    const char *q = text + 1;
+    size_t len = strlen(text);
+    int first = 1;
+
+    assert(table != NULL && text != NULL);
+    if (len < 2 || text[0] != '(' || text[len - 1] != ')')
+    {
+        fprintf(stderr, "protocol-gen: %s: a row is not (arguments): %s\n", table, text);
+        surface_fail = 1;
+        return;
+    }
+    printf("%s        [", surface_sep);
+    while (q < text + len - 1)
+    {
+        size_t n = 0;
+        int depth = 0, quoted = 0;
+
+        int esc = 0;
+
+        for (; q < text + len - 1 && (quoted || depth || *q != ','); q++)
+        {
+            if (quoted && esc)
+                esc = 0;
+            else if (quoted && *q == '\\')
+                esc = 1;
+            else if (*q == '"')
+                quoted = !quoted;
+            else if (!quoted && (*q == '(' || *q == '{'))
+                depth++;
+            else if (!quoted && (*q == ')' || *q == '}'))
+                depth--;
+            if (n + 1 < sizeof(item))
+                item[n++] = *q;
+        }
+        item[n] = '\0';
+        if (!first)
+            printf(", ");
+        if (surface_value(item, 0) == SURFACE_NONE || surface_value(item, 0) == SURFACE_LIST)
+        {
+            fprintf(stderr, "protocol-gen: %s: an argument is no literal and no name: %s\n", table, item);
+            surface_fail = 1;
+            printf("null");
+        }
+        else
+            surface_value(item, 1);
+        first = 0;
+        if (*q == ',')
+            q++;
+    }
+    printf("]");
+    surface_sep = ",\n";
+    assert(surface_fail == 0 || surface_fail == 1);
+}
+
+/** The surface member of the JSON.
+ * PRE: none.
+ * POST: the member written; 1 when a table argument read as no value (named on stderr), 0 otherwise. */
+static int surface(void)
+{
+    surface_fail = 0;
+    printf(",\n  \"surface\": {\n    \"defines\": [");
+    surface_sep = "\n";
+#define X(name) surface_define(#name, SURFACE_TEXT(name), 0);
+    PHD_SURFACE_DEFINES(X)
+#undef X
+    printf("\n    ],\n    \"not_values\": [");
+    surface_sep = "\n";
+#define X(name) surface_not_value(#name, SURFACE_TEXT(name), 0);
+    PHD_SURFACE_DEFINES(X)
+#undef X
+    printf("\n    ],\n    \"tables\": [");
+    surface_sep = "\n";
+#define SURFACE_ROW(...) surface_row(table, SURFACE_TEXT((__VA_ARGS__)));
+#define X(name) \
+    { \
+        const char *table = #name; \
+        printf("%s      [\"" #name "\", [", surface_sep); \
+        surface_sep = "\n"; \
+        name(SURFACE_ROW) \
+        printf("\n      ]]"); \
+        surface_sep = ",\n"; \
+    }
+    PHD_SURFACE_TABLES(X)
+#undef X
+#undef SURFACE_ROW
+    printf("\n    ],\n    \"library\": [");
+    surface_sep = "\n";
+#define X(name) surface_define(#name, SURFACE_TEXT(name), 1);
+    PHD_SURFACE_LIBRARY(X)
+#undef X
+    printf("\n    ]\n  }");
+    assert(surface_fail == 0 || surface_fail == 1);
+    return surface_fail;
+}
+
+/** The JSON of the declared protocol on stdout, the surface section last.
+ * PRE: none.
+ * POST: 0 with the whole document written; 1 when a surface table argument read as no value (named on stderr). */
+static int json(void)
 {
     const char *sep;
+    int failed;
 
     printf("{\n  \"protocol\": \"plugin-hostd\",\n  \"version\": %d,\n", PLUGIN_HOSTD_PROTOCOL_VERSION);
     printf("  \"readiness\": {\"daemon_line\": ");
@@ -458,7 +841,11 @@ static void json(void)
     sep = ",\n";
     PHD_CONF_INTS(X)
 #undef X
-    printf("\n  ]\n}\n");
+    printf("\n  ]");
+    failed = surface();
+    printf("\n}\n");
+    assert(failed == 0 || failed == 1);
+    return failed;
 }
 
 /* ---------------------------------------------------------------- regions */
@@ -552,12 +939,18 @@ static int splice(const char *path)
     return 0;
 }
 
+/** protocol-gen json | regions | splice FILE.
+ * PRE: argv holds argc arguments.
+ * POST: 0 done, 1 a failure named on stderr, 2 the usage. */
 int main(int argc, char **argv)
 {
+    assert(argv != NULL && argc >= 1);
     if (argc == 2 && !strcmp(argv[1], "json"))
     {
-        json();
-        return 0;
+        int rc = json();
+
+        assert(rc == 0 || rc == 1);
+        return rc;
     }
     if (argc == 3 && !strcmp(argv[1], "splice"))
         return splice(argv[2]);

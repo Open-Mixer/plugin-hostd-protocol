@@ -12,6 +12,10 @@ codecfixtures=${datadir}/plugin-hostd-protocol/codec-fixtures.json
 # the ratchet that refuses a plugin's key urn:clap:<id> or address clap:<path>#<id> built or read by hand outside this
 # package's codec (python3 <identityratchet> <tree>): every repository that names a plugin runs it, with no allow-list
 identityratchet=${datadir}/plugin-hostd-protocol/identity-ratchet.py
+# the ratchet that refuses a second list of the default plugin search paths (two or more folders of SEARCH_PATHS_LV2 or
+# SEARCH_PATHS_CLAP in one file) outside the domain search-paths (python3 <searchpathsratchet> [--skip <part>]... <tree>):
+# every repository that reads the lists runs it over its own tree; it reads the installed domain
+searchpathsratchet=${datadir}/plugin-hostd-protocol/search-paths-ratchet.py
 # the commands, replies and error codes (doc/protocol.md)
 protocoldoc=${datadir}/plugin-hostd-protocol/protocol.md
 # the declared protocol: the one verb table, the grammar of a line (ABNF), what plugin-hostd-protocol/surface.h declares as JSON
@@ -25,7 +29,8 @@ protocoljson=${protocoldir}/plugin-hostd.json
 protocolschema=${protocoldir}/plugin-hostd.schema.json
 modhostjson=${protocoldir}/mod-host.json
 # the source of the generator of protocoljson: a consumer that checks its own pages against a changed copy of the
-# headers builds it against that copy (cc -I<copy> <omx-contract cflags> protocol-gen.c; protocol-gen json)
+# headers builds it against that copy (cc -I<copy> <omx-contract cflags> protocol-gen.c; protocol-gen json), with
+# surface_names.h beside it: the names its surface section writes, each as the compiler expands it
 protocolgen=${protocoldir}/protocol-gen.c
 # the reply shapes (doc/reply-shapes.md): a JSON Schema 2020-12 document per reply the table types, shapes/reply_<verb>.schema.json,
 # for a reader that validates a parsed reply; the types of them are the npm package @openmixer/plugin-hostd-protocol

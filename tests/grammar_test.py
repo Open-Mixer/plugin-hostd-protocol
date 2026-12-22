@@ -302,7 +302,7 @@ if curve_replies == 0:
     fail("the golden transcript holds no curve_points reply")
 # the marks follow the count as one word, `-` when none, else each `<freq>,<depth>,<q>,<origin>` joined by `;`; a
 # reverb at mix 0 draws no point (resp 0 0 -); a delay's reply carries its taps after the points:
-# `stems <count> <t>,<dB>,<shade>,<leg> ...`
+# `stems <count> <t>,<level>,<shade>,<leg> ...`
 for line in ("resp 0 0 -", "resp 0 3 - 20.00,1.00 40.0,2.00 80.0,0.00",
              "resp 0 3 1000,-6.00,2.00,fbs-fixed 20.00,1.00 40.0,2.00 80.0,0.00",
              "resp 0 2 1000,-6.00,2.00,fbs-live;250.0,-3.50,4.50,room-mode 20.00,1.00 80.0,0.00",

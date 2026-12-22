@@ -118,8 +118,10 @@ install: $(LIB_FILE)
 	install -m 644 shapes/*.schema.json $(DESTDIR)$(DATADIR)/$(NAME)/shapes/
 	install -m 644 protocol/mod-host.json $(DESTDIR)$(DATADIR)/$(NAME)/mod-host.json
 	install -m 644 tools/protocol-gen.c $(DESTDIR)$(DATADIR)/$(NAME)/protocol-gen.c
+	install -m 644 tools/surface_names.h $(DESTDIR)$(DATADIR)/$(NAME)/surface_names.h
 	install -m 644 clients/fixtures/codec.json $(DESTDIR)$(DATADIR)/$(NAME)/codec-fixtures.json
 	install -m 755 tools/identity-ratchet.py $(DESTDIR)$(DATADIR)/$(NAME)/identity-ratchet.py
+	install -m 755 tools/search-paths-ratchet.py $(DESTDIR)$(DATADIR)/$(NAME)/search-paths-ratchet.py
 	sed -e 's,@PREFIX@,$(PREFIX),' -e 's,@LIBDIR@,$(PC_LIBDIR),' -e 's,@INCLUDEDIR@,$(PC_INCLUDEDIR),' \
 	    -e 's,@DATADIR@,$(PC_DATADIR),' -e 's,@VERSION@,$(VERSION),' $(NAME).pc.in > $(DESTDIR)$(LIBDIR)/pkgconfig/$(NAME).pc
 	chmod 644 $(DESTDIR)$(LIBDIR)/pkgconfig/$(NAME).pc
@@ -157,8 +159,8 @@ test-doc-gates:
 
 test: test-protocol test-protocol-commands test-utils test-socket test-bind test-adopt test-golden test-golden-modhost \
       test-fixes test-fixes-sabotage test-forms test-forms-sabotage test-hello test-curve test-monitor test-runner test-runner-quiet test-hello-sabotage test-bind-sabotage test-install test-abi version-check \
-      check-generated test-probe-words test-pin-words test-identity test-param-scales test-grouping-reasons test-placement-words test-estimate-words test-protocol-domain test-domain-renders check-protocol-doc test-feedback-args test-transient-codes test-search-paths test-property-rows test-reply-args test-verb-table test-mod-host-json test-generated-sabotage test-default-lv2-worker test-ask-unknown test-code-text test-client test-codec test-nul test-no-floors test-requires-list test-probe-format test-no-clap-core-read test-no-plugin-db-read test-bounds test-number test-no-epoch test-no-backcompat test-no-fedora44 test-same-pass \
-      test-fuzz-record-lines \
+      check-generated test-probe-words test-pin-words test-identity test-param-scales test-grouping-reasons test-placement-words test-estimate-words test-protocol-domain test-domain-renders check-protocol-doc test-feedback-args test-transient-codes test-search-paths test-surface test-property-rows test-reply-args test-verb-table test-mod-host-json test-generated-sabotage test-default-lv2-worker test-ask-unknown test-code-text test-client test-codec test-nul test-no-floors test-requires-list test-probe-format test-no-clap-core-read test-no-plugin-db-read test-bounds test-number test-no-epoch test-no-backcompat test-no-fedora44 test-same-pass \
+      test-fuzz-record-lines test-fuzz-seeds \
       test-client-installed \
       test-curve-words \
       test-rpm-name-on-debian
@@ -398,7 +400,10 @@ abi-check: abi-stage
 # each written from the declarations by a tool of tools/, never by hand. `make gen` writes them, `make check-generated`
 # and `make check-protocol-doc` fail on any drift.
 #
-#   protocol/plugin-hostd.json            tools/protocol-gen json, compiled against include/plugin-hostd-protocol/surface.h
+#   tools/surface_names.h                 tools/surface-names.py, the names of surface.h's defines and tables and of the
+#                                         two rendered headers' words, read from their #define lines
+#   protocol/plugin-hostd.json            tools/protocol-gen json, compiled against include/plugin-hostd-protocol/surface.h;
+#                                         its surface section is every listed name as the compiler expands it (CSD-08)
 #   protocol/mod-host.json                tools/mod-host-json.py, from include/plugin-hostd-protocol/mod_host.h, commands.h, errors.h
 #   protocol/plugin-hostd-protocol.json   tools/protocol-table.py, the one table merged from the three above and
 #                                         contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json; it refuses a word of ours that changes a mod-host word
@@ -413,11 +418,13 @@ abi-check: abi-stage
 # param, read from the contract directory (OMX_CONTRACT_PATH, then the installed one): protocol-gen needs no omx-contract header.
 GEN = build/protocol-gen
 
-$(GEN): tools/protocol-gen.c $(PROTOCOL_HEADERS)
+$(GEN): tools/protocol-gen.c tools/surface_names.h $(PROTOCOL_HEADERS)
 	@mkdir -p $(dir $@)
 	$(CC) -Wall -Wextra -Werror -std=gnu99 -Iinclude -o $@ tools/protocol-gen.c
 
-gen: $(GEN)
+gen:
+	python3 tools/surface-names.py
+	$(MAKE) --no-print-directory $(GEN)
 	$(GEN) json > protocol/plugin-hostd.json.new && mv protocol/plugin-hostd.json.new protocol/plugin-hostd.json
 	python3 tools/mod-host-json.py include/plugin-hostd-protocol > protocol/mod-host.json.new && mv protocol/mod-host.json.new protocol/mod-host.json
 	python3 tools/protocol-table.py > protocol/plugin-hostd-protocol.json.new && \
@@ -438,6 +445,7 @@ gen: $(GEN)
 
 check-generated: $(GEN)
 	@set -e; tmp=$$(mktemp -d); trap 'rm -rf $$tmp' EXIT; \
+	python3 tools/surface-names.py --check; \
 	$(GEN) json > $$tmp/json; cmp $$tmp/json protocol/plugin-hostd.json; \
 	python3 tools/mod-host-json.py include/plugin-hostd-protocol > $$tmp/mod-host.json; cmp $$tmp/mod-host.json protocol/mod-host.json; \
 	python3 tools/protocol-table.py --check; \
@@ -556,6 +564,12 @@ test-codec:
 test-transient-codes:
 	python3 tests/transient_codes.py protocol/plugin-hostd-protocol.json contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json include/plugin-hostd-protocol/vocabulary.h
 
+# the JSON's surface section is what cc makes of the headers (CSD-08): every listed name in it, a sample probed by a
+# compiled program and held equal, and a value moved in a copy found (tests/surface_test.py)
+.PHONY: test-surface
+test-surface: $(GEN)
+	python3 tests/surface_test.py $(GEN)
+
 # the default search paths name the folders distributions install plugins in (plugin-hostd#82)
 # the files of this tree that may spell the lists: the declaration, its render, the table and doc rendered from the header's
 # defaults, the tests that hold them, the release prose
@@ -565,6 +579,13 @@ test-search-paths:
 	python3 tests/search_paths_test.py
 	python3 tools/search-paths-ratchet.py --self-test
 	python3 tools/search-paths-ratchet.py $(SEARCH_PATHS_SKIP) .
+	# installed, outside this tree, it reads the domain OMX_CONTRACT_PATH holds (the consumers' run): its self-test there,
+	# and a domain that is not there refused rather than read as no list
+	@rm -rf build/sp-ratchet && mkdir -p build/sp-ratchet/share build/sp-ratchet/contract
+	cp tools/search-paths-ratchet.py build/sp-ratchet/share/
+	cp -r contract.d/search-paths build/sp-ratchet/contract/
+	OMX_CONTRACT_PATH=/nowhere:$(abspath build/sp-ratchet/contract) python3 build/sp-ratchet/share/search-paths-ratchet.py --self-test
+	! python3 build/sp-ratchet/share/search-paths-ratchet.py --domain build/sp-ratchet/nowhere.json . 2>/dev/null
 
 # the property verbs in the daemon's tables and the grammar (omx-clap#15)
 test-property-rows:
@@ -810,6 +831,26 @@ test-abnf-corpus:
 .PHONY: test-fuzz-record-lines
 test-fuzz-record-lines:
 	sh fuzz/record-lines.sh
+
+# every harness links and exits 0 on every seed of its corpus (fuzz/corpus and the grammar's fuzz/corpus-abnf) in the
+# ordinary build: $(CC), no libFuzzer, no sanitizer, fuzz/seed-driver.c as its main(), run from the build directory (the
+# scenario harness writes its scratch file where it runs). This is what a pull request's
+# make test runs; a harness whose expectation disagrees with the library on a committed seed, as fuzz_dispatch did on
+# extra-7 and scenario-38 at the v0.22.2 tag (#223), is red here and not first at the
+# tag's fuzz workflow. The sanitizers and the mutants stay with make fuzz-run, fuzz-records and fuzz-sabotage.
+FUZZ_SEED_BUILD := build/fuzz-seeds
+.PHONY: test-fuzz-seeds
+test-fuzz-seeds:
+	@set -e; mkdir -p $(FUZZ_SEED_BUILD); for h in $(FUZZ_HARNESSES); do \
+	  $(CC) -O1 -g -std=gnu99 -D_GNU_SOURCE -Werror=implicit-function-declaration $(INCS) -Ifuzz -o $(FUZZ_SEED_BUILD)/fuzz_$$h \
+	      fuzz/fuzz_$$h.c fuzz/seed-driver.c $(FUZZ_SRCS) -lpthread -lm; \
+	  seeds=$$(find $(CURDIR)/fuzz/corpus/$$h $(CURDIR)/fuzz/corpus-abnf/$$h -type f 2>/dev/null | sort); \
+	  [ -n "$$seeds" ] || { echo "test-fuzz-seeds: RED -- fuzz_$$h has no seed"; exit 1; }; \
+	  (cd $(FUZZ_SEED_BUILD) && ./fuzz_$$h $$seeds) >$(FUZZ_SEED_BUILD)/$$h.log 2>&1 || \
+	      { cat $(FUZZ_SEED_BUILD)/$$h.log; echo "test-fuzz-seeds: RED -- fuzz_$$h did not exit 0 on every seed"; exit 1; }; \
+	  echo "fuzz_$$h: $$(tail -1 $(FUZZ_SEED_BUILD)/$$h.log)"; \
+	done
+	@echo "ok   every fuzz harness links and exits 0 on every seed of its corpus"
 
 # each fuzz/sabotage/ patch is a one-line bug the check_<property> it names must catch, and only that one
 fuzz-sabotage:
