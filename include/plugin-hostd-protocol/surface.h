@@ -37,6 +37,7 @@
 #ifndef PLUGIN_HOSTD_PROTOCOL_SURFACE_H
 #define PLUGIN_HOSTD_PROTOCOL_SURFACE_H
 
+#include <assert.h>
 #include <limits.h>
 #include <stdlib.h>
 #include <string.h>
@@ -1415,7 +1416,7 @@ static inline int phd_clap_address_plain(const char *address, char *out, size_t 
 /* What a host knows of a strip and of a plugin's controls, asked by instance. The daemon routes them to a
  * worker of a format whose workers answer them from the plugin; for a format whose worker does not, it answers them
  * itself and never forwards them. A string word is quoted when it is not a plain word, and always in a reply, with \" inside it
- * for a quote: mod-host's own tokenizer reads them. */
+ * for a quote and \\ for a backslash: phd_word_quoted (plugin-hostd-protocol/utils.h) writes it, strarr_split reads it. */
 /* The words and the lines of these verbs, and of the note verbs below, are the verbs omx-clap-host shares with
  * plugin-hostd (PLUGIN_HOSTD_PROTOCOL_SHARED_VERBS, plugin_hostd_protocol_host_verbs.h): OMX_VERB_<VERB> and OMX_VERB_<VERB>_FMT. preset_list and preset_get are the daemon's,
  * OMX_VERB_PRESET_LIST and OMX_VERB_PRESET_GET */
@@ -1598,31 +1599,28 @@ static inline int phd_clap_address_plain(const char *address, char *out, size_t 
       PHD_VERB_SHOW_EXTERNAL_UI " is, resp 0 also when no window is shown; in the ledger it takes back the show, so a " \
       "respawn shows nothing")
 
-/** @brief tells whether a string is a string word
+/** @brief tells whether a string is UTF-8
  *
- * It is valid UTF-8 as RFC 3629 spells it, has no byte below 0x20 and is at most PHD_STRING_MAX bytes.
+ * It is what RFC 3629 spells: no overlong form, no surrogate, no code point past U+10FFFF, no lead byte without its
+ * tails. A control character is UTF-8, and no length is too long: phd_string_valid adds those two rules.
  *
- * @pre s is not NULL.
+ * PRE: s is not NULL.
+ * POST: a nonzero return has read every byte of s, up to its NUL; s is unchanged.
  * @param[in] s a NUL-terminated string.
- * @return nonzero when s is a string word, else 0.
+ * @return nonzero when s is UTF-8, else 0.
  */
-static inline int phd_string_valid(const char *s)
+static inline int phd_utf8_valid(const char *s)
 {
     const unsigned char *p = (const unsigned char *)s;
-    int n = 0;
 
-    while (p[n])
+    assert(s);
+    while (*p)
     {
-        unsigned c = p[n], cp;
+        unsigned c = *p++, cp;
         int more, k;
 
-        if (c < 0x20)
-            return 0;
         if (c < 0x80)
-        {
-            n++;
             continue;
-        }
         if (c >= 0xc2 && c <= 0xdf)
             more = 1, cp = c & 0x1f;
         else if (c >= 0xe0 && c <= 0xef)
@@ -1631,17 +1629,46 @@ static inline int phd_string_valid(const char *s)
             more = 3, cp = c & 0x07;
         else
             return 0;
-        for (k = 1; k <= more; k++)
+        for (k = 0; k < more; k++, p++)
         {
-            if ((p[n + k] & 0xc0) != 0x80)
+            if ((*p & 0xc0) != 0x80)
                 return 0;
-            cp = (cp << 6) | (p[n + k] & 0x3f);
+            cp = (cp << 6) | (*p & 0x3f);
         }
         if ((more == 2 && (cp < 0x800 || (cp >= 0xd800 && cp <= 0xdfff))) || (more == 3 && (cp < 0x10000 || cp > 0x10ffff)))
             return 0;
-        n += more + 1;
     }
-    return n <= PHD_STRING_MAX;
+    assert(p == (const unsigned char *)s + strlen(s));
+    return 1;
+}
+
+/** @brief tells whether a string is a string word
+ *
+ * It is UTF-8 (phd_utf8_valid), at most PHD_STRING_MAX bytes, and holds no control character of Unicode's class Cc:
+ * U+0000 to U+001F, U+007F, U+0080 to U+009F. The one grammar of a track_info name: the library's dispatcher, the
+ * daemon and a worker all call it.
+ *
+ * PRE: s is not NULL.
+ * POST: a nonzero return has 0 to PHD_STRING_MAX bytes in s; s is unchanged.
+ * @param[in] s a NUL-terminated string.
+ * @return nonzero when s is a string word, else 0.
+ */
+static inline int phd_string_valid(const char *s)
+{
+    const unsigned char *p = (const unsigned char *)s;
+    int n;
+
+    assert(s);
+    for (n = 0; p[n]; n++)
+    {
+        if (n == PHD_STRING_MAX || p[n] < 0x20 || p[n] == 0x7f)
+            return 0;
+        /* C2 80 to C2 9F are U+0080 to U+009F */
+        if (p[n] == 0xc2 && p[n + 1] < 0xa0)
+            return 0;
+    }
+    assert(n <= PHD_STRING_MAX);
+    return phd_utf8_valid(s);
 }
 
 /** @brief tells whether a string is a colour of track_info
