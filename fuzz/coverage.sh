@@ -32,9 +32,11 @@ funcs() {
     case $1 in
     protocol) echo src/protocol.c :: is_wildcard typed protocol_parse answer protocol_add_command protocol_response \
         protocol_response_int protocol_error_message ;;
-    dispatch) echo src/host-dispatch.c src/protocol.c :: add_cb remove_cb preset_load_cb connect_cb disconnect_cb \
-        bypass_cb param_set_cb param_get_cb state_load_cb state_save_cb monitor_output_cb valid_name valid_color \
-        track_info_cb remote_pages_cb append_quoted remote_page_get_cb format_number param_info_cb \
+    dispatch) echo src/host-dispatch.c src/protocol.c include/plugin-hostd-protocol/surface.h \
+        include/plugin-hostd-protocol/utils.h :: add_cb remove_cb preset_load_cb connect_cb disconnect_cb \
+        bypass_cb param_set_cb param_get_cb state_load_cb state_save_cb monitor_output_cb \
+        track_info_cb phd_track_info_valid phd_string_valid phd_utf8_valid phd_color_valid phd_track_kind \
+        remote_pages_cb remote_page_get_cb phd_word_quoted format_number param_info_cb \
         host_dispatch_unsupported_cb protocol_parse answer ;;
     scenario) echo src/host-scenario.c :: trim substitute host_scenario_load host_scenario_free ;;
     session) echo src/protocol.c src/host-dispatch.c :: session_start granted hello_cb tag_char answer feedback_prefix \
@@ -62,11 +64,17 @@ for h in "$@"; do
     awk -v want="$*" -v tot="$tot" '
         BEGIN { n = split(want, w, " "); for (i = 1; i <= n; i++) keep[w[i]] = 1 }
         { name = $1; sub(/^.*:/, "", name) }
+        # a header'"'"'s inline function is listed once per source that includes it: the copy the harness ran counts, once
         (name in keep) && NF >= 10 {
-            printf "  %-26s lines %4d  missed %3d  %s\n", name, $5, $6, $7
-            lines += $5; missed += $6; seen[name] = 1
+            if (!(name in seen)) order[++rows] = name
+            if (!(name in seen) || $5 - $6 > seen[name]) { seen[name] = $5 - $6; all[name] = $5; pc[name] = $7 }
         }
         END {
+            for (i = 1; i <= rows; i++) {
+                k = order[i]
+                printf "  %-26s lines %4d  missed %3d  %s\n", k, all[k], all[k] - seen[k], pc[k]
+                lines += all[k]; missed += all[k] - seen[k]
+            }
             for (k in keep) if (!(k in seen)) printf "  %-26s NOT FOUND in the report\n", k
             printf "  %-26s lines %4d  missed %3d  %.2f%%\n", "TOTAL", lines, missed,
                    lines ? 100 * (lines - missed) / lines : 0
@@ -74,7 +82,10 @@ for h in "$@"; do
         }'
     for f in "$@"; do
         "$LLVM_COV" show "$bin" -instr-profile="$prof" -name-regex="^(.*:)?$f\$" $files 2>/dev/null |
-        awk -v f="$f" -F'|' '$2 ~ /^ *0$/ { sub(/^ */, "", $1); printf "    unreached %s:%s %s\n", f, $1, $3 }'
+        awk -v f="$f" -F'|' '$1 ~ /^ *[0-9]+$/ && $2 ~ /[0-9]/ {
+                sub(/^ */, "", $1); k = $1 + 0; if (k > last) last = k
+                text[k] = $3; if ($2 !~ /^ *0$/) ran[k] = 1 }
+            END { for (k = 1; k <= last; k++) if (k in text && !(k in ran)) printf "    unreached %s:%d %s\n", f, k, text[k] }'
     done
     : >"$B/$h.checks"
     for src in $(checked "$h"); do

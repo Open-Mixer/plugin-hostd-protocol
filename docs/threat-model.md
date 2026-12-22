@@ -30,7 +30,7 @@ past parsing is the backend's.
 | Command bytes on the command port (NUL-framed lines) | `socket_run()`, `protocol_parse()` | any process that can reach the port: local users on loopback; the LAN when bound beyond loopback | untrusted |
 | Words inside a command: instance and page numbers, values, symbols | `host-dispatch.c` callbacks (`atoi`, `atof`, `strtod`) | as above | untrusted |
 | URIs and paths inside a command: `add` uri (`phd_add_uri()`), `preset_load` uri, `state_load`/`state_save` directory, `connect`/`disconnect` port names | passed to the backend | as above | untrusted |
-| Names and colors in `track_info` | `valid_name()`, `valid_color()` | as above | untrusted |
+| Names and colors in `track_info` | `phd_track_info_valid()` in `surface.h` | as above | untrusted |
 | `curve_bind` terms, `curve_points` counts | `parse_term()`, `curve_points_cb()` in `src/host-curve.c` | as above | untrusted |
 | `hello` version and extension words, `@<tag>` request tags | `hello_cb()`, `protocol_parse()` | as above | untrusted |
 | Connections on the feedback port | `socket_run()` (accepted, never read) | as above | untrusted |

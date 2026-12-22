@@ -113,6 +113,57 @@ static void neighbours(void)
     }
 }
 
+/* one grammar of a name, the surface.h functions every reader of track_info calls: Unicode's class Cc (U+0000 to U+001F,
+ * U+007F, U+0080 to U+009F) refused, the first code point past it and what a person writes accepted; RFC 3629 alone is
+ * phd_utf8_valid, which refuses no control character and no length */
+static void string_words(void)
+{
+    static const struct { const char *what, *text; int utf8, string; } row[] = {
+        { "empty", "", 1, 1 },
+        { "U+0001", "a\001b", 1, 0 },
+        { "U+001F", "a\037b", 1, 0 },
+        { "a space", "a b", 1, 1 },
+        { "U+007E", "a~b", 1, 1 },
+        { "U+007F", "a\177b", 1, 0 },
+        { "U+0080", "a\302\200b", 1, 0 },
+        { "U+009F", "a\302\237b", 1, 0 },
+        { "U+00A0", "a\302\240b", 1, 1 },
+        { "accented Latin", "Percussi\303\263 \303\240\303\247\303\261", 1, 1 },
+        { "U+00DF, 9F as a tail", "Stra\303\237e", 1, 1 },
+        { "U+20AC", "\342\202\254", 1, 1 },
+        { "U+1F3B9", "\360\237\216\271", 1, 1 },
+        { "a quote and a backslash", "a\"b\\c", 1, 1 },
+        { "overlong C0 80", "\300\200", 0, 0 },
+        { "overlong E0 80 80", "\340\200\200", 0, 0 },
+        { "a surrogate", "\355\240\200", 0, 0 },
+        { "past U+10FFFF", "\364\220\200\200", 0, 0 },
+        { "a lone tail", "a\200", 0, 0 },
+        { "a lead cut short", "a\303", 0, 0 },
+    };
+    char longest[PHD_STRING_MAX + 2];
+    size_t i;
+
+    for (i = 0; i < sizeof(row) / sizeof(row[0]); i++)
+    {
+        const char *words[] = { "track_info", "3", row[i].text, "-" };
+        char **line = words_of(words, 4);
+        char what[96];
+
+        snprintf(what, sizeof(what), "phd_utf8_valid of %s is %d", row[i].what, row[i].utf8);
+        check(!phd_utf8_valid(row[i].text) == !row[i].utf8, what);
+        snprintf(what, sizeof(what), "phd_string_valid of %s is %d", row[i].what, row[i].string);
+        check(!phd_string_valid(row[i].text) == !row[i].string, what);
+        snprintf(what, sizeof(what), "phd_track_info_valid of a name of %s is %d", row[i].what, row[i].string);
+        check(!phd_track_info_valid(line, 4) == !row[i].string, what);
+        free(g_block);
+    }
+    memset(longest, 'n', sizeof(longest));
+    longest[PHD_STRING_MAX + 1] = '\0';
+    check(!phd_string_valid(longest) && phd_utf8_valid(longest), "a string of PHD_STRING_MAX + 1 bytes is UTF-8 and no string word");
+    longest[PHD_STRING_MAX] = '\0';
+    check(phd_string_valid(longest), "a string of PHD_STRING_MAX bytes is a string word");
+}
+
 int main(void)
 {
     /* each line is out before a sanitizer stops the test */
@@ -120,6 +171,7 @@ int main(void)
     pin_path_size_zero();
     note_words();
     neighbours();
+    string_words();
     printf("%s\n", g_failures ? "bounds test FAILED" : "bounds test ok");
     return g_failures ? 1 : 0;
 }

@@ -7,8 +7,13 @@ The lists are declared once, in the domain search-paths. This tool reads them (t
 tree) and refuses any file of the trees it is given that holds TWO OR MORE distinct folders of one list: that is a list
 written again, whatever its spelling (a C array, a JS array, a colon-joined string). One folder alone (a fixture's
 /usr/lib/clap/x.clap, a doc sentence) is a mention, not a list. A file is skipped when it is under --skip (a substring of
-its path, repeatable): the generated files of the declaration's owner. Source files only: .git, node_modules, dist, build
-are never walked.
+its path, repeatable): the generated files of the declaration's owner, or a consumer's tests and prose. Source files
+only: .git, node_modules, dist, build are never walked.
+
+Installed (pkg-config --variable=searchpathsratchet plugin-hostd-protocol), it reads the installed domain: the first
+directory of OMX_CONTRACT_PATH that holds search-paths/search-paths.json, else omx-contract's contract directory
+(/usr/share/omx-contract/contract.d), the place plugin-hostd-protocol-contract installs it. Every repository that reads the
+lists runs it over its own tree, so a list written again there is red where it is written.
 
   search-paths-ratchet.py [--domain <search-paths.json>] [--skip <part>]... <tree>...   exit 1 and name each file
   search-paths-ratchet.py --self-test                                                  the sabotage arm: a planted list is red
@@ -19,9 +24,27 @@ import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DEFAULT_DOMAIN = os.path.join(HERE, "contract.d", "search-paths", "search-paths.json")
+DOMAIN_IN_DIR = os.path.join("search-paths", "search-paths.json")
+INSTALLED_CONTRACT_DIR = "/usr/share/omx-contract/contract.d"
 NEVER = {".git", "node_modules", "dist", "build", "__pycache__", ".nuxt", ".output", ".omx-preflight"}
 MIN_FOLDERS = 2
+
+
+def default_domain(env=None):
+    """The domain the ratchet reads when --domain names none: this tree's when it is run from the source tree, else the
+    installed one (OMX_CONTRACT_PATH's first holder, else omx-contract's contract directory).
+
+    PRE: env is a mapping of environment variables (os.environ by default).
+    POST: a path; it may not exist, and lists() refuses it by name then."""
+    assert env is None or hasattr(env, "get"), "PRE: env is a mapping of environment variables"
+    env = os.environ if env is None else env
+    tree = os.path.join(HERE, "contract.d", DOMAIN_IN_DIR)
+    if os.path.isfile(tree):
+        return tree
+    found = next((os.path.join(d, DOMAIN_IN_DIR) for d in (env.get("OMX_CONTRACT_PATH") or "").split(":")
+                  if d and os.path.isfile(os.path.join(d, DOMAIN_IN_DIR))), os.path.join(INSTALLED_CONTRACT_DIR, DOMAIN_IN_DIR))
+    assert found.endswith(DOMAIN_IN_DIR), "POST: a path of the domain's file"
+    return found
 
 
 def lists(domain):
@@ -92,7 +115,7 @@ def main(argv):
     PRE: argv is the command line without the program name.
     POST: 0 green, 1 a second list found or the self-test failed."""
     assert isinstance(argv, list), "PRE: argv is a list of strings"
-    domain, skip, trees = DEFAULT_DOMAIN, [], []
+    domain, skip, trees = default_domain(), [], []
     i = 0
     while i < len(argv):
         if argv[i] == "--domain":
@@ -111,7 +134,9 @@ def main(argv):
               % (path, kind, len(hit), ", ".join(hit[:2])))
     if not bad:
         print("search-paths-ratchet: no second list in %s" % ", ".join(trees))
-    return 1 if bad else 0
+    status = 1 if bad else 0
+    assert status in (0, 1), "POST: 0 green or 1 red"
+    return status
 
 
 if __name__ == "__main__":
