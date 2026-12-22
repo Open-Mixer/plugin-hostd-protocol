@@ -606,11 +606,16 @@ def curves(w):
     """the curve verbs, from the table and their declaration
 
     PRE: w a callable writing one line of doc/protocol.md.
-    POST: the Curves section is written through w, its shape words omx-dsp's CURVE_SHAPES spelling; fail() when
-    the table does not hold both curve verbs.
+    POST: the Curves section is written through w and every shape word its examples send is one of the grammar's
+    curve-shape (omx-dsp's CURVE_SHAPES spelling), SystemExit otherwise; fail() when the table does not hold both curve verbs.
     """
     if not callable(w):
         raise SystemExit("protocol-doc: curves needs a line writer")
+    lines, write = [], w
+
+    def w(line):
+        lines.append(line)
+        write(line)
     own = VERBS["PLUGIN_HOSTD_PROTOCOL_LIBRARY_VERBS"]["verbs"]
     rows = [c for c in TABLE["commands"] if c["verb"] in CURVE_VERBS]
     if len(rows) != len(CURVE_VERBS):
@@ -669,6 +674,13 @@ def curves(w):
     w("< resp -536     (a reverb is drawn as a time_response)")
     w("```")
     w("")
+    sent = {shape for line in lines if line.startswith("> curve_bind ")
+            for term in re.findall(r"@(\S+)", line) for shape in term.split("|")}
+    rule = re.search(r"^curve-shape +=((?:[^\n]|\n +)*)", read(GRAMMAR), re.M)
+    known = set(re.findall(r'"([^"]+)"', rule.group(1))) if rule else set()
+    if not sent or not sent <= known:
+        raise SystemExit(f"protocol-doc: the Curves examples send {sorted(sent - known) or 'no shape'}: "
+                         f"{GRAMMAR}'s curve-shape has {sorted(known)}")
 
 
 MONITOR_VERBS = ("monitor_output_off",)
