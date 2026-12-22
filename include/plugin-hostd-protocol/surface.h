@@ -1122,7 +1122,7 @@ static inline int phd_clap_address_plain(const char *address, char *out, size_t 
       "child runs and the reason is logged once") \
     X(OFF, PHD_ASK_UNKNOWN_OFF, "never ask, as the add word " PHD_ADD_NO_ASK " does")
 
-/** @brief the placement setting that pins each new worker to the audio core that has the least load */
+/** @brief the placement setting that pins each new worker to the audio cores */
 #define PHD_CORE_PLACEMENT_SPREAD "spread"
 /** @brief the placement setting that pins nothing: the workers run where the daemon may */
 #define PHD_CORE_PLACEMENT_NONE   "none"
@@ -1131,7 +1131,7 @@ static inline int phd_clap_address_plain(const char *address, char *out, size_t 
  * @param X the macro each row is passed to.
  */
 #define PHD_CORE_PLACEMENTS(X) \
-    X(SPREAD, PHD_CORE_PLACEMENT_SPREAD, "each new worker is pinned to the audio core that has the least load, and the " \
+    X(SPREAD, PHD_CORE_PLACEMENT_SPREAD, "each new worker is pinned to all the audio cores, and the " \
       "daemon, its threads and the helpers it forks to the reserved cores") \
     X(NONE, PHD_CORE_PLACEMENT_NONE, "nothing is pinned: the workers run where the daemon may")
 
@@ -1208,7 +1208,7 @@ static inline int phd_clap_address_plain(const char *address, char *out, size_t 
       "pin is read-only and holds again") \
     X(PIN_RELOAD, OMX_VERB_PIN_RELOAD, "", OMX_VERB_PIN_RELOAD_REPLY, \
       "read the qualification store and the pins_dir files again and put the pins in at once, without a restart; the daemon " \
-      "also does this by itself when one of them changes. Running instances keep running: one the new pins refuse is logged " \
+      "also does this by itself before an add or a plan when one of them changed. Running instances keep running: one the new pins refuse is logged " \
       "and its id in " OMX_VERB_WORKER_LIST " is followed by " PHD_WORKER_PIN_REFUSED ". The pin_set pins of the controller " \
       "are kept. -902 under pin_mode off") \
     X(PIN_CHANGED, OMX_VERB_PIN_CHANGED, "[<uri>] [files | layout]", OMX_VERB_PIN_CHANGED_REPLY, \
@@ -2787,10 +2787,9 @@ static inline int phd_is_note_verb(const char *verb)
     X(bind_address, word, PHD_DEFAULT_BIND_ADDRESS, "", "the IPv4 address the command and feedback ports listen on: this " \
       "machine alone by default; 0.0.0.0 is every address of the machine, and a controller is not authenticated, so widen " \
       "it only on a network whose hosts are trusted; --bind-address overrides it") \
-    X(placement, word, PHD_DEFAULT_PLACEMENT, "", "spread or none (docs/placement.md): spread pins each new worker to the " \
-      "audio core with the least load, the sum of the qualification costs of the workers already on it, or their number " \
-      "while one of them has a member of unknown cost, the lowest core of a tie, and keeps the daemon, its threads and " \
-      "the scans it forks on the reserved cores; a worker keeps its core across respawns, and one whose format " \
+    X(placement, word, PHD_DEFAULT_PLACEMENT, "", "spread or none (docs/placement.md): spread pins each new worker to " \
+      "all the audio cores, where the kernel places its threads, and keeps the daemon, its threads and " \
+      "the scans it forks on the reserved cores; a respawned worker gets the same cores, and one whose format " \
       OMX_VERB_WORKER_ENV " gave a cpu list is not placed; none pins nothing; --placement overrides it") \
     X(audio_cores, word, "", "", "the cpus the placement spreads the workers over, a cpu list inside the daemon's own " \
       "affinity (\"1-3\"); empty is that affinity less its lowest cpu; the reserved cores are the rest of it") \
