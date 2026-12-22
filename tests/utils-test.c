@@ -62,6 +62,55 @@ static void check_all(const char *input, const char *const *want)
     free(str);
 }
 
+/* phd_word_quoted writes what strarr_split reads: the word comes back byte for byte with a word after it, the length is the
+ * one it returned, and in one byte less nothing is written but the empty string */
+static void check_round_trip(const char *word)
+{
+    const size_t need = phd_word_quoted(NULL, 0, word), size = need + 1;
+    char *buf = malloc(size), *tight = malloc(need), *line = malloc(size + 6), **list;
+    int ok = buf && tight && line;
+
+    ok = ok && phd_word_quoted(buf, size, word) == need && strlen(buf) == need;
+    ok = ok && phd_word_quoted(tight, need, word) == need && tight[0] == '\0';
+    if (ok)
+    {
+        snprintf(line, size + 6, "v %s end", buf);
+        list = strarr_split(line);
+        ok = strarr_length(list) == 3 && !strcmp(list[1], word) && !strcmp(list[2], "end");
+        free(list);
+    }
+    printf("%s round trip of '%s' as '%s'\n", ok ? "ok     " : "FAILED ", word, buf ? buf : "");
+    g_failures += !ok;
+    free(line);
+    free(tight);
+    free(buf);
+}
+
+/* every word of up to six of the characters the quoting turns on, silent unless one does not come back */
+static void check_every_short_word(void)
+{
+    static const char of[] = { 'a', ' ', '"', '\\' };
+    unsigned length, i, k, left, words = 0, lost = 0;
+
+    for (length = 0; length <= 6; length++)
+        for (i = 0; i < 1u << (2 * length); i++, words++)
+        {
+            char word[7], line[32] = "v ", **list;
+            size_t end;
+
+            for (k = 0, left = i; k < length; k++, left >>= 2)
+                word[k] = of[left & 3];
+            word[length] = '\0';
+            end = 2 + phd_word_quoted(line + 2, sizeof(line) - 2, word);
+            strcpy(line + end, " end");
+            list = strarr_split(line);
+            lost += strarr_length(list) != 3 || strcmp(list[1], word) != 0 || strcmp(list[2], "end") != 0;
+            free(list);
+        }
+    printf("%s %u words of up to six of a, space, quote and backslash: %u do not come back\n", lost ? "FAILED " : "ok     ", words, lost);
+    g_failures += lost != 0;
+}
+
 int main(void)
 {
     /* line by line, so the results are out before a sanitizer report ends the process */
@@ -97,6 +146,22 @@ int main(void)
         check_all("state_save\"\"\"\"\"\"\"\"\"\"b \"b\"", run);
         check_all("label \"a\x01\"\"b\"", raw);
     }
+
+    check_round_trip("");
+    check_round_trip("Kick");
+    check_round_trip("two words");
+    check_round_trip("back\\slash");
+    check_round_trip("back slash\\");
+    check_round_trip("\\\\server\\a share");
+    check_round_trip("a \"quote\"");
+    check_round_trip("\"");
+    check_round_trip("\\");
+    check_round_trip("\\\"");
+    check_round_trip("\"\\");
+    check_round_trip("both \\\" and \"\\ here");
+    check_round_trip("tab\tline\n");
+    check_round_trip("Percussi\303\263");
+    check_every_short_word();
 
     if (g_failures)
     {

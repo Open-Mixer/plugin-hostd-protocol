@@ -929,6 +929,115 @@
         ],
         "additionalProperties": false
       }
+    },
+    "surface": {
+      "description": "Every object-like define and X table surface.h declares, and the words of host_verbs.h and vocabulary.h, each with the value the C compiler expands it to (tools/protocol-gen.c over tools/surface_names.h): what a reader of the protocol reads in place of the headers (CSD-08).",
+      "type": "object",
+      "properties": {
+        "defines": {
+          "description": "[name, value] for every PHD_* define (and PLUGIN_HOSTD_PROTOCOL_VERSION) whose expansion is a string or an integer, in header order",
+          "type": "array",
+          "items": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "string"
+              },
+              {
+                "type": [
+                  "string",
+                  "integer"
+                ]
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "not_values": {
+          "description": "[name, expansion] for every listed define whose expansion is neither: named, never left out silently",
+          "type": "array",
+          "items": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "tables": {
+          "description": "[table, rows] for every PHD_<TABLE>(X) table, each row its arguments: a string, an integer, or a bare name's spelling",
+          "type": "array",
+          "items": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": [
+                      "string",
+                      "integer"
+                    ]
+                  }
+                }
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "library": {
+          "description": "[name, value] for the words of host_verbs.h and vocabulary.h (OMX_VERB_*, OMX_REPLY_*, OMX_PLUGIN_HOSTD_PROTOCOL_EXTENSIONS_*); an _INIT list is an array",
+          "type": "array",
+          "items": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "string"
+              },
+              {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": [
+                        "string",
+                        "integer"
+                      ]
+                    }
+                  }
+                ]
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          }
+        }
+      },
+      "required": [
+        "defines",
+        "not_values",
+        "tables",
+        "library"
+      ],
+      "additionalProperties": false
     }
   },
   "required": [
@@ -965,7 +1074,8 @@
     "arg_examples",
     "list_types",
     "record_types",
-    "reply_args"
+    "reply_args",
+    "surface"
   ],
   "additionalProperties": false
 }

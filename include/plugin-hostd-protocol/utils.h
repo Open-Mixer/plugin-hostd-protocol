@@ -37,6 +37,7 @@
 ************************************************************************************************************************
 */
 
+#include <assert.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -120,6 +121,8 @@ typedef struct MSG_T {
  * The words point into str, which is written: the caller frees the array with FREE, not the words, and keeps str for
  * as long as it reads them.
  *
+ * PRE: none; str may be NULL.
+ * POST: the array ends in a NULL, inside the block allocated for the words counted.
  * @param[in,out] str the line, NUL-terminated, or NULL.
  * @return the array of words, ended by a NULL; NULL when str is NULL or there is no memory for the array.
  */
@@ -130,6 +133,48 @@ char** strarr_split(char *str);
  * @return how many strings come before the NULL; 0 for NULL.
  */
 uint32_t strarr_length(char **str_array);
+/** @brief writes a string as one quoted word, the word strarr_split reads back byte for byte
+ *
+ * The word is in double quotes, with \\" for a quote and \\\\ for a backslash (grammar/core.abnf's quoted); every other
+ * byte is written as it is. It is written whole or not at all: a word cut short would end in half an escape, or without
+ * its closing quote, and take in the words after it.
+ *
+ * PRE: text is not NULL; buf is not NULL unless size is 0; the two do not overlap.
+ * POST: a return below size is the length of the word in buf, NUL-terminated; else buf holds the empty string, or
+ *     nothing when size is 0.
+ * @param[out] buf where the word is written.
+ * @param size the bytes buf has, the NUL included.
+ * @param[in] text the string, NUL-terminated.
+ * @return the length of the whole word, its NUL not counted, whether it was written or not.
+ */
+static inline
+size_t phd_word_quoted(char *buf, size_t size, const char *text)
+{
+    size_t need = 2, pos = 0;
+    const char *p;
+
+    assert(text && (buf || size == 0));
+    for (p = text; *p; p++)
+        need += (*p == '"' || *p == '\\') ? 2 : 1;
+    if (need >= size)
+    {
+        if (size > 0)
+            buf[0] = '\0';
+        return need;
+    }
+    buf[pos++] = '"';
+    for (p = text; *p; p++)
+    {
+        if (*p == '"' || *p == '\\')
+            buf[pos++] = '\\';
+        buf[pos++] = *p;
+    }
+    buf[pos++] = '"';
+    buf[pos] = '\0';
+    assert(pos == need);
+    return need;
+}
+
 /** @brief turns the words strarr_split cut back into one line, in place, and returns it
  *
  * The byte before each word after the first becomes a space. That byte is the NUL strarr_split wrote over a single

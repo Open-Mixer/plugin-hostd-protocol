@@ -37,6 +37,7 @@
 #ifndef PLUGIN_HOSTD_PROTOCOL_SURFACE_H
 #define PLUGIN_HOSTD_PROTOCOL_SURFACE_H
 
+#include <assert.h>
 #include <limits.h>
 #include <stdlib.h>
 #include <string.h>
@@ -1121,7 +1122,7 @@ static inline int phd_clap_address_plain(const char *address, char *out, size_t 
       "child runs and the reason is logged once") \
     X(OFF, PHD_ASK_UNKNOWN_OFF, "never ask, as the add word " PHD_ADD_NO_ASK " does")
 
-/** @brief the placement setting that pins each new worker to the audio core that has the least load */
+/** @brief the placement setting that pins each new worker to the audio cores */
 #define PHD_CORE_PLACEMENT_SPREAD "spread"
 /** @brief the placement setting that pins nothing: the workers run where the daemon may */
 #define PHD_CORE_PLACEMENT_NONE   "none"
@@ -1130,7 +1131,7 @@ static inline int phd_clap_address_plain(const char *address, char *out, size_t 
  * @param X the macro each row is passed to.
  */
 #define PHD_CORE_PLACEMENTS(X) \
-    X(SPREAD, PHD_CORE_PLACEMENT_SPREAD, "each new worker is pinned to the audio core that has the least load, and the " \
+    X(SPREAD, PHD_CORE_PLACEMENT_SPREAD, "each new worker is pinned to all the audio cores, and the " \
       "daemon, its threads and the helpers it forks to the reserved cores") \
     X(NONE, PHD_CORE_PLACEMENT_NONE, "nothing is pinned: the workers run where the daemon may")
 
@@ -1207,7 +1208,7 @@ static inline int phd_clap_address_plain(const char *address, char *out, size_t 
       "pin is read-only and holds again") \
     X(PIN_RELOAD, OMX_VERB_PIN_RELOAD, "", OMX_VERB_PIN_RELOAD_REPLY, \
       "read the qualification store and the pins_dir files again and put the pins in at once, without a restart; the daemon " \
-      "also does this by itself when one of them changes. Running instances keep running: one the new pins refuse is logged " \
+      "also does this by itself before an add or a plan when one of them changed. Running instances keep running: one the new pins refuse is logged " \
       "and its id in " OMX_VERB_WORKER_LIST " is followed by " PHD_WORKER_PIN_REFUSED ". The pin_set pins of the controller " \
       "are kept. -902 under pin_mode off") \
     X(PIN_CHANGED, OMX_VERB_PIN_CHANGED, "[<uri>] [files | layout]", OMX_VERB_PIN_CHANGED_REPLY, \
@@ -1406,7 +1407,7 @@ static inline int phd_clap_address_plain(const char *address, char *out, size_t 
     X(WITHIN, PHD_ESTIMATE_REASON_WITHIN, "every member is measured, and the chain is within the CPU ceiling and the memory budget")
 /* END GENERATED PHD_ESTIMATE_REASONS */
 /* BEGIN GENERATED PHD_ESTIMATE_CPU_CEILING: tools/estimate-words-gen.py, from contract.d/estimate/estimate.json */
-#define PHD_ESTIMATE_CPU_CEILING 60 ///< the real-time admission ceiling of one core, in percent of its cycle: an estimate whose CPU is over it warns, cpu-over-budget. The host judges the figure, never the word the reply rounds it to
+#define PHD_ESTIMATE_CPU_CEILING 60 ///< the real-time admission ceiling of one core, a share of its cycle: an estimate whose CPU is over it warns, cpu-over-budget. The host judges the figure, never the word the reply rounds it to
 #define PHD_ESTIMATE_CPU_CEILING_UNIT "percent" ///< the unit of PHD_ESTIMATE_CPU_CEILING, a word of omx-contract's PARAM_UNITS
 /* END GENERATED PHD_ESTIMATE_CPU_CEILING */
 
@@ -1415,7 +1416,7 @@ static inline int phd_clap_address_plain(const char *address, char *out, size_t 
 /* What a host knows of a strip and of a plugin's controls, asked by instance. The daemon routes them to a
  * worker of a format whose workers answer them from the plugin; for a format whose worker does not, it answers them
  * itself and never forwards them. A string word is quoted when it is not a plain word, and always in a reply, with \" inside it
- * for a quote: mod-host's own tokenizer reads them. */
+ * for a quote and \\ for a backslash: phd_word_quoted (plugin-hostd-protocol/utils.h) writes it, strarr_split reads it. */
 /* The words and the lines of these verbs, and of the note verbs below, are the verbs omx-clap-host shares with
  * plugin-hostd (PLUGIN_HOSTD_PROTOCOL_SHARED_VERBS, plugin_hostd_protocol_host_verbs.h): OMX_VERB_<VERB> and OMX_VERB_<VERB>_FMT. preset_list and preset_get are the daemon's,
  * OMX_VERB_PRESET_LIST and OMX_VERB_PRESET_GET */
@@ -1598,31 +1599,28 @@ static inline int phd_clap_address_plain(const char *address, char *out, size_t 
       PHD_VERB_SHOW_EXTERNAL_UI " is, resp 0 also when no window is shown; in the ledger it takes back the show, so a " \
       "respawn shows nothing")
 
-/** @brief tells whether a string is a string word
+/** @brief tells whether a string is UTF-8
  *
- * It is valid UTF-8 as RFC 3629 spells it, has no byte below 0x20 and is at most PHD_STRING_MAX bytes.
+ * It is what RFC 3629 spells: no overlong form, no surrogate, no code point past U+10FFFF, no lead byte without its
+ * tails. A control character is UTF-8, and no length is too long: phd_string_valid adds those two rules.
  *
- * @pre s is not NULL.
+ * PRE: s is not NULL.
+ * POST: a nonzero return has read every byte of s, up to its NUL; s is unchanged.
  * @param[in] s a NUL-terminated string.
- * @return nonzero when s is a string word, else 0.
+ * @return nonzero when s is UTF-8, else 0.
  */
-static inline int phd_string_valid(const char *s)
+static inline int phd_utf8_valid(const char *s)
 {
     const unsigned char *p = (const unsigned char *)s;
-    int n = 0;
 
-    while (p[n])
+    assert(s);
+    while (*p)
     {
-        unsigned c = p[n], cp;
+        unsigned c = *p++, cp;
         int more, k;
 
-        if (c < 0x20)
-            return 0;
         if (c < 0x80)
-        {
-            n++;
             continue;
-        }
         if (c >= 0xc2 && c <= 0xdf)
             more = 1, cp = c & 0x1f;
         else if (c >= 0xe0 && c <= 0xef)
@@ -1631,17 +1629,46 @@ static inline int phd_string_valid(const char *s)
             more = 3, cp = c & 0x07;
         else
             return 0;
-        for (k = 1; k <= more; k++)
+        for (k = 0; k < more; k++, p++)
         {
-            if ((p[n + k] & 0xc0) != 0x80)
+            if ((*p & 0xc0) != 0x80)
                 return 0;
-            cp = (cp << 6) | (p[n + k] & 0x3f);
+            cp = (cp << 6) | (*p & 0x3f);
         }
         if ((more == 2 && (cp < 0x800 || (cp >= 0xd800 && cp <= 0xdfff))) || (more == 3 && (cp < 0x10000 || cp > 0x10ffff)))
             return 0;
-        n += more + 1;
     }
-    return n <= PHD_STRING_MAX;
+    assert(p == (const unsigned char *)s + strlen(s));
+    return 1;
+}
+
+/** @brief tells whether a string is a string word
+ *
+ * It is UTF-8 (phd_utf8_valid), at most PHD_STRING_MAX bytes, and holds no control character of Unicode's class Cc:
+ * U+0000 to U+001F, U+007F, U+0080 to U+009F. The one grammar of a track_info name: the library's dispatcher, the
+ * daemon and a worker all call it.
+ *
+ * PRE: s is not NULL.
+ * POST: a nonzero return has 0 to PHD_STRING_MAX bytes in s; s is unchanged.
+ * @param[in] s a NUL-terminated string.
+ * @return nonzero when s is a string word, else 0.
+ */
+static inline int phd_string_valid(const char *s)
+{
+    const unsigned char *p = (const unsigned char *)s;
+    int n;
+
+    assert(s);
+    for (n = 0; p[n]; n++)
+    {
+        if (n == PHD_STRING_MAX || p[n] < 0x20 || p[n] == 0x7f)
+            return 0;
+        /* C2 80 to C2 9F are U+0080 to U+009F */
+        if (p[n] == 0xc2 && p[n + 1] < 0xa0)
+            return 0;
+    }
+    assert(n <= PHD_STRING_MAX);
+    return phd_utf8_valid(s);
 }
 
 /** @brief tells whether a string is a colour of track_info
@@ -2760,10 +2787,9 @@ static inline int phd_is_note_verb(const char *verb)
     X(bind_address, word, PHD_DEFAULT_BIND_ADDRESS, "", "the IPv4 address the command and feedback ports listen on: this " \
       "machine alone by default; 0.0.0.0 is every address of the machine, and a controller is not authenticated, so widen " \
       "it only on a network whose hosts are trusted; --bind-address overrides it") \
-    X(placement, word, PHD_DEFAULT_PLACEMENT, "", "spread or none (docs/placement.md): spread pins each new worker to the " \
-      "audio core with the least load, the sum of the qualification costs of the workers already on it, or their number " \
-      "while one of them has a member of unknown cost, the lowest core of a tie, and keeps the daemon, its threads and " \
-      "the scans it forks on the reserved cores; a worker keeps its core across respawns, and one whose format " \
+    X(placement, word, PHD_DEFAULT_PLACEMENT, "", "spread or none (docs/placement.md): spread pins each new worker to " \
+      "all the audio cores, where the kernel places its threads, and keeps the daemon, its threads and " \
+      "the scans it forks on the reserved cores; a respawned worker gets the same cores, and one whose format " \
       OMX_VERB_WORKER_ENV " gave a cpu list is not placed; none pins nothing; --placement overrides it") \
     X(audio_cores, word, "", "", "the cpus the placement spreads the workers over, a cpu list inside the daemon's own " \
       "affinity (\"1-3\"); empty is that affinity less its lowest cpu; the reserved cores are the rest of it") \

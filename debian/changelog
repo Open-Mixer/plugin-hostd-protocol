@@ -1,3 +1,31 @@
+plugin-hostd-protocol (0.26.0) unstable; urgency=medium
+
+  * The resource profile's domain, resource, with its catalogs, and its
+    renders: <plugin-hostd-protocol/resource_hints.h> and omx-resource-
+    hints.ttl.
+  * The curve verbs' shape words are omx-dsp's camelCase spelling, lowShelf
+    and highShelf.
+
+ -- Pau Aliagas <linuxnow@gmail.com>  Tue, 22 Dec 2026 17:19:17 +0100
+
+plugin-hostd-protocol (0.25.0) unstable; urgency=medium
+
+  * The protocol JSON gains the section surface: every define and table of
+    surface.h with the value the compiler gives it, and the words of
+    host_verbs.h and vocabulary.h; surface_names.h is installed beside
+    protocol-gen.c
+  * phd_utf8_valid (surface.h) and phd_word_quoted (utils.h) are new inline
+    functions: a host checks a string and writes a quoted word with them
+  * phd_string_valid refuses U+007F and U+0080 to U+009F, as the contract
+    declares; strarr_split reads a quoted word that starts with an escape
+    back as it was written
+  * search-paths-ratchet.py is installed, named by the pkg-config variable
+    searchpathsratchet
+  * The descriptions of the contract domains are prose only, their units
+    named by omx-contract's unit words
+
+ -- Pau Aliagas <linuxnow@gmail.com>  Tue, 22 Dec 2026 10:22:58 +0100
+
 plugin-hostd-protocol (0.24.1) unstable; urgency=medium
 
   * Release of the wave merged on devel.

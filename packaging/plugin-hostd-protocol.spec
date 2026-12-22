@@ -1,5 +1,5 @@
 Name: plugin-hostd-protocol
-Version: 0.24.1
+Version: 0.26.0
 Release:        %{?omx_build}%{!?omx_build:1}%{?dist}
 License: GPL-3.0-or-later
 Summary: The plugin-hostd protocol library, a superset of mod-host's text protocol
@@ -188,8 +188,10 @@ make test-node-installed PREFIX=%{_prefix}
 %{_datadir}/plugin-hostd-protocol/plugin-hostd.schema.json
 %{_datadir}/plugin-hostd-protocol/shapes/
 %{_datadir}/plugin-hostd-protocol/protocol-gen.c
+%{_datadir}/plugin-hostd-protocol/surface_names.h
 %{_datadir}/plugin-hostd-protocol/codec-fixtures.json
 %{_datadir}/plugin-hostd-protocol/identity-ratchet.py
+%{_datadir}/plugin-hostd-protocol/search-paths-ratchet.py
 
 %files -n python3-plugin-hostd-client
 %license COPYING
@@ -306,6 +308,28 @@ shows the English source sentence.
 # END langpacks
 
 %changelog
+* Tue Dec 22 2026 Pau Aliagas <linuxnow@gmail.com> - 0.26.0-1
+- The resource profile's domain, resource, with its catalogs, and its
+  renders: <plugin-hostd-protocol/resource_hints.h> and omx-resource-
+  hints.ttl.
+- The curve verbs' shape words are omx-dsp's camelCase spelling, lowShelf
+  and highShelf.
+
+* Tue Dec 22 2026 Pau Aliagas <linuxnow@gmail.com> - 0.25.0-1
+- The protocol JSON gains the section surface: every define and table of
+  surface.h with the value the compiler gives it, and the words of
+  host_verbs.h and vocabulary.h; surface_names.h is installed beside
+  protocol-gen.c
+- phd_utf8_valid (surface.h) and phd_word_quoted (utils.h) are new inline
+  functions: a host checks a string and writes a quoted word with them
+- phd_string_valid refuses U+007F and U+0080 to U+009F, as the contract
+  declares; strarr_split reads a quoted word that starts with an escape back
+  as it was written
+- search-paths-ratchet.py is installed, named by the pkg-config variable
+  searchpathsratchet
+- The descriptions of the contract domains are prose only, their units named
+  by omx-contract's unit words
+
 * Fri Dec 18 2026 Pau Aliagas <linuxnow@gmail.com> - 0.24.1-1
 - Release of the wave merged on devel.
 
