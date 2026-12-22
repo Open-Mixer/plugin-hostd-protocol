@@ -86,22 +86,6 @@
 ************************************************************************************************************************
 */
 
-/* a token's quotes out: each '"' goes and the character after it stays, whatever it is, so "" leaves one '"'. The split
- * writes an escape (\" and, inside quotes, \\) as a '"' before the character it keeps (the quoted-escaped argument,
- * grammar/plugin-hostd-protocol.abnf), so no byte of the line is read as anything but itself */
-static void parse_quote(char *str)
-{
-    char *r = str, *w = str;
-
-    while (*r)
-    {
-        if (*r == '"' && !*++r)
-            break;
-        *w++ = *r++;
-    }
-    *w = '\0';
-}
-
 static void trim_spaces(char *str)
 {
     char *pstr = str + strlen(str);
@@ -124,10 +108,10 @@ static void trim_spaces(char *str)
 
 char** strarr_split(char *str)
 {
-    uint32_t count;
-    char *pstr, **list = NULL;
+    uint32_t count, total;
+    char *pstr, *out, **list = NULL;
     const char token = ' ';
-    uint8_t quote;
+    uint8_t quote, closed;
 
     if (!str) return list;
 
@@ -173,60 +157,54 @@ char** strarr_split(char *str)
     list = MALLOC((count + 1) * sizeof(char *));
     if (list == NULL) return NULL;
 
-    // fill the list pointers
-    pstr = str;
+    // fill the list: each word is written down over itself, its quotes and the backslash of each escape left out
     quote = 0;
-    list[0] = pstr;
+    closed = 0;
+    list[0] = out = str;
+    total = count;
     count = 0;
-    while (*pstr)
+    for (pstr = str; *pstr; pstr++)
     {
         if (*pstr == token && quote == 0)
         {
+            *out = '\0';
             *pstr = '\0';
             while (*(pstr + 1) && (*(pstr + 1) == token))
                 pstr++;
-            list[++count] = pstr + 1;
+            list[++count] = out = pstr + 1;
+            closed = 0;
+            continue;
         }
 #ifdef ENABLE_QUOTATION_MARKS
-        else if (*pstr == '\\' && *(pstr+1) == '"')
+        if (*pstr == '\\' && (*(pstr+1) == '"' || (quote && *(pstr+1) == '\\')))
         {
-            // an escaped quote: the backslash becomes a quote, which parse_quote() drops, keeping the quote after it
-            *pstr++ = '"';
-        }
-        else if (quote && *pstr == '\\' && *(pstr+1) == '\\')
-        {
-            // inside quotes, an escaped backslash: the same, parse_quote() keeps the second backslash
-            *pstr++ = '"';
+            // an escape: the character after the backslash is kept, whatever stands before it
+            pstr++;
         }
         else if (*pstr == '"')
         {
             if (quote == 0)
             {
                 quote = 1;
+                continue;
             }
-            else
+            if (*(pstr+1) != '"')
             {
-                if (*(pstr+1) == '"')
-                {
-                    pstr++;
-                }
-                else
-                {
-                    *pstr = '\0';
-                    quote = 0;
-                }
+                // the word ends at its closing quote: what follows it, up to the next space, is dropped
+                quote = 0;
+                closed = 1;
+                continue;
             }
+            pstr++;
         }
 #endif
-        pstr++;
+        if (!closed)
+            *out++ = *pstr;
     }
+    *out = '\0';
 
     list[++count] = NULL;
-
-#ifdef ENABLE_QUOTATION_MARKS
-    count = 0;
-    while (list[count]) parse_quote(list[count++]);
-#endif
+    assert(count <= total);
 
     return list;
 }

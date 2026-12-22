@@ -30,6 +30,7 @@
 ************************************************************************************************************************
 */
 
+#include <assert.h>
 #include <limits.h>
 #include <math.h>
 #include <stdio.h>
@@ -45,6 +46,7 @@
 // the bulk verbs, declared with the protocol's own (contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json)
 #include <plugin-hostd-protocol/host_verbs.h>
 #include <plugin-hostd-protocol/surface.h>
+#include <plugin-hostd-protocol/utils.h>
 
 
 /*
@@ -402,67 +404,22 @@ static void monitor_output_off_cb(proto_t *proto)
     protocol_response_int(resp, proto);
 }
 
-/* a name: valid UTF-8 (RFC 3629), at most 255 bytes, no control character of Unicode's class Cc (U+0000..U+001F, U+007F,
-   U+0080..U+009F) */
-static int valid_name(const char *s)
-{
-    const unsigned char *p = (const unsigned char *)s;
-    size_t len = strlen(s);
-
-    if (len >= HOST_INFO_STRING_SIZE)
-        return 0;
-    while (*p)
-    {
-        int extra;
-        if (*p < 0x20 || *p == 0x7f)
-            return 0;
-        if (*p < 0x80)
-            extra = 0;
-        else if ((*p & 0xe0) == 0xc0 && *p >= 0xc2)
-            extra = 1;
-        else if ((*p & 0xf0) == 0xe0)
-            extra = 2;
-        else if ((*p & 0xf8) == 0xf0 && *p <= 0xf4)
-            extra = 3;
-        else
-            return 0;
-        /* RFC 3629: the shortest form, no surrogate and nothing past U+10FFFF narrow the second byte after E0, ED, F0, F4 */
-        if ((*p == 0xe0 && p[1] < 0xa0) || (*p == 0xed && p[1] > 0x9f) || (*p == 0xf0 && p[1] < 0x90) || (*p == 0xf4 && p[1] > 0x8f))
-            return 0;
-        /* the C1 control characters U+0080..U+009F */
-        if (*p == 0xc2 && p[1] < 0xa0)
-            return 0;
-        for (p++; extra > 0; extra--, p++)
-            if ((*p & 0xc0) != 0x80)
-                return 0;
-    }
-    return 1;
-}
-
-static int valid_color(const char *s)
-{
-    int i;
-
-    if (strcmp(s, "-") == 0)
-        return 1;
-    if (s[0] != '#' || strlen(s) != 7)
-        return 0;
-    for (i = 1; i < 7; i++)
-        if (!strchr("0123456789abcdefABCDEF", s[i]))
-            return 0;
-    return 1;
-}
-
+/** track_info <instance> <name> <colour> [<kind>]: the words phd_track_info_valid takes go to the host, any other are -902
+ * PRE: proto is a line of TRACK_INFO's form: the verb and three words at least.
+ * POST: the host saw only words of the grammar, and one reply is sent. */
 static void track_info_cb(proto_t *proto)
 {
     const char *kind = proto->list_count > 4 ? proto->list[4] : NULL;
     int resp;
 
-    if (proto->list_count > 5 || !valid_name(proto->list[2]) || !valid_color(proto->list[3]) ||
-        (kind && strcmp(kind, "bus") != 0 && strcmp(kind, "return") != 0 && strcmp(kind, "master") != 0))
+    assert(proto && proto->list_count >= 4);
+    if (!phd_track_info_valid(proto->list, (int)proto->list_count))
         resp = ERR_INVALID_OPERATION;
     else if (g_plugin_info && g_plugin_info->track_info)
+    {
         resp = g_plugin_info->track_info(atoi(proto->list[1]), proto->list[2], proto->list[3], kind);
+        assert(proto->list_count <= 5);
+    }
     else
         resp = ERR_INVALID_OPERATION;
     protocol_response_int(resp, proto);
@@ -478,26 +435,9 @@ static void remote_pages_cb(proto_t *proto)
     protocol_response_int(resp, proto);
 }
 
-/* appends " \"text\"", a quote inside written as \" and a backslash as \\ (core.abnf's quoted, #88) */
-static size_t append_quoted(char *buf, size_t pos, size_t size, const char *text)
-{
-    if (pos + 2 < size)
-    {
-        buf[pos++] = ' ';
-        buf[pos++] = '"';
-    }
-    for (; *text && pos + 3 < size; text++)
-    {
-        if (*text == '"' || *text == '\\')
-            buf[pos++] = '\\';
-        buf[pos++] = *text;
-    }
-    if (pos + 1 < size)
-        buf[pos++] = '"';
-    buf[pos] = '\0';
-    return pos;
-}
-
+/** remote_page_get <instance> <page>: the page as one line, its section and name quoted words, its empty slots "-"
+ * PRE: proto is a line of REMOTE_PAGE_GET's form: the verb and two words.
+ * POST: one reply is sent: the whole page, or the host's error. */
 static void remote_page_get_cb(proto_t *proto)
 {
     host_remote_page_t page;
@@ -505,6 +445,7 @@ static void remote_page_get_cb(proto_t *proto)
     size_t pos;
     int resp, i;
 
+    assert(proto && proto->list_count >= 3);
     memset(&page, 0, sizeof(page));
     if (g_plugin_info && g_plugin_info->remote_page_get)
         resp = g_plugin_info->remote_page_get(atoi(proto->list[1]), atoi(proto->list[2]), &page);
@@ -518,10 +459,14 @@ static void remote_page_get_cb(proto_t *proto)
     }
 
     pos = snprintf(buffer, sizeof(buffer), "resp 0 %u", page.id);
-    pos = append_quoted(buffer, pos, sizeof(buffer), page.section);
-    pos = append_quoted(buffer, pos, sizeof(buffer), page.name);
+    /* a section and a name are HOST_INFO_STRING_SIZE bytes, so both fit however many of them take an escape */
+    buffer[pos++] = ' ';
+    pos += phd_word_quoted(buffer + pos, sizeof(buffer) - pos, page.section);
+    buffer[pos++] = ' ';
+    pos += phd_word_quoted(buffer + pos, sizeof(buffer) - pos, page.name);
     for (i = 0; i < HOST_REMOTE_PAGE_SLOTS; i++)
         pos += snprintf(buffer + pos, sizeof(buffer) - pos, " %s", page.slots[i][0] ? page.slots[i] : "-");
+    assert(pos < sizeof(buffer));
     protocol_response(buffer, proto);
 }
 
