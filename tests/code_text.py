@@ -9,8 +9,8 @@
 #   - the sentence is one sentence, plain, with no code name inside it, and ca is no copy of en;
 #   - the codes of this tree's domain host (contract.d/host/host.json, beside the domain given: the refusals every host
 #     answers, written in their own two-sentence style) each have their source sentence and their Catalan in the
-#     domain's own catalog (contract.d/host/catalogs/ca.json), with the same placeholders, and that catalog holds
-#     nothing else; the sentence rules above are the protocol's own codes'.
+#     domain's own catalog (contract.d/host/catalogs/ca.json, each key the item and the code: <ITEM>.<code>), with the
+#     same placeholders, and that catalog holds nothing else; the sentence rules above are the protocol's own codes'.
 #
 #   code_text.py <contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json> <protocol/plugin-hostd-protocol.json> <catalogs/ca.json>
 import json
@@ -104,17 +104,17 @@ hosted = {}
 for group, items in host.items():
     if isinstance(items, dict) and items.get("kind") == "codes":
         for name, code in items["codes"].items():
-            hosted[code["code"]] = ("%s.%s" % (group, name), code)
+            hosted["%s.%s" % (group, code["code"])] = ("%s.%s" % (group, name), code)
 if not hosted:
     fail("the domain host declares no code: the check read nothing")
-for word, (where, code) in sorted(hosted.items()):
+for key, (where, code) in sorted(hosted.items()):
     en = code.get("text", {}).get("en", "")
-    entry = host_messages.get(word)
+    entry = host_messages.get(key)
     ca = entry if isinstance(entry, str) else (entry or {}).get("text", "")
     if not en.strip():
-        fail("%s (%s): no source sentence" % (where, word))
+        fail("%s (%s): no source sentence" % (where, key))
     elif not ca.strip():
-        fail("%s (%s): no Catalan in contract.d/host/catalogs/ca.json" % (where, word))
+        fail("%s (%s): no Catalan in contract.d/host/catalogs/ca.json" % (where, key))
     elif set(PLACEHOLDER.findall(en)) != set(PLACEHOLDER.findall(ca)):
         fail("%s: en uses %s and ca %s" % (where, sorted(PLACEHOLDER.findall(en)), sorted(PLACEHOLDER.findall(ca))))
 

@@ -1,5 +1,5 @@
 Name: plugin-hostd-protocol
-Version: 0.26.0
+Version: 0.27.0
 Release:        %{?omx_build}%{!?omx_build:1}%{?dist}
 License: GPL-3.0-or-later
 Summary: The plugin-hostd protocol library, a superset of mod-host's text protocol
@@ -308,6 +308,14 @@ shows the English source sentence.
 # END langpacks
 
 %changelog
+* Tue Dec 22 2026 Pau Aliagas <linuxnow@gmail.com> - 0.27.0-1
+- omx-contract 0.32.0: the messages of the domain host's catalogs are keyed
+  by their item, HOST_REPLY_CODES.<code>.
+- The contract ratchet runs in its one-command form over the whole tree,
+  internal functions included.
+- The grammar names a curve term's unit unit-id, as omx-contract's grammar
+  does.
+
 * Tue Dec 22 2026 Pau Aliagas <linuxnow@gmail.com> - 0.26.0-1
 - The resource profile's domain, resource, with its catalogs, and its
   renders: <plugin-hostd-protocol/resource_hints.h> and omx-resource-

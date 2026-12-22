@@ -269,8 +269,8 @@ units = header_words("OMX_CURVE_UNIT_WORDS")
 if not units:
     fail("omx-dsp/curve_words.h's OMX_CURVE_UNIT_WORDS holds no unit")
 for unit in units:
-    if not parses("curve-unit", unit):
-        fail(f"curve-unit refuses {unit!r}, an id of omx-dsp's OMX_CURVE_UNIT_WORDS")
+    if not parses("unit-id", unit):
+        fail(f"unit-id refuses {unit!r}, an id of omx-dsp's OMX_CURVE_UNIT_WORDS")
 for line in ("clear", "transfer_curve dynamics threshold=thr:dBFS ratio=ratio:ratio knee=k:dB makeup=g:dB",
              "eq_response eq band_freq.0=f_0:Hz band_gain.0=g_0:coef band_q.0=w_0:oct band_type.0=ft_0@off|peaking|lowShelf|highShelf",
              "eq_response eq band_type.31=t-31@-|peaking band_freq.31=f.31:kHz@notch hpf_on=:bypass",

@@ -1,3 +1,14 @@
+plugin-hostd-protocol (0.27.0) unstable; urgency=medium
+
+  * omx-contract 0.32.0: the messages of the domain host's catalogs are
+    keyed by their item, HOST_REPLY_CODES.<code>.
+  * The contract ratchet runs in its one-command form over the whole tree,
+    internal functions included.
+  * The grammar names a curve term's unit unit-id, as omx-contract's grammar
+    does.
+
+ -- Pau Aliagas <linuxnow@gmail.com>  Tue, 22 Dec 2026 22:40:49 +0100
+
 plugin-hostd-protocol (0.26.0) unstable; urgency=medium
 
   * The resource profile's domain, resource, with its catalogs, and its

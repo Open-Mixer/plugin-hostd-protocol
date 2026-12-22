@@ -58,7 +58,7 @@ jobs:
         env:
           DOC_GATE_BASE: origin/${{ github.base_ref || github.event.repository.default_branch }}
 
-  # the contract ratchet: every exported function this pull request touches states its PRE and POST and checks its PRE
+  # the contract ratchet: every function this pull request touches, internal ones too, states its PRE and POST and checks both
   # (make contract-ratchet; omx-contract's omx-contract-ratchet, from the channel, never a copy here), judged against the
   # pull request's base
   contract-ratchet:
