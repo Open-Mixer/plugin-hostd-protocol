@@ -20,6 +20,7 @@ make fuzz-corpus              # regenerate fuzz/corpus from tests/host-scenarios
 make fuzz-records             # every check's mutant: record makes that check abort on its input: seed
 make fuzz-sabotage            # every fuzz/sabotage/ patch is caught by the check it names, and only by it
 make fuzz-coverage            # llvm-cov over each corpus, held to fuzz/coverage-floor.txt (needs llvm)
+make test-fuzz-seeds          # gcc, no libFuzzer: every harness links and exits 0 on every seed (part of make test)
 ```
 
 ## The checks
@@ -48,7 +49,11 @@ below its floor, or a check no seed reaches, turns `make fuzz-coverage` red. Rai
 lower one only with the change that removed the lines.
 
 When a change to `src/` moves a line a record names, `make test-fuzz-record-lines` (part of `make test`, no
-compiler) and `make fuzz-records` name the record; fix its line there.
+compiler) and `make fuzz-records` name the record; fix its line there. `make test-fuzz-seeds` (part of `make test`
+too) builds every harness with the tree's own compiler and `fuzz/seed-driver.c` as its `main()`, no libFuzzer and no
+sanitizer, and runs it once over every seed of `fuzz/corpus/<harness>` and `fuzz/corpus-abnf/<harness>`: a harness
+whose expectation disagrees with the library on a committed seed is red in its own pull request, where the tag-only
+fuzz workflow found `extra-7` and `scenario-38` only after v0.22.2 was out (#223).
 
 One harness by hand: `build/fuzz/fuzz_dispatch fuzz/corpus/dispatch` (add `-max_total_time=60`).
 A crash leaves its input in `build/fuzz/artifacts/`; run the harness on that file to reproduce it.

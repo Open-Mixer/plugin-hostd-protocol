@@ -160,7 +160,7 @@ test-doc-gates:
 test: test-protocol test-protocol-commands test-utils test-socket test-bind test-adopt test-golden test-golden-modhost \
       test-fixes test-fixes-sabotage test-forms test-forms-sabotage test-hello test-curve test-monitor test-runner test-runner-quiet test-hello-sabotage test-bind-sabotage test-install test-abi version-check \
       check-generated test-probe-words test-pin-words test-identity test-param-scales test-grouping-reasons test-placement-words test-estimate-words test-protocol-domain test-domain-renders check-protocol-doc test-feedback-args test-transient-codes test-search-paths test-surface test-property-rows test-reply-args test-verb-table test-mod-host-json test-generated-sabotage test-default-lv2-worker test-ask-unknown test-code-text test-client test-codec test-nul test-no-floors test-requires-list test-probe-format test-no-clap-core-read test-no-plugin-db-read test-bounds test-number test-no-epoch test-no-backcompat test-no-fedora44 test-same-pass \
-      test-fuzz-record-lines \
+      test-fuzz-record-lines test-fuzz-seeds \
       test-client-installed \
       test-curve-words \
       test-rpm-name-on-debian
@@ -831,6 +831,26 @@ test-abnf-corpus:
 .PHONY: test-fuzz-record-lines
 test-fuzz-record-lines:
 	sh fuzz/record-lines.sh
+
+# every harness links and exits 0 on every seed of its corpus (fuzz/corpus and the grammar's fuzz/corpus-abnf) in the
+# ordinary build: $(CC), no libFuzzer, no sanitizer, fuzz/seed-driver.c as its main(), run from the build directory (the
+# scenario harness writes its scratch file where it runs). This is what a pull request's
+# make test runs; a harness whose expectation disagrees with the library on a committed seed, as fuzz_dispatch did on
+# extra-7 and scenario-38 at the v0.22.2 tag (#223), is red here and not first at the
+# tag's fuzz workflow. The sanitizers and the mutants stay with make fuzz-run, fuzz-records and fuzz-sabotage.
+FUZZ_SEED_BUILD := build/fuzz-seeds
+.PHONY: test-fuzz-seeds
+test-fuzz-seeds:
+	@set -e; mkdir -p $(FUZZ_SEED_BUILD); for h in $(FUZZ_HARNESSES); do \
+	  $(CC) -O1 -g -std=gnu99 -D_GNU_SOURCE -Werror=implicit-function-declaration $(INCS) -Ifuzz -o $(FUZZ_SEED_BUILD)/fuzz_$$h \
+	      fuzz/fuzz_$$h.c fuzz/seed-driver.c $(FUZZ_SRCS) -lpthread -lm; \
+	  seeds=$$(find $(CURDIR)/fuzz/corpus/$$h $(CURDIR)/fuzz/corpus-abnf/$$h -type f 2>/dev/null | sort); \
+	  [ -n "$$seeds" ] || { echo "test-fuzz-seeds: RED -- fuzz_$$h has no seed"; exit 1; }; \
+	  (cd $(FUZZ_SEED_BUILD) && ./fuzz_$$h $$seeds) >$(FUZZ_SEED_BUILD)/$$h.log 2>&1 || \
+	      { cat $(FUZZ_SEED_BUILD)/$$h.log; echo "test-fuzz-seeds: RED -- fuzz_$$h did not exit 0 on every seed"; exit 1; }; \
+	  echo "fuzz_$$h: $$(tail -1 $(FUZZ_SEED_BUILD)/$$h.log)"; \
+	done
+	@echo "ok   every fuzz harness links and exits 0 on every seed of its corpus"
 
 # each fuzz/sabotage/ patch is a one-line bug the check_<property> it names must catch, and only that one
 fuzz-sabotage:
