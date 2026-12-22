@@ -292,11 +292,11 @@ int main(void)
     set(4, 0, 2.0f), set(4, 1, 1000.0f), set(4, 2, 2.0f), set(4, 3, 1.0f), set(4, 4, 1.0f);
     set(4, 5, 0.12f), set(4, 6, 24.0f);
     expect(&c, "bind an EQ",
-           "curve_bind 4 1 eq_response eq band_type.0=p0@off|bell|lowshelf|highshelf band_freq.0=p1:Hz band_gain.0=p2:coef "
+           "curve_bind 4 1 eq_response eq band_type.0=p0@off|peaking|lowShelf|highShelf band_freq.0=p1:Hz band_gain.0=p2:coef "
            "band_q.0=p3:oct band_on.0=p4 hpf_freq=p5:kHz hpf_slope=p6:dB", "resp 0");
     {
         struct omx_curve_term t[] = {
-            {OMX_CURVE_ROLES_BAND_TYPE, 0, 2.0f, OMX_CURVE_UNITS_NONE, OMX_CURVE_SHAPES_LOWSHELF, OMX_CURVE_ORIGINS_USER},
+            {OMX_CURVE_ROLES_BAND_TYPE, 0, 2.0f, OMX_CURVE_UNITS_NONE, OMX_CURVE_SHAPES_LOW_SHELF, OMX_CURVE_ORIGINS_USER},
             {OMX_CURVE_ROLES_BAND_FREQ, 0, 1000.0f, OMX_CURVE_UNITS_HZ, OMX_CURVE_NO_SHAPE, OMX_CURVE_ORIGINS_USER},
             {OMX_CURVE_ROLES_BAND_GAIN, 0, 2.0f, OMX_CURVE_UNITS_COEF, OMX_CURVE_NO_SHAPE, OMX_CURVE_ORIGINS_USER},
             {OMX_CURVE_ROLES_BAND_Q, 0, 1.0f, OMX_CURVE_UNITS_OCT, OMX_CURVE_NO_SHAPE, OMX_CURVE_ORIGINS_USER},
@@ -308,8 +308,8 @@ int main(void)
         expect_curve(&c, "EQ points", "curve_points 4 1 64", &rq);
         set(4, 0, 1.0f);
         t[0].value = 1.0f;
-        t[0].shape = OMX_CURVE_SHAPES_BELL;
-        expect_curve(&c, "the band_type's value picks the bell", "curve_points 4 1 64", &rq);
+        t[0].shape = OMX_CURVE_SHAPES_PEAKING;
+        expect_curve(&c, "the band_type's value picks the peaking band", "curve_points 4 1 64", &rq);
         /* 256 points with three sections drawn: 256 - 9 grid points fit, one more does not */
         rq.points = OMX_CURVE_POINTS_MAX - 9u;
         expect_curve(&c, "247 grid points and nine anchors", "curve_points 4 1 247", &rq);
@@ -336,10 +336,10 @@ int main(void)
     /* -- a band a corrector planted (param_origin names it) draws a mark; one it did not names none */
     set(4, 30, 1000.0f), set(4, 31, 6.0f), set(4, 32, 2.0f);
     expect(&c, "bind a band a corrector planted",
-           "curve_bind 4 4 eq_response eq band_freq.0=p30:Hz@bell band_gain.0=p31:dB band_q.0=p32", "resp 0");
+           "curve_bind 4 4 eq_response eq band_freq.0=p30:Hz@peaking band_gain.0=p31:dB band_q.0=p32", "resp 0");
     {
         struct omx_curve_term t[] = {
-            {OMX_CURVE_ROLES_BAND_FREQ, 0, 1000.0f, OMX_CURVE_UNITS_HZ, OMX_CURVE_SHAPES_BELL, OMX_CURVE_ORIGINS_FBS_FIXED},
+            {OMX_CURVE_ROLES_BAND_FREQ, 0, 1000.0f, OMX_CURVE_UNITS_HZ, OMX_CURVE_SHAPES_PEAKING, OMX_CURVE_ORIGINS_FBS_FIXED},
             {OMX_CURVE_ROLES_BAND_GAIN, 0, 6.0f, OMX_CURVE_UNITS_DB, OMX_CURVE_NO_SHAPE, OMX_CURVE_ORIGINS_USER},
             {OMX_CURVE_ROLES_BAND_Q, 0, 2.0f, OMX_CURVE_UNITS_NONE, OMX_CURVE_NO_SHAPE, OMX_CURVE_ORIGINS_USER},
         };
@@ -352,10 +352,10 @@ int main(void)
     }
     set(4, 33, 500.0f);
     expect(&c, "bind a band on p33: param_origin names it none",
-           "curve_bind 4 5 eq_response eq band_freq.0=p33:Hz@bell band_gain.0=p31:dB band_q.0=p32", "resp 0");
+           "curve_bind 4 5 eq_response eq band_freq.0=p33:Hz@peaking band_gain.0=p31:dB band_q.0=p32", "resp 0");
     {
         struct omx_curve_term t[] = {
-            {OMX_CURVE_ROLES_BAND_FREQ, 0, 500.0f, OMX_CURVE_UNITS_HZ, OMX_CURVE_SHAPES_BELL, OMX_CURVE_ORIGINS_USER},
+            {OMX_CURVE_ROLES_BAND_FREQ, 0, 500.0f, OMX_CURVE_UNITS_HZ, OMX_CURVE_SHAPES_PEAKING, OMX_CURVE_ORIGINS_USER},
             {OMX_CURVE_ROLES_BAND_GAIN, 0, 6.0f, OMX_CURVE_UNITS_DB, OMX_CURVE_NO_SHAPE, OMX_CURVE_ORIGINS_USER},
             {OMX_CURVE_ROLES_BAND_Q, 0, 2.0f, OMX_CURVE_UNITS_NONE, OMX_CURVE_NO_SHAPE, OMX_CURVE_ORIGINS_USER},
         };
@@ -367,11 +367,11 @@ int main(void)
     /* -- a head filter's slope from its declared enumeration: the choice value picks the dB per octave */
     set(4, 20, 1000.0f), set(4, 21, 100.0f), set(4, 22, 1.0f);
     expect(&c, "bind a high-pass whose slope is a choice of 12 or 24",
-           "curve_bind 4 2 eq_response eq band_freq.0=p20:Hz@bell band_gain.0=p0:dB band_q.0=p3 hpf_freq=p21:Hz hpf_slope=p22@12|24", "resp 0");
+           "curve_bind 4 2 eq_response eq band_freq.0=p20:Hz@peaking band_gain.0=p0:dB band_q.0=p3 hpf_freq=p21:Hz hpf_slope=p22@12|24", "resp 0");
     {
         set(4, 0, 2.0f), set(4, 3, 1.0f);
         struct omx_curve_term t[] = {
-            {OMX_CURVE_ROLES_BAND_FREQ, 0, 1000.0f, OMX_CURVE_UNITS_HZ, OMX_CURVE_SHAPES_BELL, OMX_CURVE_ORIGINS_USER},
+            {OMX_CURVE_ROLES_BAND_FREQ, 0, 1000.0f, OMX_CURVE_UNITS_HZ, OMX_CURVE_SHAPES_PEAKING, OMX_CURVE_ORIGINS_USER},
             {OMX_CURVE_ROLES_BAND_GAIN, 0, 2.0f, OMX_CURVE_UNITS_DB, OMX_CURVE_NO_SHAPE, OMX_CURVE_ORIGINS_USER},
             {OMX_CURVE_ROLES_BAND_Q, 0, 1.0f, OMX_CURVE_UNITS_NONE, OMX_CURVE_NO_SHAPE, OMX_CURVE_ORIGINS_USER},
             {OMX_CURVE_ROLES_HPF_FREQ, 0, 100.0f, OMX_CURVE_UNITS_HZ, OMX_CURVE_NO_SHAPE, OMX_CURVE_ORIGINS_USER},
@@ -387,7 +387,7 @@ int main(void)
         expect(&c, "a slope with no enumeration and no dB unit", "curve_bind 4 3 eq_response eq hpf_freq=p21:Hz hpf_slope=p22", "resp 0");
         expect(&c, "is term-missing", "curve_points 4 3 40", "resp -537");
         expect(&c, "a slope enumeration of no number", "curve_bind 4 3 eq_response eq hpf_slope=p22@12|x", "resp -902");
-        expect(&c, "a shape word on a slope", "curve_bind 4 3 eq_response eq hpf_slope=p22@bell", "resp -902");
+        expect(&c, "a shape word on a slope", "curve_bind 4 3 eq_response eq hpf_slope=p22@peaking", "resp -902");
         set(4, 22, 1.0f);
     }
 
@@ -407,13 +407,13 @@ int main(void)
             pos = (size_t)snprintf(line, sizeof(line), "curve_bind 3 2 eq_response eq");
             for (b = k * 11; b < 32 && b < (k + 1) * 11; b++)
                 pos += (size_t)snprintf(line + pos, sizeof(line) - pos,
-                                        " band_freq.%d=p%d:Hz band_gain.%d=p%d:dB band_q.%d=p%d band_type.%d=p%d@bell|lowshelf|highshelf",
+                                        " band_freq.%d=p%d:Hz band_gain.%d=p%d:dB band_q.%d=p%d band_type.%d=p%d@peaking|lowShelf|highShelf",
                                         b, 10 + 4 * b, b, 11 + 4 * b, b, 12 + 4 * b, b, 13 + 4 * b);
             expect(&c, "a third of a 32-band binding", line, "resp 0");
         }
         for (b = 0; b < 32; b++)
         {
-            const int sh[3] = {OMX_CURVE_SHAPES_BELL, OMX_CURVE_SHAPES_LOWSHELF, OMX_CURVE_SHAPES_HIGHSHELF};
+            const int sh[3] = {OMX_CURVE_SHAPES_PEAKING, OMX_CURVE_SHAPES_LOW_SHELF, OMX_CURVE_SHAPES_HIGH_SHELF};
             t[rq.nterms++] = (struct omx_curve_term){OMX_CURVE_ROLES_BAND_FREQ, (uint32_t)b, g_params[0][10 + 4 * b], OMX_CURVE_UNITS_HZ, OMX_CURVE_NO_SHAPE, OMX_CURVE_ORIGINS_USER};
             t[rq.nterms++] = (struct omx_curve_term){OMX_CURVE_ROLES_BAND_GAIN, (uint32_t)b, g_params[0][11 + 4 * b], OMX_CURVE_UNITS_DB, OMX_CURVE_NO_SHAPE, OMX_CURVE_ORIGINS_USER};
             t[rq.nterms++] = (struct omx_curve_term){OMX_CURVE_ROLES_BAND_Q, (uint32_t)b, g_params[0][12 + 4 * b], OMX_CURVE_UNITS_NONE, OMX_CURVE_NO_SHAPE, OMX_CURVE_ORIGINS_USER};
@@ -527,10 +527,10 @@ int main(void)
     expect(&c, "a host's own control is a symbol: :db with no unit", "curve_bind 3 0 transfer_curve dynamics threshold=:db", "resp -538");
     expect(&c, "a host's own control the instance does not have", "curve_bind 3 0 transfer_curve dynamics threshold=:db:dB", "resp -103");
     expect(&c, "an empty unit", "curve_bind 3 0 transfer_curve dynamics threshold=p0:", "resp -902");
-    expect(&c, "a shape on a role with none", "curve_bind 3 0 transfer_curve dynamics threshold=p0:dB@bell", "resp -902");
-    expect(&c, "two fixed shapes", "curve_bind 3 0 eq_response eq band_freq.0=p0:Hz@bell|notch", "resp -902");
-    expect(&c, "a shape the grammar does not take", "curve_bind 3 0 eq_response eq band_type.0=p0@bell|wobble", "resp -902");
-    expect(&c, "an empty shape", "curve_bind 3 0 eq_response eq band_type.0=p0@bell||notch", "resp -902");
+    expect(&c, "a shape on a role with none", "curve_bind 3 0 transfer_curve dynamics threshold=p0:dB@peaking", "resp -902");
+    expect(&c, "two fixed shapes", "curve_bind 3 0 eq_response eq band_freq.0=p0:Hz@peaking|notch", "resp -902");
+    expect(&c, "a shape the grammar does not take", "curve_bind 3 0 eq_response eq band_type.0=p0@peaking|wobble", "resp -902");
+    expect(&c, "an empty shape", "curve_bind 3 0 eq_response eq band_type.0=p0@peaking||notch", "resp -902");
     expect(&c, "a character no symbol has", "curve_bind 3 0 transfer_curve dynamics threshold=p0/x:dB", "resp -902");
     expect(&c, "points that are no number", "curve_points 3 0 many", "resp -902");
     expect(&c, "an instance that is no number", "curve_bind 3x 0 transfer_curve dynamics threshold=p0:dB", "resp -902");

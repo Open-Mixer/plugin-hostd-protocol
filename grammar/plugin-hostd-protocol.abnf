@@ -76,7 +76,7 @@ curve-role       = %s"band_type" / %s"band_freq" / %s"band_gain" / %s"band_q" / 
 curve-symbol     = [":"] 1*(ALPHA / DIGIT / "_" / "-" / ".")
 curve-unit       = 1*ALPHA
 curve-shapes     = curve-shape *("|" curve-shape)
-curve-shape      = %s"off" / %s"bell" / %s"lowshelf" / %s"highshelf" / %s"highpass" / %s"lowpass" / %s"notch" / "-" /
+curve-shape      = %s"off" / %s"peaking" / %s"lowShelf" / %s"highShelf" / %s"highpass" / %s"lowpass" / %s"notch" / "-" /
                    %s"allpass1" / %s"allpass2"
 ; a head filter's slope, dB per octave of each choice value from 0: the role's declared enumeration
 curve-slopes     = curve-db *("|" curve-db)

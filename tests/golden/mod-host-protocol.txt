@@ -123,7 +123,7 @@
 < not found
 = 
 # scenario-32 answer 0
-> curve_bind 3 0 transfer_curve dynamics threshold=gain:dB@bell
+> curve_bind 3 0 transfer_curve dynamics threshold=gain:dB@peaking
 < not found
 = 
 # scenario-33 answer 0
@@ -351,7 +351,7 @@
 < many arguments
 = 
 # fuzz/corpus/protocol/extra-25 answer 0
-> curve_bind 3 0 eq_response eq band_type.0=gain@off|bell|lowshelf|- band_freq.0=gain:Hz band_gain.0=gain:coef band_q.0=gain:oct
+> curve_bind 3 0 eq_response eq band_type.0=gain@off|peaking|lowShelf|- band_freq.0=gain:Hz band_gain.0=gain:coef band_q.0=gain:oct
 < not found
 = 
 # fuzz/corpus/protocol/extra-26 answer 0
@@ -367,7 +367,7 @@
 < not found
 = 
 # fuzz/corpus/protocol/extra-29 answer 0
-> curve_bind 3 0 eq_response eq band_freq.x=gain:Hz band_q.0=:bypass@bell
+> curve_bind 3 0 eq_response eq band_freq.x=gain:Hz band_q.0=:bypass@peaking
 < not found
 = 
 # fuzz/corpus/protocol/extra-3 answer 0
@@ -595,7 +595,7 @@
 < not found
 = 
 # fuzz/corpus/protocol/scenario-9 answer 0
-> curve_bind 3 0 transfer_curve dynamics threshold=gain:dB@bell
+> curve_bind 3 0 transfer_curve dynamics threshold=gain:dB@peaking
 < not found
 = 
 # dispatch:fuzz/corpus/dispatch/add-clap-high-bytes answer 0
@@ -671,7 +671,7 @@
 < many arguments
 = 
 # dispatch:fuzz/corpus/dispatch/extra-25 answer 0
-> curve_bind 3 0 eq_response eq band_type.0=gain@off|bell|lowshelf|- band_freq.0=gain:Hz band_gain.0=gain:coef band_q.0=gain:oct
+> curve_bind 3 0 eq_response eq band_type.0=gain@off|peaking|lowShelf|- band_freq.0=gain:Hz band_gain.0=gain:coef band_q.0=gain:oct
 < not found
 = 
 # dispatch:fuzz/corpus/dispatch/extra-26 answer 0
@@ -687,7 +687,7 @@
 < not found
 = 
 # dispatch:fuzz/corpus/dispatch/extra-29 answer 0
-> curve_bind 3 0 eq_response eq band_freq.x=gain:Hz band_q.0=:bypass@bell
+> curve_bind 3 0 eq_response eq band_freq.x=gain:Hz band_q.0=:bypass@peaking
 < not found
 = 
 # dispatch:fuzz/corpus/dispatch/extra-3 answer 0
@@ -927,7 +927,7 @@
 < not found
 = 
 # dispatch:fuzz/corpus/dispatch/scenario-9 answer 0
-> curve_bind 3 0 transfer_curve dynamics threshold=gain:dB@bell
+> curve_bind 3 0 transfer_curve dynamics threshold=gain:dB@peaking
 < not found
 = 
 # dispatch:fuzz/corpus/dispatch/track-info-beyond answer 0
@@ -1091,7 +1091,7 @@
 < not found
 = 
 # scenario-32 answer 1
-> curve_bind 3 0 transfer_curve dynamics threshold=gain:dB@bell
+> curve_bind 3 0 transfer_curve dynamics threshold=gain:dB@peaking
 < not found
 = 
 # scenario-33 answer 1
@@ -1319,7 +1319,7 @@
 < many arguments
 = 
 # fuzz/corpus/protocol/extra-25 answer 1
-> curve_bind 3 0 eq_response eq band_type.0=gain@off|bell|lowshelf|- band_freq.0=gain:Hz band_gain.0=gain:coef band_q.0=gain:oct
+> curve_bind 3 0 eq_response eq band_type.0=gain@off|peaking|lowShelf|- band_freq.0=gain:Hz band_gain.0=gain:coef band_q.0=gain:oct
 < not found
 = 
 # fuzz/corpus/protocol/extra-26 answer 1
@@ -1335,7 +1335,7 @@
 < not found
 = 
 # fuzz/corpus/protocol/extra-29 answer 1
-> curve_bind 3 0 eq_response eq band_freq.x=gain:Hz band_q.0=:bypass@bell
+> curve_bind 3 0 eq_response eq band_freq.x=gain:Hz band_q.0=:bypass@peaking
 < not found
 = 
 # fuzz/corpus/protocol/extra-3 answer 1
@@ -1563,7 +1563,7 @@
 < not found
 = 
 # fuzz/corpus/protocol/scenario-9 answer 1
-> curve_bind 3 0 transfer_curve dynamics threshold=gain:dB@bell
+> curve_bind 3 0 transfer_curve dynamics threshold=gain:dB@peaking
 < not found
 = 
 # dispatch:fuzz/corpus/dispatch/add-clap-high-bytes answer 1
@@ -1639,7 +1639,7 @@
 < many arguments
 = 
 # dispatch:fuzz/corpus/dispatch/extra-25 answer 1
-> curve_bind 3 0 eq_response eq band_type.0=gain@off|bell|lowshelf|- band_freq.0=gain:Hz band_gain.0=gain:coef band_q.0=gain:oct
+> curve_bind 3 0 eq_response eq band_type.0=gain@off|peaking|lowShelf|- band_freq.0=gain:Hz band_gain.0=gain:coef band_q.0=gain:oct
 < not found
 = 
 # dispatch:fuzz/corpus/dispatch/extra-26 answer 1
@@ -1655,7 +1655,7 @@
 < not found
 = 
 # dispatch:fuzz/corpus/dispatch/extra-29 answer 1
-> curve_bind 3 0 eq_response eq band_freq.x=gain:Hz band_q.0=:bypass@bell
+> curve_bind 3 0 eq_response eq band_freq.x=gain:Hz band_q.0=:bypass@peaking
 < not found
 = 
 # dispatch:fuzz/corpus/dispatch/extra-3 answer 1
@@ -1895,7 +1895,7 @@
 < not found
 = 
 # dispatch:fuzz/corpus/dispatch/scenario-9 answer 1
-> curve_bind 3 0 transfer_curve dynamics threshold=gain:dB@bell
+> curve_bind 3 0 transfer_curve dynamics threshold=gain:dB@peaking
 < not found
 = 
 # dispatch:fuzz/corpus/dispatch/track-info-beyond answer 1
@@ -2059,7 +2059,7 @@
 < not found
 = 
 # scenario-32 answer 2
-> curve_bind 3 0 transfer_curve dynamics threshold=gain:dB@bell
+> curve_bind 3 0 transfer_curve dynamics threshold=gain:dB@peaking
 < not found
 = 
 # scenario-33 answer 2
@@ -2287,7 +2287,7 @@
 < many arguments
 = 
 # fuzz/corpus/protocol/extra-25 answer 2
-> curve_bind 3 0 eq_response eq band_type.0=gain@off|bell|lowshelf|- band_freq.0=gain:Hz band_gain.0=gain:coef band_q.0=gain:oct
+> curve_bind 3 0 eq_response eq band_type.0=gain@off|peaking|lowShelf|- band_freq.0=gain:Hz band_gain.0=gain:coef band_q.0=gain:oct
 < not found
 = 
 # fuzz/corpus/protocol/extra-26 answer 2
@@ -2303,7 +2303,7 @@
 < not found
 = 
 # fuzz/corpus/protocol/extra-29 answer 2
-> curve_bind 3 0 eq_response eq band_freq.x=gain:Hz band_q.0=:bypass@bell
+> curve_bind 3 0 eq_response eq band_freq.x=gain:Hz band_q.0=:bypass@peaking
 < not found
 = 
 # fuzz/corpus/protocol/extra-3 answer 2
@@ -2531,7 +2531,7 @@
 < not found
 = 
 # fuzz/corpus/protocol/scenario-9 answer 2
-> curve_bind 3 0 transfer_curve dynamics threshold=gain:dB@bell
+> curve_bind 3 0 transfer_curve dynamics threshold=gain:dB@peaking
 < not found
 = 
 # dispatch:fuzz/corpus/dispatch/add-clap-high-bytes answer 2
@@ -2607,7 +2607,7 @@
 < many arguments
 = 
 # dispatch:fuzz/corpus/dispatch/extra-25 answer 2
-> curve_bind 3 0 eq_response eq band_type.0=gain@off|bell|lowshelf|- band_freq.0=gain:Hz band_gain.0=gain:coef band_q.0=gain:oct
+> curve_bind 3 0 eq_response eq band_type.0=gain@off|peaking|lowShelf|- band_freq.0=gain:Hz band_gain.0=gain:coef band_q.0=gain:oct
 < not found
 = 
 # dispatch:fuzz/corpus/dispatch/extra-26 answer 2
@@ -2623,7 +2623,7 @@
 < not found
 = 
 # dispatch:fuzz/corpus/dispatch/extra-29 answer 2
-> curve_bind 3 0 eq_response eq band_freq.x=gain:Hz band_q.0=:bypass@bell
+> curve_bind 3 0 eq_response eq band_freq.x=gain:Hz band_q.0=:bypass@peaking
 < not found
 = 
 # dispatch:fuzz/corpus/dispatch/extra-3 answer 2
@@ -2863,7 +2863,7 @@
 < not found
 = 
 # dispatch:fuzz/corpus/dispatch/scenario-9 answer 2
-> curve_bind 3 0 transfer_curve dynamics threshold=gain:dB@bell
+> curve_bind 3 0 transfer_curve dynamics threshold=gain:dB@peaking
 < not found
 = 
 # dispatch:fuzz/corpus/dispatch/track-info-beyond answer 2
@@ -3027,7 +3027,7 @@
 < not found
 = 
 # scenario-32 answer 3
-> curve_bind 3 0 transfer_curve dynamics threshold=gain:dB@bell
+> curve_bind 3 0 transfer_curve dynamics threshold=gain:dB@peaking
 < not found
 = 
 # scenario-33 answer 3
@@ -3255,7 +3255,7 @@
 < many arguments
 = 
 # fuzz/corpus/protocol/extra-25 answer 3
-> curve_bind 3 0 eq_response eq band_type.0=gain@off|bell|lowshelf|- band_freq.0=gain:Hz band_gain.0=gain:coef band_q.0=gain:oct
+> curve_bind 3 0 eq_response eq band_type.0=gain@off|peaking|lowShelf|- band_freq.0=gain:Hz band_gain.0=gain:coef band_q.0=gain:oct
 < not found
 = 
 # fuzz/corpus/protocol/extra-26 answer 3
@@ -3271,7 +3271,7 @@
 < not found
 = 
 # fuzz/corpus/protocol/extra-29 answer 3
-> curve_bind 3 0 eq_response eq band_freq.x=gain:Hz band_q.0=:bypass@bell
+> curve_bind 3 0 eq_response eq band_freq.x=gain:Hz band_q.0=:bypass@peaking
 < not found
 = 
 # fuzz/corpus/protocol/extra-3 answer 3
@@ -3499,7 +3499,7 @@
 < not found
 = 
 # fuzz/corpus/protocol/scenario-9 answer 3
-> curve_bind 3 0 transfer_curve dynamics threshold=gain:dB@bell
+> curve_bind 3 0 transfer_curve dynamics threshold=gain:dB@peaking
 < not found
 = 
 # dispatch:fuzz/corpus/dispatch/add-clap-high-bytes answer 3
@@ -3575,7 +3575,7 @@
 < many arguments
 = 
 # dispatch:fuzz/corpus/dispatch/extra-25 answer 3
-> curve_bind 3 0 eq_response eq band_type.0=gain@off|bell|lowshelf|- band_freq.0=gain:Hz band_gain.0=gain:coef band_q.0=gain:oct
+> curve_bind 3 0 eq_response eq band_type.0=gain@off|peaking|lowShelf|- band_freq.0=gain:Hz band_gain.0=gain:coef band_q.0=gain:oct
 < not found
 = 
 # dispatch:fuzz/corpus/dispatch/extra-26 answer 3
@@ -3591,7 +3591,7 @@
 < not found
 = 
 # dispatch:fuzz/corpus/dispatch/extra-29 answer 3
-> curve_bind 3 0 eq_response eq band_freq.x=gain:Hz band_q.0=:bypass@bell
+> curve_bind 3 0 eq_response eq band_freq.x=gain:Hz band_q.0=:bypass@peaking
 < not found
 = 
 # dispatch:fuzz/corpus/dispatch/extra-3 answer 3
@@ -3831,7 +3831,7 @@
 < not found
 = 
 # dispatch:fuzz/corpus/dispatch/scenario-9 answer 3
-> curve_bind 3 0 transfer_curve dynamics threshold=gain:dB@bell
+> curve_bind 3 0 transfer_curve dynamics threshold=gain:dB@peaking
 < not found
 = 
 # dispatch:fuzz/corpus/dispatch/track-info-beyond answer 3
@@ -3995,7 +3995,7 @@
 < not found
 = 
 # scenario-32 answer 4
-> curve_bind 3 0 transfer_curve dynamics threshold=gain:dB@bell
+> curve_bind 3 0 transfer_curve dynamics threshold=gain:dB@peaking
 < not found
 = 
 # scenario-33 answer 4
@@ -4223,7 +4223,7 @@
 < many arguments
 = 
 # fuzz/corpus/protocol/extra-25 answer 4
-> curve_bind 3 0 eq_response eq band_type.0=gain@off|bell|lowshelf|- band_freq.0=gain:Hz band_gain.0=gain:coef band_q.0=gain:oct
+> curve_bind 3 0 eq_response eq band_type.0=gain@off|peaking|lowShelf|- band_freq.0=gain:Hz band_gain.0=gain:coef band_q.0=gain:oct
 < not found
 = 
 # fuzz/corpus/protocol/extra-26 answer 4
@@ -4239,7 +4239,7 @@
 < not found
 = 
 # fuzz/corpus/protocol/extra-29 answer 4
-> curve_bind 3 0 eq_response eq band_freq.x=gain:Hz band_q.0=:bypass@bell
+> curve_bind 3 0 eq_response eq band_freq.x=gain:Hz band_q.0=:bypass@peaking
 < not found
 = 
 # fuzz/corpus/protocol/extra-3 answer 4
@@ -4467,7 +4467,7 @@
 < not found
 = 
 # fuzz/corpus/protocol/scenario-9 answer 4
-> curve_bind 3 0 transfer_curve dynamics threshold=gain:dB@bell
+> curve_bind 3 0 transfer_curve dynamics threshold=gain:dB@peaking
 < not found
 = 
 # dispatch:fuzz/corpus/dispatch/add-clap-high-bytes answer 4
@@ -4543,7 +4543,7 @@
 < many arguments
 = 
 # dispatch:fuzz/corpus/dispatch/extra-25 answer 4
-> curve_bind 3 0 eq_response eq band_type.0=gain@off|bell|lowshelf|- band_freq.0=gain:Hz band_gain.0=gain:coef band_q.0=gain:oct
+> curve_bind 3 0 eq_response eq band_type.0=gain@off|peaking|lowShelf|- band_freq.0=gain:Hz band_gain.0=gain:coef band_q.0=gain:oct
 < not found
 = 
 # dispatch:fuzz/corpus/dispatch/extra-26 answer 4
@@ -4559,7 +4559,7 @@
 < not found
 = 
 # dispatch:fuzz/corpus/dispatch/extra-29 answer 4
-> curve_bind 3 0 eq_response eq band_freq.x=gain:Hz band_q.0=:bypass@bell
+> curve_bind 3 0 eq_response eq band_freq.x=gain:Hz band_q.0=:bypass@peaking
 < not found
 = 
 # dispatch:fuzz/corpus/dispatch/extra-3 answer 4
@@ -4799,7 +4799,7 @@
 < not found
 = 
 # dispatch:fuzz/corpus/dispatch/scenario-9 answer 4
-> curve_bind 3 0 transfer_curve dynamics threshold=gain:dB@bell
+> curve_bind 3 0 transfer_curve dynamics threshold=gain:dB@peaking
 < not found
 = 
 # dispatch:fuzz/corpus/dispatch/track-info-beyond answer 4
@@ -4963,7 +4963,7 @@
 < not found
 = 
 # scenario-32 answer 5
-> curve_bind 3 0 transfer_curve dynamics threshold=gain:dB@bell
+> curve_bind 3 0 transfer_curve dynamics threshold=gain:dB@peaking
 < not found
 = 
 # scenario-33 answer 5
@@ -5191,7 +5191,7 @@
 < many arguments
 = 
 # fuzz/corpus/protocol/extra-25 answer 5
-> curve_bind 3 0 eq_response eq band_type.0=gain@off|bell|lowshelf|- band_freq.0=gain:Hz band_gain.0=gain:coef band_q.0=gain:oct
+> curve_bind 3 0 eq_response eq band_type.0=gain@off|peaking|lowShelf|- band_freq.0=gain:Hz band_gain.0=gain:coef band_q.0=gain:oct
 < not found
 = 
 # fuzz/corpus/protocol/extra-26 answer 5
@@ -5207,7 +5207,7 @@
 < not found
 = 
 # fuzz/corpus/protocol/extra-29 answer 5
-> curve_bind 3 0 eq_response eq band_freq.x=gain:Hz band_q.0=:bypass@bell
+> curve_bind 3 0 eq_response eq band_freq.x=gain:Hz band_q.0=:bypass@peaking
 < not found
 = 
 # fuzz/corpus/protocol/extra-3 answer 5
@@ -5435,7 +5435,7 @@
 < not found
 = 
 # fuzz/corpus/protocol/scenario-9 answer 5
-> curve_bind 3 0 transfer_curve dynamics threshold=gain:dB@bell
+> curve_bind 3 0 transfer_curve dynamics threshold=gain:dB@peaking
 < not found
 = 
 # dispatch:fuzz/corpus/dispatch/add-clap-high-bytes answer 5
@@ -5511,7 +5511,7 @@
 < many arguments
 = 
 # dispatch:fuzz/corpus/dispatch/extra-25 answer 5
-> curve_bind 3 0 eq_response eq band_type.0=gain@off|bell|lowshelf|- band_freq.0=gain:Hz band_gain.0=gain:coef band_q.0=gain:oct
+> curve_bind 3 0 eq_response eq band_type.0=gain@off|peaking|lowShelf|- band_freq.0=gain:Hz band_gain.0=gain:coef band_q.0=gain:oct
 < not found
 = 
 # dispatch:fuzz/corpus/dispatch/extra-26 answer 5
@@ -5527,7 +5527,7 @@
 < not found
 = 
 # dispatch:fuzz/corpus/dispatch/extra-29 answer 5
-> curve_bind 3 0 eq_response eq band_freq.x=gain:Hz band_q.0=:bypass@bell
+> curve_bind 3 0 eq_response eq band_freq.x=gain:Hz band_q.0=:bypass@peaking
 < not found
 = 
 # dispatch:fuzz/corpus/dispatch/extra-3 answer 5
@@ -5767,7 +5767,7 @@
 < not found
 = 
 # dispatch:fuzz/corpus/dispatch/scenario-9 answer 5
-> curve_bind 3 0 transfer_curve dynamics threshold=gain:dB@bell
+> curve_bind 3 0 transfer_curve dynamics threshold=gain:dB@peaking
 < not found
 = 
 # dispatch:fuzz/corpus/dispatch/track-info-beyond answer 5
@@ -5931,7 +5931,7 @@
 < not found
 = 
 # scenario-32 answer 6
-> curve_bind 3 0 transfer_curve dynamics threshold=gain:dB@bell
+> curve_bind 3 0 transfer_curve dynamics threshold=gain:dB@peaking
 < not found
 = 
 # scenario-33 answer 6
@@ -6159,7 +6159,7 @@
 < many arguments
 = 
 # fuzz/corpus/protocol/extra-25 answer 6
-> curve_bind 3 0 eq_response eq band_type.0=gain@off|bell|lowshelf|- band_freq.0=gain:Hz band_gain.0=gain:coef band_q.0=gain:oct
+> curve_bind 3 0 eq_response eq band_type.0=gain@off|peaking|lowShelf|- band_freq.0=gain:Hz band_gain.0=gain:coef band_q.0=gain:oct
 < not found
 = 
 # fuzz/corpus/protocol/extra-26 answer 6
@@ -6175,7 +6175,7 @@
 < not found
 = 
 # fuzz/corpus/protocol/extra-29 answer 6
-> curve_bind 3 0 eq_response eq band_freq.x=gain:Hz band_q.0=:bypass@bell
+> curve_bind 3 0 eq_response eq band_freq.x=gain:Hz band_q.0=:bypass@peaking
 < not found
 = 
 # fuzz/corpus/protocol/extra-3 answer 6
@@ -6403,7 +6403,7 @@
 < not found
 = 
 # fuzz/corpus/protocol/scenario-9 answer 6
-> curve_bind 3 0 transfer_curve dynamics threshold=gain:dB@bell
+> curve_bind 3 0 transfer_curve dynamics threshold=gain:dB@peaking
 < not found
 = 
 # dispatch:fuzz/corpus/dispatch/add-clap-high-bytes answer 6
@@ -6479,7 +6479,7 @@
 < many arguments
 = 
 # dispatch:fuzz/corpus/dispatch/extra-25 answer 6
-> curve_bind 3 0 eq_response eq band_type.0=gain@off|bell|lowshelf|- band_freq.0=gain:Hz band_gain.0=gain:coef band_q.0=gain:oct
+> curve_bind 3 0 eq_response eq band_type.0=gain@off|peaking|lowShelf|- band_freq.0=gain:Hz band_gain.0=gain:coef band_q.0=gain:oct
 < not found
 = 
 # dispatch:fuzz/corpus/dispatch/extra-26 answer 6
@@ -6495,7 +6495,7 @@
 < not found
 = 
 # dispatch:fuzz/corpus/dispatch/extra-29 answer 6
-> curve_bind 3 0 eq_response eq band_freq.x=gain:Hz band_q.0=:bypass@bell
+> curve_bind 3 0 eq_response eq band_freq.x=gain:Hz band_q.0=:bypass@peaking
 < not found
 = 
 # dispatch:fuzz/corpus/dispatch/extra-3 answer 6
@@ -6735,7 +6735,7 @@
 < not found
 = 
 # dispatch:fuzz/corpus/dispatch/scenario-9 answer 6
-> curve_bind 3 0 transfer_curve dynamics threshold=gain:dB@bell
+> curve_bind 3 0 transfer_curve dynamics threshold=gain:dB@peaking
 < not found
 = 
 # dispatch:fuzz/corpus/dispatch/track-info-beyond answer 6
@@ -6899,7 +6899,7 @@
 < not found
 = 
 # scenario-32 answer 7
-> curve_bind 3 0 transfer_curve dynamics threshold=gain:dB@bell
+> curve_bind 3 0 transfer_curve dynamics threshold=gain:dB@peaking
 < not found
 = 
 # scenario-33 answer 7
@@ -7127,7 +7127,7 @@
 < many arguments
 = 
 # fuzz/corpus/protocol/extra-25 answer 7
-> curve_bind 3 0 eq_response eq band_type.0=gain@off|bell|lowshelf|- band_freq.0=gain:Hz band_gain.0=gain:coef band_q.0=gain:oct
+> curve_bind 3 0 eq_response eq band_type.0=gain@off|peaking|lowShelf|- band_freq.0=gain:Hz band_gain.0=gain:coef band_q.0=gain:oct
 < not found
 = 
 # fuzz/corpus/protocol/extra-26 answer 7
@@ -7143,7 +7143,7 @@
 < not found
 = 
 # fuzz/corpus/protocol/extra-29 answer 7
-> curve_bind 3 0 eq_response eq band_freq.x=gain:Hz band_q.0=:bypass@bell
+> curve_bind 3 0 eq_response eq band_freq.x=gain:Hz band_q.0=:bypass@peaking
 < not found
 = 
 # fuzz/corpus/protocol/extra-3 answer 7
@@ -7371,7 +7371,7 @@
 < not found
 = 
 # fuzz/corpus/protocol/scenario-9 answer 7
-> curve_bind 3 0 transfer_curve dynamics threshold=gain:dB@bell
+> curve_bind 3 0 transfer_curve dynamics threshold=gain:dB@peaking
 < not found
 = 
 # dispatch:fuzz/corpus/dispatch/add-clap-high-bytes answer 7
@@ -7447,7 +7447,7 @@
 < many arguments
 = 
 # dispatch:fuzz/corpus/dispatch/extra-25 answer 7
-> curve_bind 3 0 eq_response eq band_type.0=gain@off|bell|lowshelf|- band_freq.0=gain:Hz band_gain.0=gain:coef band_q.0=gain:oct
+> curve_bind 3 0 eq_response eq band_type.0=gain@off|peaking|lowShelf|- band_freq.0=gain:Hz band_gain.0=gain:coef band_q.0=gain:oct
 < not found
 = 
 # dispatch:fuzz/corpus/dispatch/extra-26 answer 7
@@ -7463,7 +7463,7 @@
 < not found
 = 
 # dispatch:fuzz/corpus/dispatch/extra-29 answer 7
-> curve_bind 3 0 eq_response eq band_freq.x=gain:Hz band_q.0=:bypass@bell
+> curve_bind 3 0 eq_response eq band_freq.x=gain:Hz band_q.0=:bypass@peaking
 < not found
 = 
 # dispatch:fuzz/corpus/dispatch/extra-3 answer 7
@@ -7703,7 +7703,7 @@
 < not found
 = 
 # dispatch:fuzz/corpus/dispatch/scenario-9 answer 7
-> curve_bind 3 0 transfer_curve dynamics threshold=gain:dB@bell
+> curve_bind 3 0 transfer_curve dynamics threshold=gain:dB@peaking
 < not found
 = 
 # dispatch:fuzz/corpus/dispatch/track-info-beyond answer 7
@@ -7867,7 +7867,7 @@
 < not found
 = 
 # scenario-32 answer 8
-> curve_bind 3 0 transfer_curve dynamics threshold=gain:dB@bell
+> curve_bind 3 0 transfer_curve dynamics threshold=gain:dB@peaking
 < not found
 = 
 # scenario-33 answer 8
@@ -8095,7 +8095,7 @@
 < many arguments
 = 
 # fuzz/corpus/protocol/extra-25 answer 8
-> curve_bind 3 0 eq_response eq band_type.0=gain@off|bell|lowshelf|- band_freq.0=gain:Hz band_gain.0=gain:coef band_q.0=gain:oct
+> curve_bind 3 0 eq_response eq band_type.0=gain@off|peaking|lowShelf|- band_freq.0=gain:Hz band_gain.0=gain:coef band_q.0=gain:oct
 < not found
 = 
 # fuzz/corpus/protocol/extra-26 answer 8
@@ -8111,7 +8111,7 @@
 < not found
 = 
 # fuzz/corpus/protocol/extra-29 answer 8
-> curve_bind 3 0 eq_response eq band_freq.x=gain:Hz band_q.0=:bypass@bell
+> curve_bind 3 0 eq_response eq band_freq.x=gain:Hz band_q.0=:bypass@peaking
 < not found
 = 
 # fuzz/corpus/protocol/extra-3 answer 8
@@ -8339,7 +8339,7 @@
 < not found
 = 
 # fuzz/corpus/protocol/scenario-9 answer 8
-> curve_bind 3 0 transfer_curve dynamics threshold=gain:dB@bell
+> curve_bind 3 0 transfer_curve dynamics threshold=gain:dB@peaking
 < not found
 = 
 # dispatch:fuzz/corpus/dispatch/add-clap-high-bytes answer 8
@@ -8415,7 +8415,7 @@
 < many arguments
 = 
 # dispatch:fuzz/corpus/dispatch/extra-25 answer 8
-> curve_bind 3 0 eq_response eq band_type.0=gain@off|bell|lowshelf|- band_freq.0=gain:Hz band_gain.0=gain:coef band_q.0=gain:oct
+> curve_bind 3 0 eq_response eq band_type.0=gain@off|peaking|lowShelf|- band_freq.0=gain:Hz band_gain.0=gain:coef band_q.0=gain:oct
 < not found
 = 
 # dispatch:fuzz/corpus/dispatch/extra-26 answer 8
@@ -8431,7 +8431,7 @@
 < not found
 = 
 # dispatch:fuzz/corpus/dispatch/extra-29 answer 8
-> curve_bind 3 0 eq_response eq band_freq.x=gain:Hz band_q.0=:bypass@bell
+> curve_bind 3 0 eq_response eq band_freq.x=gain:Hz band_q.0=:bypass@peaking
 < not found
 = 
 # dispatch:fuzz/corpus/dispatch/extra-3 answer 8
@@ -8671,7 +8671,7 @@
 < not found
 = 
 # dispatch:fuzz/corpus/dispatch/scenario-9 answer 8
-> curve_bind 3 0 transfer_curve dynamics threshold=gain:dB@bell
+> curve_bind 3 0 transfer_curve dynamics threshold=gain:dB@peaking
 < not found
 = 
 # dispatch:fuzz/corpus/dispatch/track-info-beyond answer 8
