@@ -1406,7 +1406,7 @@ static inline int phd_clap_address_plain(const char *address, char *out, size_t 
     X(WITHIN, PHD_ESTIMATE_REASON_WITHIN, "every member is measured, and the chain is within the CPU ceiling and the memory budget")
 /* END GENERATED PHD_ESTIMATE_REASONS */
 /* BEGIN GENERATED PHD_ESTIMATE_CPU_CEILING: tools/estimate-words-gen.py, from contract.d/estimate/estimate.json */
-#define PHD_ESTIMATE_CPU_CEILING 60 ///< the real-time admission ceiling of one core, in percent of its cycle: an estimate whose CPU is over it warns, cpu-over-budget. The host judges the figure, never the word the reply rounds it to
+#define PHD_ESTIMATE_CPU_CEILING 60 ///< the real-time admission ceiling of one core, a share of its cycle: an estimate whose CPU is over it warns, cpu-over-budget. The host judges the figure, never the word the reply rounds it to
 #define PHD_ESTIMATE_CPU_CEILING_UNIT "percent" ///< the unit of PHD_ESTIMATE_CPU_CEILING, a word of omx-contract's PARAM_UNITS
 /* END GENERATED PHD_ESTIMATE_CPU_CEILING */
 

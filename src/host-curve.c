@@ -377,7 +377,7 @@ int host_curve_code(int omx_code)
 
 /* curve_points <instance> <display> <points>. A reply is the count, the marks and each point,
    `resp 0 <count> <marks> <x>,<y> ...`; a delay's time_response has no point but taps, which follow as
-   `stems <count> <t>,<dB>,<shade>,<leg> ...` (doc/protocol.md) */
+   `stems <count> <t>,<level>,<shade>,<leg> ...` (doc/protocol.md) */
 static void curve_points_cb(proto_t *proto)
 {
     int instance, display, points;
