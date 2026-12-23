@@ -1,6 +1,7 @@
 *.o
 /libplugin-hostd-protocol.so*
 /build/
+/fuzz-scenario.txt
 /tests/protocol_test
 /tests/protocol_commands_test
 /tests/host_scenarios
