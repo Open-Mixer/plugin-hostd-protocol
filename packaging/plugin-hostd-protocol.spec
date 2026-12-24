@@ -1,5 +1,5 @@
 Name: plugin-hostd-protocol
-Version: 0.27.0
+Version: 0.27.1
 Release:        %{?omx_build}%{!?omx_build:1}%{?dist}
 License: GPL-3.0-or-later
 Summary: The plugin-hostd protocol library, a superset of mod-host's text protocol
@@ -310,6 +310,16 @@ shows the English source sentence.
 # END langpacks
 
 %changelog
+* Thu Dec 24 2026 Pau Aliagas <linuxnow@gmail.com> - 0.27.1-1
+- New header numbers.h: phd_number_read() and phd_number_print() read and
+  write a number with a point, whatever language a plugin has given the
+  process. The library's own words use them: in a host whose plugin took a
+  language that writes a comma, param_set 0.5 set 0 and param_get answered
+  0,5000.
+- numbers-ratchet.py and comma-language.sh are installed for a host's own
+  checks: no C source of it reads or prints a number by itself, and a test
+  can run in a language that writes a comma.
+
 * Tue Dec 22 2026 Pau Aliagas <linuxnow@gmail.com> - 0.27.0-1
 - omx-contract 0.32.0: the messages of the domain host's catalogs are keyed
   by their item, HOST_REPLY_CODES.<code>.
