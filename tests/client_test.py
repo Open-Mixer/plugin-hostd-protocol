@@ -15,7 +15,7 @@ CLIENT_DIR = os.environ.get("PLUGIN_HOSTD_CLIENT_DIR") or os.path.join(HERE, "..
 
 
 def serve(srv, stop):
-    """echo "resp <line>" as one reply, written in two pieces; "mute" is never answered; "bye" closes"""
+    """echo "resp <line>" as one reply, written in two pieces; "mute" is never answered; "slow" is after 0.3 s; "bye" closes"""
     while not stop.is_set():
         try:
             c, _ = srv.accept()
@@ -37,10 +37,15 @@ def serve(srv, stop):
                 if line == b"bye":
                     c.close()
                     break
+                if line == b"slow":
+                    time.sleep(0.3)
                 reply = b"resp " + line + b"\0"
-                c.sendall(reply[:3])
-                time.sleep(0.02)
-                c.sendall(reply[3:])
+                try:
+                    c.sendall(reply[:3])
+                    time.sleep(0.02)
+                    c.sendall(reply[3:])
+                except OSError:  # a client that gave the line up has closed
+                    break
         c.close()
 
 
@@ -65,6 +70,13 @@ def check_python(libdir, port, failures):
         pass
     if c.try_send("mute", 0.2) != (None, "timeout"):
         failures.append("python timeout")
+    # a reply that comes after the time is up answers no later line: the connection is closed, and says so
+    late = m.Client.connect(port)
+    if late.try_send("slow", 0.1) != (None, "timeout"):
+        failures.append("python timeout of a slow reply")
+    time.sleep(0.4)
+    if late.try_send("ping", 1) != (None, "closed"):
+        failures.append("python read a late reply as the next line's")
     c2 = m.Client.connect(port)
     if c2.try_send("bye", 1) != (None, "closed"):
         failures.append("python closed")
@@ -88,7 +100,7 @@ def main():
     if good:
         print("FAIL the client:", *good, sep="\n  ")
         return 1
-    print("ok: the python client frames by NUL, joins split replies, times out and sees a close")
+    print("ok: the python client frames by NUL, joins split replies, times out, reads no late reply and sees a close")
     # sabotage: frame by newline, and the same checks must fail
     with tempfile.TemporaryDirectory() as d:
         py = open(src).read().replace('b"\\0"', 'b"\\n"')
