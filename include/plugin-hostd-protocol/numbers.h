@@ -28,7 +28,7 @@
  *
  * PRE: text is not NULL.
  * POST: the thread's language is the one it had; *end, when end is not NULL, is the byte of text behind the number, or
- *     text itself when it begins with none.
+ *     text itself when it begins with none; errno is as strtod leaves it, ERANGE for a number no double holds.
  * @param[in] text the text, NUL-terminated.
  * @param[out] end where the number ends, or NULL.
  * @return the number; 0 when the text begins with none.
@@ -49,6 +49,11 @@ static inline double phd_number_read(const char *text, char **end)
     return value;
 }
 
+/* the compiler holds the arguments of each call to its format; doxygen would read the attribute as a function */
+/** @cond */
+static inline int phd_number_print(char *buf, size_t size, const char *fmt, ...) __attribute__((format(printf, 3, 4)));
+/** @endcond */
+
 /** @brief prints a text with numbers in it, their decimal sign a point: snprintf in the "C" language
  *
  * PRE: fmt is not NULL; buf is not NULL unless size is 0.
@@ -58,8 +63,7 @@ static inline double phd_number_read(const char *text, char **end)
  * @param[in] fmt the format, its arguments after it, as printf's.
  * @return the length of the whole text, its NUL not counted, whether it fitted or not; negative on an error.
  */
-static inline __attribute__((format(printf, 3, 4)))
-int phd_number_print(char *buf, size_t size, const char *fmt, ...)
+static inline int phd_number_print(char *buf, size_t size, const char *fmt, ...)
 {
     const locale_t point = newlocale(LC_ALL_MASK, "C", (locale_t)0);
     const locale_t was = uselocale(point);

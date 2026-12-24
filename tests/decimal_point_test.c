@@ -3,7 +3,9 @@
  * point and in one with a comma: the process and the thread keep the language they had, so that a plugin's own numbers stay
  * in the user's, and nothing is allocated. tests/decimal-point.sh runs it in the language tools/comma-language.sh makes. */
 
+#include <errno.h>
 #include <locale.h>
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -68,6 +70,9 @@ int main(void)
 
     check(phd_number_read("0.5 rest", &end) == 0.5 && strcmp(end, " rest") == 0, "a number ends where its text goes on");
     check(phd_number_read("word", &end) == 0.0 && strcmp(end, "word") == 0, "a text that begins with no number is 0 and ends where it begins");
+    errno = 0;
+    check(phd_number_read("0.5", NULL) == 0.5 && errno == 0 && phd_number_read("1e999", &end) == HUGE_VAL && errno == ERANGE && *end == '\0',
+          "a number no double holds is told by errno, as strtod tells it");
     check(phd_number_print(text, sizeof(text), "%.3f", 0.25) == 5 && strcmp(text, "0.2") == 0, "a text too long is cut, its whole length returned");
 
     before = g_mallocs;     // the C library's own for the languages above are among them
