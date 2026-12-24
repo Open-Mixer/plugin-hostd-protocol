@@ -527,7 +527,7 @@
     {"key": "ask_unknown", "type": "string", "default": "auto", "env": "", "meaning": "auto, 1 or 0: whether an add of a plugin no layer of the descriptions store holds asks for its qualification and description (plugin-qualify-sync, then omx-panel describe and the generators, as children at idle priority, once per key while the daemon runs); auto asks when plugin-qualify-sync is on the path and does nothing when it is absent, 1 always asks, 0 never does; the add's last word, ask or no-ask, overrides it for that add"},
     {"key": "ready_timeout_ms", "type": "int", "default": 5000, "unit": "ms", "meaning": "a worker that does not accept in this long is a failed spawn"},
     {"key": "rpc_timeout_ms", "type": "int", "default": 5000, "unit": "ms", "meaning": "a silent worker gets SIGTERM after this long, SIGKILL 2 s later"},
-    {"key": "add_timeout_ms", "type": "int", "default": 30000, "unit": "ms", "meaning": "an add, and its replay on a respawn, may take this long to instantiate the plugin before the worker counts as silent (rpc_timeout_ms is every other command's limit); the daemon answers nothing else meanwhile"},
+    {"key": "add_timeout_ms", "type": "int", "default": 30000, "unit": "ms", "meaning": "an add, its replay on a respawn, a state or preset load or save, and show_external_ui may take this long before the worker counts as silent (rpc_timeout_ms is every other command's limit); the daemon answers nothing else meanwhile"},
     {"key": "backoff_base_ms", "type": "int", "default": 250, "unit": "ms", "meaning": "respawn backoff, doubling per death in the window"},
     {"key": "backoff_max_ms", "type": "int", "default": 5000, "unit": "ms", "meaning": "the most a respawn backoff grows to"},
     {"key": "storm_deaths", "type": "int", "default": 5, "unit": "deaths", "meaning": "deaths inside the window that end respawning of a placement"},
@@ -1450,7 +1450,7 @@
       ["PHD_CONF_INTS", [
         ["ready_timeout_ms", 5000, "ms", "a worker that does not accept in this long is a failed spawn"],
         ["rpc_timeout_ms", 5000, "ms", "a silent worker gets SIGTERM after this long, SIGKILL 2 s later"],
-        ["add_timeout_ms", 30000, "ms", "an add, and its replay on a respawn, may take this long to instantiate the plugin before the worker counts as silent (rpc_timeout_ms is every other command's limit); the daemon answers nothing else meanwhile"],
+        ["add_timeout_ms", 30000, "ms", "an add, its replay on a respawn, a state or preset load or save, and show_external_ui may take this long before the worker counts as silent (rpc_timeout_ms is every other command's limit); the daemon answers nothing else meanwhile"],
         ["backoff_base_ms", 250, "ms", "respawn backoff, doubling per death in the window"],
         ["backoff_max_ms", 5000, "ms", "the most a respawn backoff grows to"],
         ["storm_deaths", 5, "deaths", "deaths inside the window that end respawning of a placement"],
