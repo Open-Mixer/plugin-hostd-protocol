@@ -47,7 +47,8 @@ OBJ = $(SRC:.c=.o)
 # the public headers, installed under <includedir>/plugin-hostd-protocol (omx-contract docs/naming.md): mod-host's, which
 # libmod-host-protocol installs under <includedir>/mod-host by their older names (protocol.h is commands.h here)
 HEADERS = include/plugin-hostd-protocol/backend.h include/plugin-hostd-protocol/dispatch.h include/plugin-hostd-protocol/errors.h include/plugin-hostd-protocol/mod_host.h \
-          include/plugin-hostd-protocol/scenario.h include/plugin-hostd-protocol/commands.h include/plugin-hostd-protocol/socket.h include/plugin-hostd-protocol/utils.h
+          include/plugin-hostd-protocol/scenario.h include/plugin-hostd-protocol/commands.h include/plugin-hostd-protocol/socket.h include/plugin-hostd-protocol/utils.h \
+          include/plugin-hostd-protocol/numbers.h
 
 # the declared protocol (doc/protocol.md): plugin-hostd's protocol.h and the headers it includes, rendered by
 # omx-contract from this tree's domains plugin-hostd-protocol, host and hosting-verb, nothing of plugin-db's package
@@ -128,6 +129,7 @@ install: $(LIB_FILE)
 	install -m 644 clients/fixtures/codec.json $(DESTDIR)$(DATADIR)/$(NAME)/codec-fixtures.json
 	install -m 755 tools/identity-ratchet.py $(DESTDIR)$(DATADIR)/$(NAME)/identity-ratchet.py
 	install -m 755 tools/search-paths-ratchet.py $(DESTDIR)$(DATADIR)/$(NAME)/search-paths-ratchet.py
+	install -m 755 tools/numbers-ratchet.py tools/comma-language.sh $(DESTDIR)$(DATADIR)/$(NAME)/
 	sed -e 's,@PREFIX@,$(PREFIX),' -e 's,@LIBDIR@,$(PC_LIBDIR),' -e 's,@INCLUDEDIR@,$(PC_INCLUDEDIR),' \
 	    -e 's,@DATADIR@,$(PC_DATADIR),' -e 's,@VERSION@,$(VERSION),' $(NAME).pc.in > $(DESTDIR)$(LIBDIR)/pkgconfig/$(NAME).pc
 	chmod 644 $(DESTDIR)$(LIBDIR)/pkgconfig/$(NAME).pc
@@ -140,7 +142,7 @@ TEST_CFLAGS = $(filter-out -O3,$(CFLAGS)) -O1 -g -Werror
 # write() calls, which mod-host leaves unchecked too
 SAN = -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer -Wno-error=unused-result
 TEST_PROGS = tests/feedback_lines tests/bounds_test tests/number_test tests/protocol_test tests/protocol_commands_test tests/host_scenarios tests/golden-run tests/fixes_test tests/forms_test \
-             tests/hello_test tests/curve_test tests/monitor_test tests/runner_test \
+             tests/hello_test tests/curve_test tests/monitor_test tests/runner_test tests/decimal_point_test \
              tests/socket-test tests/bind-test tests/adopt-test tests/utils-test
 
 # the C documentation gate is doxygen (tools/Doxyfile over the headers): a warning that tools/doxygen.baseline does not
@@ -163,7 +165,7 @@ check-doc-shrink:
 test-doc-gates:
 	sh tests/doc_gate_test.sh
 
-test: test-protocol test-protocol-commands test-utils test-socket test-bind test-adopt test-golden test-golden-modhost \
+test: test-protocol test-protocol-commands test-utils test-socket test-bind test-adopt test-golden test-golden-modhost test-decimal-point \
       test-fixes test-fixes-sabotage test-forms test-forms-sabotage test-hello test-curve test-monitor test-runner test-runner-quiet test-hello-sabotage test-bind-sabotage test-install test-abi version-check \
       check-generated test-probe-words test-pin-words test-identity test-param-scales test-grouping-reasons test-placement-words test-estimate-words test-protocol-domain test-domain-renders check-protocol-doc test-feedback-args test-transient-codes test-search-paths test-surface test-property-rows test-reply-args test-verb-table test-mod-host-json test-generated-sabotage test-default-lv2-worker test-ask-unknown test-code-text test-client test-codec test-nul test-no-floors test-requires-list test-probe-format test-no-clap-core-read test-no-plugin-db-read test-bounds test-number test-no-epoch test-no-backcompat test-no-fedora44 test-same-pass \
       test-fuzz-record-lines test-fuzz-seeds \
@@ -281,6 +283,18 @@ test-golden: tests/golden-run
 test-golden-modhost:
 	python3 tests/golden-compare.py tests/golden/mod-host-protocol.txt tests/golden/plugin-hostd-protocol.txt \
 	    tests/golden/deviations.txt
+
+# a number keeps its point in a process whose language writes a comma (numbers.h): the golden exchanges, the feedback lines
+# and what the header promises beside them (tests/decimal-point.sh); a header that works in the language it finds turns them
+# red; and no number of the library goes past the header (tools/numbers-ratchet.py, installed for the hosts)
+test-decimal-point: tests/golden-run tests/protocol_test tests/decimal_point_test
+	sh tests/decimal-point.sh tests $(GOLDEN_INPUTS)
+	sh tests/decimal-point-sabotage.sh "$(GOLDEN_INPUTS)" $(CC) $(INCS) $(TEST_CFLAGS) -Wno-error=unused-result
+	python3 tools/numbers-ratchet.py --self-test
+	python3 tools/numbers-ratchet.py $(SRC) $(wildcard src/*.h) $(HEADERS) $(PROTOCOL_HEADERS)
+
+tests/decimal_point_test: tests/decimal_point_test.c include/plugin-hostd-protocol/numbers.h
+	$(CC) $(INCS) $(TEST_CFLAGS) -o $@ $<
 
 # rewrite our transcript after a deliberate change (and name each changed exchange in deviations.txt)
 golden-update: tests/golden-run
@@ -914,7 +928,7 @@ clean:
 .PHONY: test-no-fedora44 gen check-generated protocol-doc check-protocol-doc test-verb-table test-transient-codes test-search-paths test-property-rows test-mod-host-json test-generated-sabotage test-default-lv2-worker test-ask-unknown test-served-render-ci test-served-floor served-floor test-rpm-name-on-debian \
         check-protocol-tools install-contract check-contract-dir render-verbs check-rendered test-rendered-sabotage \
         check-schema test-grammar test-code-text test-code-text-sabotage test-reply-shapes render-shapes check-shapes-render test-shapes-sabotage test-ts-package test-ts-client
-.PHONY: all install test test-protocol test-protocol-commands test-utils test-socket test-bind test-golden \
+.PHONY: all install test test-protocol test-protocol-commands test-utils test-socket test-bind test-golden test-decimal-point \
         test-golden-modhost golden-update golden-modhost test-fixes test-fixes-sabotage test-forms test-forms-sabotage test-hello test-runner test-hello-sabotage test-bind-sabotage test-install test-abi \
         abi-symbols abi-stage abi-baseline abi-check version-check fuzz fuzz-run fuzz-corpus fuzz-corpus-check fuzz-abnf-corpus test-abnf-corpus fuzz-sabotage fuzz-records fuzz-coverage clean
 

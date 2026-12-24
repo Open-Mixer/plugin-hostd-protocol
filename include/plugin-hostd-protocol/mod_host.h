@@ -92,7 +92,7 @@
 #define EFFECT_BYPASS        "bypass %i %i"
 /** @brief the form of param_set: the instance, the symbol of the parameter and the value
  *
- * The value is taken as any word: host_dispatch_register reads it with atof.
+ * The value is taken as any word: host_dispatch_register reads it with phd_number_read (numbers.h).
  */
 #define EFFECT_PARAM_SET     "param_set %i %s %s"
 /** @brief the form of param_get: the instance and the symbol of the parameter */

@@ -22,6 +22,7 @@
  * Then runs tests/host-scenarios.txt through the direct exchange against a
  * reference backend, the same way a host in one process is tested. */
 
+#include <locale.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -36,6 +37,7 @@
 #include <plugin-hostd-protocol/commands.h>
 #include <plugin-hostd-protocol/dispatch.h>
 #include <plugin-hostd-protocol/errors.h>
+#include <plugin-hostd-protocol/numbers.h>
 #include <plugin-hostd-protocol/scenario.h>
 #include <plugin-hostd-protocol/surface.h>
 #include <plugin-hostd-protocol/utils.h>
@@ -88,7 +90,7 @@ static int fake_bypass(int instance, int value)
 static int fake_param_set(int instance, const char *symbol, float value)
 {
     char buf[128];
-    snprintf(buf, sizeof(buf), "param_set(%i,%s,%f) ", instance, symbol, value);
+    phd_number_print(buf, sizeof(buf), "param_set(%i,%s,%f) ", instance, symbol, value);
     record(buf);
     return SUCCESS;
 }
@@ -987,6 +989,9 @@ int main(void)
     const char *env = getenv("PROTOCOL_TEST_PORT");
     int port = env ? atoi(env) : TEST_PORT_DEFAULT;
 
+    /* the language the environment asks for, as a plugin with a window takes it for its host's whole process */
+    setlocale(LC_ALL, "");
+    fprintf(stderr, "decimal sign %s\n", localeconv()->decimal_point);
     g_failures += check_words();
     if (run_session(port, &g_fake_backend, fake_monitor_output, &g_fake_info, g_fake_exchanges, g_fake_calls) != 0)
         return 1;

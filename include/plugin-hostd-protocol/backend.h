@@ -54,8 +54,8 @@ typedef struct HOST_BACKEND_T {
     int (*remove)(int instance);
     /** bypass: value is the line's second number */
     int (*bypass)(int instance, int value);
-    /** param_set: sets the parameter of that symbol; value is the line's word read with atof, unchecked, so a word
-     * that is no number arrives as 0. param_set_many calls it too, once a value, and again to set the ones before a
+    /** param_set: sets the parameter of that symbol; value is the line's word read with phd_number_read, unchecked, so
+     * a word that is no number arrives as 0. param_set_many calls it too, once a value, and again to set the ones before a
      * refused one back. */
     int (*param_set)(int instance, const char *symbol, float value);
     /** param_get: writes the parameter's value in value; a return of 0 or more answers that number and the value.

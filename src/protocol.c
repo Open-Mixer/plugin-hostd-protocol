@@ -23,6 +23,7 @@
 ************************************************************************************************************************
 */
 
+#include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -34,6 +35,7 @@
 #include <plugin-hostd-protocol/commands.h>
 #include <plugin-hostd-protocol/utils.h>
 #include <plugin-hostd-protocol/errors.h>
+#include <plugin-hostd-protocol/numbers.h>
 #include "session.h"
 #include "reply-words.h"
 // the declared protocol: the protocol version, hello's line and the extensions it grants (contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json)
@@ -127,14 +129,17 @@ static int is_wildcard(const char *str)
     return 0;
 }
 
-/* the words of a message are of the types of a command's wildcards: %i a whole number, %f a number; any other
-   wildcard takes any word. A verb of one form is read as mod-host reads it, by count alone; the types only choose
-   between the forms of a verb whose arguments fit more than one */
+/** the words of a message are of the types of a command's wildcards: %i a whole number, %f a number; any other
+ * wildcard takes any word. A verb of one form is read as mod-host reads it, by count alone; the types only choose
+ * between the forms of a verb whose arguments fit more than one
+ * PRE: command and proto are not NULL.
+ * POST: 1 only when every word that has a wildcard was looked at, else 0. */
 static int typed(const cmd_t *command, const proto_t *proto)
 {
     uint32_t j;
     char *end;
 
+    assert(command && proto);
     for (j = 1; j < proto->list_count && j < command->count; j++)
     {
         const char *w = command->list[j], *word = proto->list[j];
@@ -146,10 +151,11 @@ static int typed(const cmd_t *command, const proto_t *proto)
         }
         else if (!strcmp(w, "%f"))
         {
-            (void)strtod(word, &end);
+            (void)phd_number_read(word, &end);
             if (*word == '\0' || *end != '\0') return 0;
         }
     }
+    assert(j >= proto->list_count || j >= command->count);
     return 1;
 }
 

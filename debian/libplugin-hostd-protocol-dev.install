@@ -11,3 +11,5 @@ usr/share/plugin-hostd-protocol/surface_names.h
 usr/share/plugin-hostd-protocol/codec-fixtures.json
 usr/share/plugin-hostd-protocol/identity-ratchet.py
 usr/share/plugin-hostd-protocol/search-paths-ratchet.py
+usr/share/plugin-hostd-protocol/numbers-ratchet.py
+usr/share/plugin-hostd-protocol/comma-language.sh

@@ -6,6 +6,7 @@
 /tests/protocol_commands_test
 /tests/host_scenarios
 /tests/golden-run
+/tests/decimal_point_test
 /tests/fixes_test
 /tests/socket-test
 /tests/bind-test

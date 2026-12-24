@@ -44,7 +44,7 @@ libs=$(pkg-config --libs $name)
 # library's and the declared protocol's (surface.h and the headers it includes); a consumer of surface.h reads a verb,
 # a reply code and the table of what each host owes each verb
 for h in backend.h dispatch.h errors.h mod_host.h scenario.h commands.h socket.h utils.h \
-         surface.h search_paths.h probe_codes.h pin_codes.h estimate_codes.h host_verbs.h vocabulary.h; do
+         numbers.h surface.h search_paths.h probe_codes.h pin_codes.h estimate_codes.h host_verbs.h vocabulary.h; do
     [ -f "$prefix/include/$name/$h" ] || fail "$name/$h is not installed"
 done
 for h in "$prefix/include/$name"/*.h; do
@@ -54,7 +54,8 @@ for h in "$prefix/include/$name"/*.h; do
 done
 [ "$(pkg-config --variable=protocoldir $name)" = "$prefix/share/$name" ] || fail "the protocoldir variable is wrong"
 for v in table:plugin-hostd-protocol.json grammar:plugin-hostd-protocol.abnf protocoljson:plugin-hostd.json \
-         protocolschema:plugin-hostd.schema.json modhostjson:mod-host.json protocolgen:protocol-gen.c; do
+         protocolschema:plugin-hostd.schema.json modhostjson:mod-host.json protocolgen:protocol-gen.c \
+         numbersratchet:numbers-ratchet.py commalanguage:comma-language.sh; do
     got=$(pkg-config --variable="${v%%:*}" $name)
     [ "$got" = "$prefix/share/$name/${v#*:}" ] || fail "the ${v%%:*} variable says '$got'"
     [ -s "$got" ] || fail "${v#*:} is not installed"

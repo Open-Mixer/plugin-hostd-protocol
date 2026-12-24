@@ -41,6 +41,7 @@
 #include <plugin-hostd-protocol/dispatch.h>
 #include <plugin-hostd-protocol/errors.h>
 #include <plugin-hostd-protocol/mod_host.h>
+#include <plugin-hostd-protocol/numbers.h>
 #include "session.h"
 #include <plugin-hostd-protocol/socket.h>
 // the bulk verbs, declared with the protocol's own (contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json)
@@ -188,44 +189,61 @@ static void bypass_cb(proto_t *proto)
     protocol_response_int(resp, proto);
 }
 
+/** param_set <instance> <symbol> <value>: the value goes to the backend, 0 for a word that is no number
+ * PRE: proto is a line of EFFECT_PARAM_SET's form: the verb and three words.
+ * POST: one reply is sent. */
 static void param_set_cb(proto_t *proto)
 {
     int resp;
+
+    assert(proto && proto->list_count >= 4);
     if (g_backend->param_set)
-        resp = g_backend->param_set(atoi(proto->list[1]), proto->list[2], atof(proto->list[3]));
+        resp = g_backend->param_set(atoi(proto->list[1]), proto->list[2], phd_number_read(proto->list[3], NULL));
     else
         resp = ERR_INVALID_OPERATION;
     protocol_response_int(resp, proto);
+    assert(proto->response);
 }
 
+/** param_get <instance> <symbol>: the value with four decimals, or the backend's refusal
+ * PRE: proto is a line of EFFECT_PARAM_GET's form: the verb and two words.
+ * POST: one reply is sent, whole. */
 static void param_get_cb(proto_t *proto)
 {
     int resp;
     float value;
+
+    assert(proto && proto->list_count >= 3);
     if (g_backend->param_get)
         resp = g_backend->param_get(atoi(proto->list[1]), proto->list[2], &value);
     else
         resp = ERR_INVALID_OPERATION;
 
     char buffer[128];
+    int length;
     if (resp >= 0)
-        sprintf(buffer, "resp %i %.04f", resp, value);
+        length = phd_number_print(buffer, sizeof(buffer), "resp %i %.04f", resp, value);
     else
-        sprintf(buffer, "resp %i", resp);
+        length = snprintf(buffer, sizeof(buffer), "resp %i", resp);
 
+    assert(length > 0 && (size_t)length < sizeof(buffer));
     protocol_response(buffer, proto);
 }
 
-/* param_get_many <instance> <symbol> ...: every value as param_get writes it, in the order asked; the first refusal
-   refuses the whole line, with no value */
+/** param_get_many <instance> <symbol> ...: every value as param_get writes it, in the order asked; the first refusal
+ * refuses the whole line, with no value
+ * PRE: proto is a line of the verb's form: the verb, the instance and one symbol or more.
+ * POST: one reply is sent, every value of it whole. */
 static void param_get_many_cb(proto_t *proto)
 {
     char *buffer;
     size_t size, pos;
     uint32_t j;
     float value;
-    int resp, instance = atoi(proto->list[1]);
+    int resp, instance;
 
+    assert(proto && proto->list_count >= 3);
+    instance = atoi(proto->list[1]);
     if (!g_backend->param_get)
     {
         protocol_response_int(ERR_INVALID_OPERATION, proto);
@@ -249,7 +267,8 @@ static void param_get_many_cb(proto_t *proto)
             protocol_response_int(resp, proto);
             return;
         }
-        pos += (size_t)snprintf(buffer + pos, size - pos, " %.04f", value);
+        pos += (size_t)phd_number_print(buffer + pos, size - pos, " %.04f", value);
+        assert(pos < size);
     }
     protocol_response(buffer, proto);
     free(buffer);
@@ -264,17 +283,22 @@ static void refuse_pair(proto_t *proto, int code, uint32_t position)
     protocol_response(buffer, proto);
 }
 
-/* param_set_many <instance> <symbol> <value> ...: all or nothing. Every pair is checked before any value is set, its
-   symbol by the backend's param_get, which reads the value it holds, and its value a number; the first pair that fails
-   refuses the line with its code and position, and nothing is set. Then each value is set in order; a value the backend
-   refuses as it sets it sets the ones before it back to what they held, and refuses the line the same way */
+/** param_set_many <instance> <symbol> <value> ...: all or nothing. Every pair is checked before any value is set, its
+ * symbol by the backend's param_get, which reads the value it holds, and its value a number; the first pair that fails
+ * refuses the line with its code and position, and nothing is set. Then each value is set in order; a value the backend
+ * refuses as it sets it sets the ones before it back to what they held, and refuses the line the same way
+ * PRE: proto is a line of the verb's form: the verb, the instance and one word or more.
+ * POST: one reply is sent. */
 static void param_set_many_cb(proto_t *proto)
 {
-    uint32_t pairs = (proto->list_count - 2) / 2, k, j;
-    int instance = atoi(proto->list[1]), checked, set;
+    uint32_t pairs, k, j;
+    int instance, checked, set;
     float *held;
     char *end;
 
+    assert(proto && proto->list_count >= 3);
+    pairs = (proto->list_count - 2) / 2;
+    instance = atoi(proto->list[1]);
     if (!g_backend->param_set || !g_backend->param_get)
     {
         protocol_response_int(ERR_INVALID_OPERATION, proto);
@@ -297,7 +321,7 @@ static void param_set_many_cb(proto_t *proto)
             refuse_pair(proto, checked, k + 1);
             return;
         }
-        (void)strtod(value, &end);
+        (void)phd_number_read(value, &end);
         if (*value == '\0' || *end != '\0')
         {
             free(held);
@@ -314,7 +338,7 @@ static void param_set_many_cb(proto_t *proto)
     }
     for (k = 0; k < pairs; k++)
     {
-        set = g_backend->param_set(instance, proto->list[2 + 2 * k], (float)atof(proto->list[3 + 2 * k]));
+        set = g_backend->param_set(instance, proto->list[2 + 2 * k], (float)phd_number_read(proto->list[3 + 2 * k], NULL));
         if (set < SUCCESS)
         {
             for (j = k; j-- > 0;)
@@ -326,6 +350,7 @@ static void param_set_many_cb(proto_t *proto)
     }
     free(held);
     protocol_response_int(SUCCESS, proto);
+    assert(proto->response);
 }
 
 static void state_load_cb(proto_t *proto)
@@ -470,14 +495,17 @@ static void remote_page_get_cb(proto_t *proto)
     protocol_response(buffer, proto);
 }
 
-/* the shortest decimal that reads back to the same double, written as ECMAScript's Number toString does
-   (no exponent from 1e-6 up to 1e21); -0 is written 0, and NaN and the infinities NaN, Infinity and -Infinity */
+/** the shortest decimal that reads back to the same double, written as ECMAScript's Number toString does
+ * (no exponent from 1e-6 up to 1e21); -0 is written 0, and NaN and the infinities NaN, Infinity and -Infinity
+ * PRE: buf has the 27 bytes of the longest one, its NUL included.
+ * POST: the digits written read back to value. */
 static void format_number(char *buf, size_t size, double value)
 {
     char tmp[40], digits[20];
     int precision, exponent, n, i;
     size_t pos = 0;
 
+    assert(buf && size > 26);
     if (value == 0.0)
     {
         snprintf(buf, size, "0");
@@ -490,10 +518,11 @@ static void format_number(char *buf, size_t size, double value)
     }
     for (precision = 0; precision < 17; precision++)
     {
-        snprintf(tmp, sizeof(tmp), "%.*e", precision, value);
-        if (strtod(tmp, NULL) == value)
+        phd_number_print(tmp, sizeof(tmp), "%.*e", precision, value);
+        if (phd_number_read(tmp, NULL) == value)
             break;
     }
+    assert(precision < 17);
 
     /* tmp is [-]d[.ddd]e<exp>: split the digits and the exponent */
     n = 0;
@@ -640,15 +669,22 @@ void host_dispatch_unsupported_cb(proto_t *proto)
     protocol_response_int(ERR_INVALID_OPERATION, proto);
 }
 
+/** the feedback line output_set, its value with a decimal point (dispatch.h)
+ * PRE: symbol is not NULL.
+ * POST: -1 when nothing was sent whole, else a positive number. */
 int host_dispatch_output_set(int instance, const char *symbol, float value)
 {
     char buffer[SOCKET_MSG_BUFFER_SIZE];
-    int len = snprintf(buffer, sizeof(buffer), OUTPUT_SET, instance, symbol, value);
+    int len, sent;
 
+    assert(symbol);
+    len = phd_number_print(buffer, sizeof(buffer), OUTPUT_SET, instance, symbol, value);
     if (len < 0 || len >= (int)sizeof(buffer))
         return -1;
 
-    return socket_send_feedback(buffer);
+    sent = socket_send_feedback(buffer);
+    assert(sent == -1 || sent > 0);
+    return sent;
 }
 
 int host_dispatch_remote_pages_changed(int instance)

@@ -26,6 +26,7 @@
  * mod-host-protocol gives mod-host's transcript (make golden-modhost). */
 
 #include <arpa/inet.h>
+#include <locale.h>
 #include <math.h>
 #include <netinet/in.h>
 #include <pthread.h>
@@ -60,18 +61,23 @@ static int g_failed;
 static unsigned g_salt;
 static char g_calls[4096];
 
+/* what the backend was asked, its numbers with a point whatever language the run is in; no function of our numbers.h does
+   it, for this program is built against mod-host's library too */
 static void record(const char *fmt, ...)
 {
     size_t used = strlen(g_calls);
+    locale_t was;
     va_list ap;
 
     if (used + 2 >= sizeof(g_calls))
         return;
     if (used)
         g_calls[used++] = ' ';
+    was = uselocale(newlocale(LC_ALL_MASK, "C", (locale_t)0));
     va_start(ap, fmt);
     vsnprintf(g_calls + used, sizeof(g_calls) - used, fmt, ap);
     va_end(ap);
+    uselocale(was);
 }
 
 static int answer(int key)
@@ -303,6 +309,9 @@ int main(int argc, char **argv)
     pthread_t thread;
     int i;
 
+    /* the language the environment asks for, as a plugin with a window takes it for its host's whole process */
+    setlocale(LC_ALL, "");
+    fprintf(stderr, "decimal sign %s\n", localeconv()->decimal_point);
     if (argc < 2)
     {
         fprintf(stderr, "usage: %s <scenario file> [<seed file> | dispatch:<seed file> ...]\n", argv[0]);

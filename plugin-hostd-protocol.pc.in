@@ -16,6 +16,11 @@ identityratchet=${datadir}/plugin-hostd-protocol/identity-ratchet.py
 # SEARCH_PATHS_CLAP in one file) outside the domain search-paths (python3 <searchpathsratchet> [--skip <part>]... <tree>):
 # every repository that reads the lists runs it over its own tree; it reads the installed domain
 searchpathsratchet=${datadir}/plugin-hostd-protocol/search-paths-ratchet.py
+# the ratchet that refuses a number read or printed in the language of the process, past <plugin-hostd-protocol/numbers.h>
+# (python3 <numbersratchet> <C file>...): a host runs it over its own sources and the headers of this package; and the
+# language with a decimal comma its tests run in, which no test image has (sh <commalanguage> <directory>)
+numbersratchet=${datadir}/plugin-hostd-protocol/numbers-ratchet.py
+commalanguage=${datadir}/plugin-hostd-protocol/comma-language.sh
 # the commands, replies and error codes (doc/protocol.md)
 protocoldoc=${datadir}/plugin-hostd-protocol/protocol.md
 # the declared protocol: the one verb table, the grammar of a line (ABNF), what plugin-hostd-protocol/surface.h declares as JSON

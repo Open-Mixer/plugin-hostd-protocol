@@ -11,6 +11,7 @@
  * Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
  */
 
+#include <assert.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -23,6 +24,7 @@
 #include <plugin-hostd-protocol/dispatch.h>
 #include <plugin-hostd-protocol/errors.h>
 #include <plugin-hostd-protocol/mod_host.h>
+#include <plugin-hostd-protocol/numbers.h>
 #include <plugin-hostd-protocol/surface.h>
 #include <plugin-hostd-protocol/host_verbs.h>
 #include <plugin-hostd-protocol/vocabulary.h>
@@ -347,17 +349,22 @@ static void curve_bind_cb(proto_t *proto)
     protocol_response_int(SUCCESS, proto);
 }
 
-/* x to four significant digits, written with no exponent */
+/** x to four significant digits, written with no exponent
+ * PRE: buf has size bytes, one or more.
+ * POST: the length of the text, one or more, whether it all fitted or not. */
 static int format_x(char *buf, size_t size, double x)
 {
-    int decimals;
+    int decimals, length;
 
+    assert(buf && size);
     if (x == 0.0)
         return snprintf(buf, size, "0");
     decimals = 3 - (int)floor(log10(fabs(x)));
     if (decimals < 0)
         x = round(x / pow(10.0, -decimals)) * pow(10.0, -decimals), decimals = 0;
-    return snprintf(buf, size, "%.*f", decimals, x);
+    length = phd_number_print(buf, size, "%.*f", decimals, x);
+    assert(length > 0);
+    return length;
 }
 
 int host_curve_code(int omx_code)
@@ -375,9 +382,11 @@ int host_curve_code(int omx_code)
     }
 }
 
-/* curve_points <instance> <display> <points>. A reply is the count, the marks and each point,
-   `resp 0 <count> <marks> <x>,<y> ...`; a delay's time_response has no point but taps, which follow as
-   `stems <count> <t>,<level>,<shade>,<leg> ...` (doc/protocol.md) */
+/** curve_points <instance> <display> <points>. A reply is the count, the marks and each point,
+ * `resp 0 <count> <marks> <x>,<y> ...`; a delay's time_response has no point but taps, which follow as
+ * `stems <count> <t>,<level>,<shade>,<leg> ...` (doc/protocol.md)
+ * PRE: proto is a line of the verb's form: the verb and three words.
+ * POST: one reply is sent. */
 static void curve_points_cb(proto_t *proto)
 {
     int instance, display, points;
@@ -393,6 +402,7 @@ static void curve_points_cb(proto_t *proto)
     uint32_t i, n;
     int code;
 
+    assert(proto && proto->list_count >= 4);
     if (host_whole_number(proto->list[1], &instance) != 0 || host_whole_number(proto->list[2], &display) != 0 ||
         host_whole_number(proto->list[3], &points) != 0)
     {
@@ -496,28 +506,29 @@ static void curve_points_cb(proto_t *proto)
         const struct omx_curve_mark *m = &ex.marks[i];
 
         format_x(xs, sizeof(xs), m->freq_hz);
-        pos += (size_t)snprintf(buffer + pos, sizeof(buffer) - pos, "%s%s,%.2f,%.2f,%s", i ? ";" : "", xs,
-                                fabs(m->depth_db) < 0.005 ? 0.0 : m->depth_db, m->q, OMX_CURVE_ORIGIN_WORDS[m->origin]);
+        pos += (size_t)phd_number_print(buffer + pos, sizeof(buffer) - pos, "%s%s,%.2f,%.2f,%s", i ? ";" : "", xs,
+                                        fabs(m->depth_db) < 0.005 ? 0.0 : m->depth_db, m->q, OMX_CURVE_ORIGIN_WORDS[m->origin]);
     }
     for (i = 0; i < n && pos < sizeof(buffer); i++)
     {
         format_x(xs, sizeof(xs), x[i]);
         /* -0.00 is written 0.00: the sign of a zero is no part of the curve */
-        pos += (size_t)snprintf(buffer + pos, sizeof(buffer) - pos, " %s,%.2f", xs, fabs(y[i]) < 0.005 ? 0.0 : y[i]);
+        pos += (size_t)phd_number_print(buffer + pos, sizeof(buffer) - pos, " %s,%.2f", xs, fabs(y[i]) < 0.005 ? 0.0 : y[i]);
     }
     if (ex.nstems)
         pos += (size_t)snprintf(buffer + pos, sizeof(buffer) - pos, " stems %u", ex.nstems);
     for (i = 0; i < ex.nstems && pos < sizeof(buffer); i++)
     {
         format_x(xs, sizeof(xs), stems[i].t_ms);
-        pos += (size_t)snprintf(buffer + pos, sizeof(buffer) - pos, " %s,%.2f,%.3f,%s", xs,
-                                fabs(stems[i].level_db) < 0.005 ? 0.0 : stems[i].level_db, stems[i].shade,
-                                OMX_CURVE_LEG_WORDS[stems[i].leg]);
+        pos += (size_t)phd_number_print(buffer + pos, sizeof(buffer) - pos, " %s,%.2f,%.3f,%s", xs,
+                                        fabs(stems[i].level_db) < 0.005 ? 0.0 : stems[i].level_db, stems[i].shade,
+                                        OMX_CURVE_LEG_WORDS[stems[i].leg]);
     }
     if (pos >= sizeof(buffer))
         protocol_response_int(ERR_MEMORY_ALLOCATION, proto);
     else
         protocol_response(buffer, proto);
+    assert(proto->response);
 }
 
 void host_dispatch_register_curve(const host_curve_t *curve)
