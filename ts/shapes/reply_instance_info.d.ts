@@ -15,7 +15,7 @@ export interface InstanceInfoReply {
    */
   pid: number;
   /**
-   * The worker's state, a name of the table's worker_states, or for an instance no worker holds (held bypassed while its plugin's check runs, R-112) a name of the table's instance_states.
+   * The worker's state, a name of the table's worker_states, or for an instance no worker holds (held bypassed while its plugin's check runs, R-112, or refused at its last replay) a name of the table's instance_states.
    */
   state: string;
   /**

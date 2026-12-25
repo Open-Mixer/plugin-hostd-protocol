@@ -323,13 +323,18 @@ static inline int phd_has_display(void)
 
 /** @brief the state of an instance held bypassed while the check of its plugin runs, a name of PHD_INSTANCE_STATES */
 #define PHD_INSTANCE_STATE_NO_VERDICT "no-verdict"
+/** @brief the state of an instance whose last replay was refused, a name of PHD_INSTANCE_STATES */
+#define PHD_INSTANCE_STATE_REPLAY_REFUSED "replay-refused"
 /** @brief the states of an instance no worker holds, as rows X(id, name, meaning): what instance_info answers in the
  * place of a worker's state, with the worker - and the pid 0
  *
  * Under require_pins with pin_mode first-use an instance of a plugin with no verdict is held bypassed while its check
  * runs (R-112): no worker holds it and its insert passes dry. A controller that connects late reads the reason here, not
- * the qualify_requested event it missed. The names are the words of the plugin's verdict: no-verdict while it has none
- * yet, the pin's refused when the check refused it.
+ * the qualify_requested event it missed. The names of these two are the words of the plugin's verdict: no-verdict while
+ * it has none yet, the pin's refused when the check refused it.
+ *
+ * An instance whose worker was started again and refused its replay is held by no worker either: replay-refused, for the
+ * controller that missed the instance_replay_refused event, which has the refusal's code.
  *
  * @param X the macro each row is passed to.
  */
@@ -337,7 +342,10 @@ static inline int phd_has_display(void)
     X(NO_VERDICT, PHD_INSTANCE_STATE_NO_VERDICT, "held bypassed while the check of its plugin runs: it goes live by " \
       "itself once a verdict that admits it lands, or on the person's pin_accept") \
     X(REFUSED, PHD_PIN_VERDICT_REFUSED, "held bypassed because the check refused its plugin: only the person's " \
-      "pin_accept loads it")
+      "pin_accept loads it") \
+    X(REPLAY_REFUSED, PHD_INSTANCE_STATE_REPLAY_REFUSED, "it does not run: its worker was started again and its replay " \
+      "was refused, by its pin or by the worker; it is asked again when its worker starts the next time, or once it is " \
+      "removed and added again")
 
 /* ---------------------------------------------------------------- the probe output
  *
@@ -1182,8 +1190,8 @@ static inline int phd_clap_address_plain(const char *address, char *out, size_t 
       PHD_STR(PHD_WORKER_CHAINS_CEILING) "), and its instances are those of every chain it runs") \
     X(INSTANCE_INFO, OMX_VERB_INSTANCE_INFO, "<instance>", OMX_VERB_INSTANCE_INFO_REPLY, \
       "where an instance lives and what it has cost; an instance no worker holds, held bypassed while the check of its " \
-      "plugin runs or because it refused it (R-112), is answered with the worker " PHD_WORD_NONE ", the pid 0 and a " \
-      "state of PHD_INSTANCE_STATES, never -503") \
+      "plugin runs or because it refused it (R-112), or refused at its last replay, is answered with the worker " \
+      PHD_WORD_NONE ", the pid 0 and a state of PHD_INSTANCE_STATES, never -503") \
     X(SUPERVISOR_RESET, OMX_VERB_SUPERVISOR_RESET, "[<worker> | " PHD_WORD_ALL "]", OMX_VERB_SUPERVISOR_RESET_REPLY, \
       "re-arm the storm bound and the backoff of a given-up placement") \
     X(QUARANTINE_CLEAR, OMX_VERB_QUARANTINE_CLEAR, "<instance> | " PHD_WORD_ALL, OMX_VERB_QUARANTINE_CLEAR_REPLY, \
