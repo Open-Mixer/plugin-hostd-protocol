@@ -66,6 +66,7 @@ export const GroupingReason = {
   noNeighbour: 'no-neighbour',
   historyUnavailable: 'history-unavailable',
   planRefused: 'plan-refused',
+  deadlineOver: 'deadline-over',
 } as const;
 /** One of the reasons a plan gives. */
 export type GroupingReasonWord = (typeof GroupingReason)[keyof typeof GroupingReason];
@@ -105,6 +106,7 @@ export const PlacementReason = {
   sharedBinary: 'shared-binary',
   sibling: 'sibling',
   ownChainOnly: 'own-chain-only',
+  deadlineOver: 'deadline-over',
 } as const;
 /** One word of PLUGIN_HOSTD_PROTOCOL_PLACEMENT_REASONS. */
 export type PlacementReasonWord = (typeof PlacementReason)[keyof typeof PlacementReason];

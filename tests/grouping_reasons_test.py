@@ -4,7 +4,7 @@
 """tests/grouping_reasons_test.py: GroupingReason and RETRY_REASONS of both clients are written from plugin-hostd's domain
 `plugin-hostd/grouping`, one generator for the two (sorting pass, V17 PR 2): this package keeps no hand copy of a reason.
 
-(a) golden: the Python client's GroupingReason and RETRY_REASONS, and the same read from the TypeScript client's block, are the 16
+(a) golden: the Python client's GroupingReason and RETRY_REASONS, and the same read from the TypeScript client's block, are the 17
     reasons (key, word, group) frozen from plugin-hostd's grouping data file at 455c6ba (clients/fixtures/grouping-reasons.txt);
 (b) the domain (the contract directory OMX_CONTRACT_PATH names; this test names tests/fixtures/contract.d, the interface
     plugin-hostd's domain gives, until plugin-hostd 0.21.0 installs it) holds exactly those rows, and both blocks are the
@@ -55,7 +55,7 @@ def gen(args, contract_path, cwd, **extra):
 
 def main():
     gold = [l.split() for l in open(os.path.join(ROOT, "clients", "fixtures", "grouping-reasons.txt")).read().splitlines()]
-    check(len(gold) == 16, "the golden file holds the 16 reasons")
+    check(len(gold) == 17, "the golden file holds the 17 reasons")
 
     def snake(w):
         return w.upper().replace("-", "_")
@@ -66,7 +66,7 @@ def main():
         return (py == {snake(w): w for _, w, _g in gold} and py_retry == [w for _, w, g in gold if g == "retry"]
                 and rows == [(k, w) for k, w, _g in gold] and retry == [k for k, _w, g in gold if g == "retry"])
 
-    check(clients_are_golden(ROOT), "(a) both clients hold the golden 16 reasons and RETRY_REASONS = no-verdict, plan-refused")
+    check(clients_are_golden(ROOT), "(a) both clients hold the golden 17 reasons and RETRY_REASONS = no-verdict, plan-refused")
     doc = json.load(open(os.path.join(FIXTURE, DOMAIN)))
     items = doc["components"]["schemas"]
     rows = [[w["title"], w["const"], w["x-group"]] for w in sorted(items["PLUGIN_HOSTD_GROUPING_REASONS"]["oneOf"], key=lambda w: w["x-code"])]

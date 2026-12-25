@@ -16,7 +16,7 @@ import { formatNumber, GroupingReason, Protocol, ProtocolError, RETRY_REASONS } 
 
 const FIXTURES = new URL('../../../../fixtures/codec.json', import.meta.url);
 // the grouping reasons are written by tools/grouping-reasons.py from plugin-hostd's domain plugin-hostd/grouping; these arms hold
-// them to the 16 reasons frozen in clients/fixtures/grouping-reasons.txt (key, word, group), with no file of plugin-hostd
+// them to the 17 reasons frozen in clients/fixtures/grouping-reasons.txt (key, word, group), with no file of plugin-hostd
 const GOLDEN = readFileSync(new URL('../../../../fixtures/grouping-reasons.txt', import.meta.url), 'utf8')
   .trim()
   .split('\n')
@@ -162,9 +162,9 @@ describe('the replies with a shape of their own', () => {
   });
 });
 
-describe("the grouping reasons are constants of the reader, held to the golden 16 reasons of plugin-hostd's domain plugin-hostd/grouping", () => {
+describe("the grouping reasons are constants of the reader, held to the golden 17 reasons of plugin-hostd's domain plugin-hostd/grouping", () => {
   it("has a constant for every golden reason, named as the domain keys it, with the domain's value", () => {
-    assert.equal(GOLDEN.length, 16);
+    assert.equal(GOLDEN.length, 17);
     for (const [key, word] of GOLDEN) assert.equal((GroupingReason as Record<string, string>)[key], word, key);
   });
 

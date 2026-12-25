@@ -770,7 +770,7 @@ test-ts-client:
 # the table-driven TypeScript codec (clients/typescript/codec, the package's `.` export, moved from plugin-hostd's clients/ts):
 # built with its locked toolchain, then run on clients/fixtures/codec.json, the file the Python codec runs on, reading the
 # table of this tree and the vocabulary and catalogs this tree stages, as test-codec does. GroupingReason and RETRY_REASONS are
-# held to the 16 golden reasons (clients/fixtures/grouping-reasons.txt)
+# held to the 17 golden reasons (clients/fixtures/grouping-reasons.txt)
 .PHONY: test-ts-codec
 test-ts-codec:
 	@set -e; tmp=$$(mktemp -d); trap 'rm -rf $$tmp' EXIT; \
@@ -980,7 +980,7 @@ test-param-scales:
 	CC='$(CC)' OMX_CONTRACT_PATH='$(CURDIR)/tests/fixtures/contract.d' python3 tests/param_scales_test.py
 
 # GroupingReason and RETRY_REASONS of both clients are written by tools/grouping-reasons.py from plugin-hostd's domain
-# plugin-hostd/grouping, and held to the 16 golden reasons (tests/grouping_reasons_test.py, which reads
+# plugin-hostd/grouping, and held to the 17 golden reasons (tests/grouping_reasons_test.py, which reads
 # tests/fixtures/contract.d, the interface of the domain, until plugin-hostd installs it).
 #   grouping-reasons         writes both blocks from the installed domain (OMX_CONTRACT_PATH, then the installed directory)
 #   check-grouping-domain    both blocks are what the INSTALLED domain gives; not part of `make test`: plugin-hostd builds against

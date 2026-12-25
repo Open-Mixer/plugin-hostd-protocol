@@ -14,3 +14,4 @@ costAssumed cost-assumed final
 noNeighbour no-neighbour final
 historyUnavailable history-unavailable final
 planRefused plan-refused retry
+deadlineOver deadline-over final

@@ -617,6 +617,7 @@ error-reply      = %s"resp -1 reply.host.instance-invalid"
                  / %s"resp -544 reply.plugin-hostd.preset-not-applied"
                  / %s"resp -545 reply.plugin-hostd.label-invalid"
                  / %s"resp -546 reply.plugin-hostd.placement-refused"
+                 / %s"resp -547 reply.plugin-hostd.deadline-over"
                  / %s"resp -901 reply.host.memory-allocation"
                  / %s"resp -902 reply.host.invalid-operation"
 

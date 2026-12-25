@@ -165,6 +165,12 @@
       "by": "machine",
       "model": "draft-prose",
       "source": "542eeb2304c20bbf7173601a4f6b0c1b416718f689c2599aad45e44c69758c75"
+    },
+    "reply.plugin-hostd.deadline-over": {
+      "text": "REBUTJAT: termini: el rack {rack} amb aquest plugin ocuparia el {percent} % del període, per sobre del {deadline} % admès.",
+      "by": "machine",
+      "model": "draft-prose",
+      "source": "4771a2c6783fdb66ee7cda5888c6d86218be1dd8cc6eb0b4894e7ab979645ab4"
     }
   }
 }

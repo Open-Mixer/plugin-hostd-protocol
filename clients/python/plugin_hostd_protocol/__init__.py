@@ -400,6 +400,7 @@ class GroupingReason:
     NO_NEIGHBOUR = "no-neighbour"
     HISTORY_UNAVAILABLE = "history-unavailable"
     PLAN_REFUSED = "plan-refused"
+    DEADLINE_OVER = "deadline-over"
 
 
 # the reasons of a plan that a later plan may not give again with the chain as it is: the reasons that declare
@@ -438,6 +439,7 @@ class PlacementReason:
     SHARED_BINARY = "shared-binary"
     SIBLING = "sibling"
     OWN_CHAIN_ONLY = "own-chain-only"
+    DEADLINE_OVER = "deadline-over"
 # END GENERATED placement-words
 
 

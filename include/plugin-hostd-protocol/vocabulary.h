@@ -341,6 +341,12 @@
 #define OMX_REPLY_PLUGIN_HOSTD_PLACEMENT_REFUSED_TEXT_EN "REFUSED placement {mode}: plugin requires {required} ({reason})."
 #define OMX_REPLY_PLUGIN_HOSTD_PLACEMENT_REFUSED_ARGS_COUNT 3u
 #define OMX_REPLY_PLUGIN_HOSTD_PLACEMENT_REFUSED_ARGS_INIT { "mode", "required", "reason" }
+#define OMX_REPLY_PLUGIN_HOSTD_DEADLINE_OVER "reply.plugin-hostd.deadline-over" ///< the serial chain of the rack, with this plugin in it, would take more of the audio period than the daemon admits (PHD_DEADLINE_MAX_PERCENT, by the measured figures of its members at the running rate and quantum; plugin-hostd docs/planner.md 7(e)): under place=auto the add is refused and nothing is started; a placement a person names is placed and the reply's reasons say deadline-over. Cost never cuts a chain. Answered resp -547 \<rack\> \<percent\> \<deadline\>, and nothing is added or moved
+#define OMX_REPLY_PLUGIN_HOSTD_DEADLINE_OVER_RESP (-547)
+/** The source sentence (English) of OMX_REPLY_PLUGIN_HOSTD_DEADLINE_OVER. */
+#define OMX_REPLY_PLUGIN_HOSTD_DEADLINE_OVER_TEXT_EN "REFUSED deadline: rack {rack} with this plugin would take {percent} % of the period, over the {deadline} % admitted."
+#define OMX_REPLY_PLUGIN_HOSTD_DEADLINE_OVER_ARGS_COUNT 3u
+#define OMX_REPLY_PLUGIN_HOSTD_DEADLINE_OVER_ARGS_INIT { "rack", "percent", "deadline" }
 
 /* PLUGIN_HOSTD_PROTOCOL_PLACEMENTS (contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json) */
 #define OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS_AUTO "auto" ///< plugin-hostd decides from the qualification store: the plugin's pin, its isolation verdict and its cost; the default, decided again at every load of the rack
@@ -365,7 +371,7 @@
 #define OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENT_REASONS_NOT_QUALIFIED_SHARED "not-qualified-shared" ///< no verdict lets the plugin share a worker: no pin, a pin with no verdict yet, or a format whose pin holds only in a world of its own
 #define OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENT_REASONS_QUALIFIED_SHARED "qualified-shared" ///< the verdict lets the plugin share a worker (in-process)
 #define OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENT_REASONS_HISTORY "history" ///< its history on this machine (it crashed, or it raises xruns) keeps it alone
-#define OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENT_REASONS_COST_OVER "cost-over" ///< its measured cost is above group_cost_max: auto runs it own; a person's chain or pool is kept and noted
+#define OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENT_REASONS_COST_OVER "cost-over" ///< its measured cost is above group_cost_max: auto runs it own; a person's chain or pool is kept and noted. Said by no daemon from plugin-hostd 0.28 on: cost cuts no chain (plugin-hostd#163); it stays declared for a controller that reads an older daemon.
 #define OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENT_REASONS_MEASURED_COST "measured-cost" ///< :\<cost\> the measured cost, a fraction of one core at the daemon's rate and quantum
 #define OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENT_REASONS_COST_UNKNOWN "cost-unknown" ///< no cost was measured for it
 #define OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENT_REASONS_THREAD_POOL "thread-pool" ///< its worker runs the CLAP thread pool: the plugin's pin grants it (pool=cores)
@@ -373,17 +379,18 @@
 #define OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENT_REASONS_SHARED_BINARY "shared-binary" ///< auto put the plugin in the shared worker of its binary, the pool bin\<key\>, beside the other instances of the same file auto placed there: one load and one entry.init of the file per worker; under auto only, for a plugin that may share a worker and would otherwise run in one of its own (no rack); never across a needs-isolation or not-qualified-shared verdict, a history or a cost-over
 #define OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENT_REASONS_SIBLING "sibling" ///< auto put the plugin in its rack's pool, pool:rack\<rack\>, one client of its own beside the other members: it takes no output of the member before it (its descriptor holds the instrument block, or no audio input of the main role), so a chain, which runs its members in series on one thread, would serialise what runs side by side. Under auto in a rack only, for a plugin no needs-isolation, not-qualified-shared, history or cost-over keeps own; its cost is never added to the rack's chain. A person's chain stands (a layer is a chain of siblings asked for)
 #define OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENT_REASONS_OWN_CHAIN_ONLY "own-chain-only" ///< the verdict is isolated for real-time faults only (the plugin asked for memory, waited or locked inside its audio call): it shares the worker of its own chain, and no other chain joins that worker; where it would sit beside another chain it opens the rack's next one. In a pool, or in no rack, it is needs-isolation
+#define OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENT_REASONS_DEADLINE_OVER "deadline-over" ///< the rack's chain with this plugin is over the deadline (PHD_DEADLINE_MAX_PERCENT of the period by the measured figures): a placement a person named is placed and told; under auto the add is refused with reply.plugin-hostd.deadline-over
 /** The number of words of PLUGIN_HOSTD_PROTOCOL_PLACEMENT_REASONS. */
-#define OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENT_REASONS_COUNT 17u
+#define OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENT_REASONS_COUNT 18u
 /** The words of PLUGIN_HOSTD_PROTOCOL_PLACEMENT_REASONS in their declared order, as a C initializer list. */
-#define OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENT_REASONS_INIT { "person-choice", "rack-default", "no-rack", "pins-off", "pinned", "needs-isolation", "not-qualified-shared", "qualified-shared", "history", "cost-over", "measured-cost", "cost-unknown", "thread-pool", "chain-refused", "shared-binary", "sibling", "own-chain-only" }
+#define OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENT_REASONS_INIT { "person-choice", "rack-default", "no-rack", "pins-off", "pinned", "needs-isolation", "not-qualified-shared", "qualified-shared", "history", "cost-over", "measured-cost", "cost-unknown", "thread-pool", "chain-refused", "shared-binary", "sibling", "own-chain-only", "deadline-over" }
 /** Expands `X(code, "word", NAME)` once per word of PLUGIN_HOSTD_PROTOCOL_PLACEMENT_REASONS, in order, the code being its place in the order. The reasons a placement reply gives, under auto too, joined by commas, a value after a colon where the word says so (needs-isolation:\<date\>, measured-cost:\<cost\>). The first reasons say who chose (person-choice, rack-default, or none for auto), the next what the qualification store said. A controller shows them and writes no reason word of its own. */
 #define OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENT_REASONS(X) \
     X(0u, "person-choice", PERSON_CHOICE) X(1u, "rack-default", RACK_DEFAULT) X(2u, "no-rack", NO_RACK) X(3u, "pins-off", PINS_OFF) \
     X(4u, "pinned", PINNED) X(5u, "needs-isolation", NEEDS_ISOLATION) X(6u, "not-qualified-shared", NOT_QUALIFIED_SHARED) X(7u, "qualified-shared", QUALIFIED_SHARED) \
     X(8u, "history", HISTORY) X(9u, "cost-over", COST_OVER) X(10u, "measured-cost", MEASURED_COST) X(11u, "cost-unknown", COST_UNKNOWN) \
     X(12u, "thread-pool", THREAD_POOL) X(13u, "chain-refused", CHAIN_REFUSED) X(14u, "shared-binary", SHARED_BINARY) X(15u, "sibling", SIBLING) \
-    X(16u, "own-chain-only", OWN_CHAIN_ONLY)
+    X(16u, "own-chain-only", OWN_CHAIN_ONLY) X(17u, "deadline-over", DEADLINE_OVER)
 
 /* PLUGIN_HOSTD_PROTOCOL_EXTENSIONS (contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json) */
 #define OMX_PLUGIN_HOSTD_PROTOCOL_EXTENSIONS_TAGS "tags" ///< request tags: a line may start with \@\<tag\>, and its answer then starts with the same \@\<tag\>

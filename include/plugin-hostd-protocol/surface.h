@@ -110,6 +110,15 @@ static inline int phd_has_display(void)
  */
 #define PHD_WORKER_CHAINS_CEILING 8
 
+/** @brief the most of the audio period a serial chain, or the chains of one worker together, may take, in percent
+ *
+ * The planner design, section 7(e) (owner ruling 2026-12-08): the figure of a chain is made of its members' measured
+ * costs at the running rate and quantum; the planner admits a member up to this much and refuses it past it
+ * (reply.plugin-hostd.deadline-over), and caps a worker's chains by the same number. A declaration, never a setting:
+ * cost cuts no chain, so no limit on a segment's cost exists any more (plugin-hostd#163).
+ */
+#define PHD_DEADLINE_MAX_PERCENT 60
+
 /** @brief the constants above as rows X(name, value, unit, meaning), for the generators of the docs
  *
  * @param X the macro each row is passed to.
@@ -128,7 +137,11 @@ static inline int phd_has_display(void)
       "the fewest members of a chain: a chain of one is valid, so one isolated plugin is a chain like any other") \
     X(worker_chains_ceiling, PHD_WORKER_CHAINS_CEILING, "chains", \
       "the most chains one worker runs when the planner packs chains with no crash history together; a plugin with " \
-      "crash history gets a worker of its own")
+      "crash history gets a worker of its own") \
+    X(deadline_max_percent, PHD_DEADLINE_MAX_PERCENT, "percent of the period", \
+      "the most of the audio period a serial chain, or the chains of one worker together, may take by their " \
+      "measured figures: the planner admits up to it and refuses past it (reply.plugin-hostd.deadline-over); a " \
+      "declaration, never a setting")
 
 /* ---------------------------------------------------------------- placement */
 
@@ -680,7 +693,15 @@ static inline int phd_pool_name_valid(const char *name)
                          "shared worker, and the add or the place named " OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS_CHAIN \
                          " or " OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS_POOL ". Answered resp <code> <mode> <required> " \
                          "<reason>, the mode asked for, the placement the qualification requires and the reason word " \
-                         "that requires it; nothing is added and nothing moves")
+                         "that requires it; nothing is added and nothing moves") \
+    X(DEADLINE_OVER, OMX_REPLY_PLUGIN_HOSTD_DEADLINE_OVER_RESP, "the serial chain of the rack, with this plugin in " \
+                     "it, would take more of the audio period than the daemon admits (PHD_DEADLINE_MAX_PERCENT, by the " \
+                     "measured figures of its members at the running rate and quantum): under " \
+                     OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS_AUTO " the add is refused and nothing is started; a " \
+                     "placement a person names is placed and the reply's reasons say deadline-over. Cost never cuts " \
+                     "a chain. Answered resp <code> <rack> <percent> <deadline>, the rack, what the chain would take " \
+                     "of the period with the plugin and the most admitted, both in percent; nothing is added and " \
+                     "nothing moves")
 
 /* ---------------------------------------------------------------- verbs */
 
@@ -1180,6 +1201,9 @@ static inline int phd_clap_address_plain(const char *address, char *out, size_t 
       OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS_AUTO " too. A mode the person names wins over a performance conflict, and " \
       "the reasons note the measured cost; one the qualification forbids (a safety conflict: the verdict requires " \
       "isolation, or the plugin is not qualified for a shared worker) is refused with -546, never placed elsewhere; " \
+      "under " OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS_AUTO " a plugin that would take the rack's serial chain over the " \
+      "deadline (PHD_DEADLINE_MAX_PERCENT of the period) is refused with -547 and nothing is started, and a mode the " \
+      "person names is placed with deadline-over in its reasons; " \
       OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS_CHAIN " with no rack is -501. The placement words " PHD_PLACEMENT_SYNTAX \
       " in place of " PHD_PLACE_KEY " are aliases for one release (PHD_PLACEMENT_ALIASES), answered resp <instance> " \
       "alone; a token after the instance that is not a placement is the jack client name; a last word " PHD_ADD_ASK \
@@ -1308,7 +1332,8 @@ static inline int phd_clap_address_plain(const char *address, char *out, size_t 
       PHD_PLACE_RESTART " when the plugin was restarted to move, a short gap in its audio, which a controller warns " \
       "of before it sends the line, or " PHD_PLACE_UNCHANGED " when it already ran there. The mode is kept as the " \
       "member's request in its rack (" OMX_VERB_RACK_GET "). -546 for a mode the qualification forbids, and nothing " \
-      "moves; -501 for " OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS_CHAIN " of an instance in no rack; -1 for an instance " \
+      "moves; -547 for " OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS_AUTO " into a rack's chain that would be over the " \
+      "deadline with it, and nothing moves; -501 for " OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS_CHAIN " of an instance in no rack; -1 for an instance " \
       "no add made; -902 for a line that is not an instance and a mode") \
     X(RACK_SET, OMX_VERB_RACK_SET, "<rack> " PHD_RACK_PLACEMENT_KEY "<mode>", OMX_VERB_RACK_SET_REPLY, \
       "the rack's default placement, the mode of every later add to the rack that names no " PHD_PLACE_KEY \
@@ -2651,10 +2676,6 @@ static inline int phd_is_note_verb(const char *verb)
 /* starting values of the planner's limits; the benchmark sets the ones a release ships (the design note, The benchmark) */
 /** @brief the default of the ram_budget_mb setting */
 #define PHD_DEFAULT_RAM_BUDGET_MB     0
-/** @brief the default of the group_max setting */
-#define PHD_DEFAULT_GROUP_MAX         8
-/** @brief the default of the group_cost_max setting */
-#define PHD_DEFAULT_GROUP_COST_MAX    60
 /** @brief the default of the group_rate setting */
 #define PHD_DEFAULT_GROUP_RATE        48000
 /** @brief the default of the group_quantum setting */
@@ -2856,12 +2877,10 @@ static inline int phd_is_note_verb(const char *verb)
       "another death of its members, by plan's rule: members that run are not moved, the plan is logged beside what " \
       "runs; 0 never makes it again by itself") \
     X(ram_budget_mb, PHD_DEFAULT_RAM_BUDGET_MB, "MiB", "the memory this host gives its plugins, which estimate answers beside what they hold; 0 for no budget set") \
-    X(group_max, PHD_DEFAULT_GROUP_MAX, "instances", "most members of one segment of a plan; 0 sets no limit") \
-    X(group_cost_max, PHD_DEFAULT_GROUP_COST_MAX, "percent of a core", \
-      "most the costs of the members of one segment of a plan add to, each a member's coreFractionP95 of its " \
-      "qualification record at group_rate and group_quantum; a member over it alone stays alone; 0 sets no limit") \
-    X(group_rate, PHD_DEFAULT_GROUP_RATE, "Hz", "the sample rate the cost of a member is read at") \
-    X(group_quantum, PHD_DEFAULT_GROUP_QUANTUM, "frames", "the quantum the cost of a member is read at") \
+    X(group_rate, PHD_DEFAULT_GROUP_RATE, "Hz", \
+      "the sample rate the cost of a member is read at when the daemon has no sound server of its own to read it from") \
+    X(group_quantum, PHD_DEFAULT_GROUP_QUANTUM, "frames", \
+      "the quantum the cost of a member is read at when the daemon has no sound server of its own to read it from") \
     X(require_pins, PHD_DEFAULT_REQUIRE_PINS, "", \
       "1: add admits only a plugin that has a pin (see pin_mode), its files hashed before any worker sees it, and a plugin of a " \
       "format whose pin holds only in a world of its own gets a worker of its own, its world the plugin's files (a " \

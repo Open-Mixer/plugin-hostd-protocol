@@ -4,7 +4,7 @@
   "x-omx-contract": "0.23",
   "info": {
     "title": "The words of the plugin-hostd protocol",
-    "version": "0.1.5",
+    "version": "0.1.6",
     "x-owner": "plugin-hostd-protocol",
     "x-stability": "experimental",
     "x-requires": [
@@ -427,6 +427,20 @@
             ],
             "x-name": "placementRefused",
             "x-resp": -546
+          },
+          {
+            "const": "reply.plugin-hostd.deadline-over",
+            "title": "deadlineOver",
+            "description": "the serial chain of the rack, with this plugin in it, would take more of the audio period than the daemon admits (PHD_DEADLINE_MAX_PERCENT, by the measured figures of its members at the running rate and quantum; plugin-hostd docs/planner.md 7(e)): under place=auto the add is refused and nothing is started; a placement a person names is placed and the reply's reasons say deadline-over. Cost never cuts a chain. Answered resp -547 <rack> <percent> <deadline>, and nothing is added or moved",
+            "x-code": 40,
+            "x-text": "REFUSED deadline: rack {rack} with this plugin would take {percent} % of the period, over the {deadline} % admitted.",
+            "x-args": [
+              "rack",
+              "percent",
+              "deadline"
+            ],
+            "x-name": "deadlineOver",
+            "x-resp": -547
           }
         ]
       },
@@ -1154,13 +1168,16 @@
           {
             "const": "place",
             "title": "place",
-            "description": "Move a running plugin: <instance> <mode>, the mode auto | own | chain | pool[:<name>], decided as add decides it, its state, ledger and links replayed where it lands. The reply names the placement, its reasons (PLUGIN_HOSTD_PROTOCOL_PLACEMENT_REASONS) and restart when the plugin was restarted to move, a short gap in its audio, or unchanged when it already ran there; the mode is kept as the member's request in its rack. -546 for a mode the qualification forbids, and nothing moves; -501 for chain of an instance in no rack.",
+            "description": "Move a running plugin: <instance> <mode>, the mode auto | own | chain | pool[:<name>], decided as add decides it, its state, ledger and links replayed where it lands. The reply names the placement, its reasons (PLUGIN_HOSTD_PROTOCOL_PLACEMENT_REASONS) and restart when the plugin was restarted to move, a short gap in its audio, or unchanged when it already ran there; the mode is kept as the member's request in its rack. -546 for a mode the qualification forbids, and nothing moves; -547 for auto into a rack's chain that would be over the deadline with it, and nothing moves; -501 for chain of an instance in no rack.",
             "x-code": 30,
             "x-format": "place %i %s",
             "x-reply": "resp 0 <placement> <reasons> <restart>",
             "x-codes": [
               {
                 "ref": "PLUGIN_HOSTD_PROTOCOL_REPLY_CODES.placementRefused"
+              },
+              {
+                "ref": "PLUGIN_HOSTD_PROTOCOL_REPLY_CODES.deadlineOver"
               },
               {
                 "ref": "PLUGIN_HOSTD_PROTOCOL_REPLY_CODES.placementInvalid"
@@ -1993,7 +2010,7 @@
           {
             "const": "cost-over",
             "title": "costOver",
-            "description": "its measured cost is above group_cost_max: auto runs it own; a person's chain or pool is kept and noted",
+            "description": "its measured cost is above group_cost_max: auto runs it own; a person's chain or pool is kept and noted. Said by no daemon from plugin-hostd 0.28 on: cost cuts no chain (plugin-hostd#163); it stays declared for a controller that reads an older daemon.",
             "x-code": 9
           },
           {
@@ -2037,6 +2054,12 @@
             "title": "ownChainOnly",
             "description": "the verdict is isolated for real-time faults only (the plugin asked for memory, waited or locked inside its audio call): it shares the worker of its own chain, and no other chain joins that worker; where it would sit beside another chain it opens the rack's next one. In a pool, or in no rack, it is needs-isolation",
             "x-code": 16
+          },
+          {
+            "const": "deadline-over",
+            "title": "deadlineOver",
+            "description": "the rack's chain with this plugin is over the deadline (PHD_DEADLINE_MAX_PERCENT of the period by the measured figures): a placement a person named is placed and told; under auto the add is refused with reply.plugin-hostd.deadline-over",
+            "x-code": 17
           }
         ]
       },
