@@ -468,6 +468,9 @@ void protocol_parse(msg_t *msg)
 
 int protocol_add_command(const char *command, void (*callback)(proto_t *proto))
 {
+    char *cmd, **list;
+
+    assert(command);
     if (g_command_count >= PROTOCOL_MAX_COMMANDS)
     {
         fprintf(stderr, "error: PROTOCOL_MAX_COMMANDS (%d) reached, '%s' is not registered\n", PROTOCOL_MAX_COMMANDS,
@@ -475,12 +478,20 @@ int protocol_add_command(const char *command, void (*callback)(proto_t *proto))
         return -1;
     }
 
-    char *cmd = str_duplicate(command);
+    cmd = str_duplicate(command);
+    list = strarr_split(cmd);
+    if (!list)
+    {
+        fprintf(stderr, "error: no memory, '%s' is not registered\n", command);
+        FREE(cmd);
+        return -1;
+    }
     g_commands[g_command_count].command = cmd;
-    g_commands[g_command_count].list = strarr_split(cmd);
-    g_commands[g_command_count].count = strarr_length(g_commands[g_command_count].list);
+    g_commands[g_command_count].list = list;
+    g_commands[g_command_count].count = strarr_length(list);
     g_commands[g_command_count].callback = callback;
     g_command_count++;
+    assert(g_command_count <= PROTOCOL_MAX_COMMANDS);
     return 0;
 }
 

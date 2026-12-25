@@ -95,8 +95,8 @@ typedef struct HOST_SCENARIO_T {
     char *command;
     /** the replies accepted, separated by '|'; the blanks around each are not compared */
     char *reply;
-    /** the verb whose absence skips the line, or NULL: a verb an earlier line was answered "resp -902", or "not found"
-     * when it is not required of the host */
+    /** the verb whose absence skips the line, or NULL: a verb no earlier line was answered by, but with "resp -902", or
+     * with "not found" when it is not required of the host */
     char *guard;
 } host_scenario_t;
 
@@ -146,17 +146,18 @@ typedef struct HOST_SCENARIO_DIRECT_T {
  * guard. The variables are replaced in the command and in the replies, not in the guard. A line is read in pieces of
  * 1023 bytes, so a longer one is read as several.
  *
- * The list is zeroed first, so one that holds lines is freed with host_scenario_free before it is loaded again. The
- * allocations are not checked: with no memory a command, a reply or a guard is left NULL.
+ * The list is zeroed first, so one that holds lines is freed with host_scenario_free before it is loaded again.
  *
  * @pre path and list are not NULL; vars holds var_count variables, their names and values not NULL, and may be NULL
  *     when var_count is 0.
+ * @post the file is closed; list holds the lines read, or is empty when -1 is returned.
  * @param[in] path the file to read.
  * @param[in] vars the variables to replace.
  * @param var_count how many variables vars holds.
  * @param[out] list the list to fill; its lines are freed with host_scenario_free.
  * @return the number of lines read, which may be 0; -1, the list left empty, when the file cannot be opened, a line
- *     has no "=>", a guard has no command after it, or the file holds more than HOST_SCENARIO_MAX_LINES lines.
+ *     has no "=>", a guard has no command after it, the file holds more than HOST_SCENARIO_MAX_LINES lines, or there is
+ *     no memory for one.
  */
 int host_scenario_load(const char *path, const host_scenario_var_t *vars, int var_count, host_scenario_list_t *list);
 /** @brief frees the lines of a list and leaves it empty
@@ -170,8 +171,10 @@ void host_scenario_free(host_scenario_list_t *list);
  *
  * A line whose guard names a verb found not served is skipped. For any other the command is sent and its reply read,
  * and the line fails when the reply is none of the replies accepted. A verb is found not served when a line of it is
- * answered "resp -902", or "not found" while it is a declared verb not required of the host under test; a declared
- * verb required of it and answered "not found" fails. A verb is the first word of the command, its first 31 bytes.
+ * answered "resp -902", or "not found" while it is a declared verb not required of the host under test, and no line
+ * before it had another answer: a verb that was answered once is served, and its "resp -902" refuses one command. A
+ * declared verb required of the host and answered "not found" fails. A verb is the first word of the command, its first
+ * 31 bytes.
  *
  * When table is given, an accepted "resp -902" from a verb the table serves, or any other accepted reply from a verb
  * it leaves NULL, is a failure too; the verbs are the ten of host_backend_t.
@@ -179,6 +182,7 @@ void host_scenario_free(host_scenario_list_t *list);
  * Not thread-safe: it reads the host under test, an unlocked global host_scenario_set_host sets.
  *
  * @pre list and exchange are not NULL, and every line of list has its command and its reply.
+ * @post list is as it was; every line was sent or skipped, unless -1 is returned.
  * @param[in] list the lines to run.
  * @param exchange sends one command and stores its reply, in a buffer of HOST_SCENARIO_REPLY_SIZE bytes.
  * @param ctx the context passed to exchange as it is.
@@ -217,11 +221,13 @@ int host_scenario_socket_open(const char *host, int port);
  *
  * @pre ctx points to the int that holds the socket of host_scenario_socket_open; command and reply are not NULL; size
  *     is 1 or more.
+ * @post the socket stays open; when 0 is returned the whole command was sent and reply holds the whole reply.
  * @param[in] ctx a pointer to the socket.
  * @param[in] command the command, NUL-terminated.
  * @param[out] reply the buffer the reply is stored in, NUL-terminated when 0 is returned or when it was cut.
  * @param size the size of reply in bytes.
- * @return 0; -1 when the send fails, the host closes the connection before the NUL, or the reply does not fit.
+ * @return 0; -1 when the send fails, the host has closed the connection or closes it before the NUL, or the reply does
+ *     not fit.
  */
 int host_scenario_socket_exchange(void *ctx, const char *command, char *reply, size_t size);
 

@@ -4,7 +4,8 @@
 # $BAD_URI (one it cannot), $PARAM (a control of $URI that takes 0.25), $DIR (a writable
 # directory), $PORT_A and $PORT_B (two ports the host can link). A verb that answers
 # "resp -902", or "not found" when it is not required of the host, is not served by the host; a
-# line starting with "@verb" is skipped after that. A required verb answered "not found" fails.
+# line starting with "@verb" is skipped after that. A verb that had another answer before is served,
+# and its "resp -902" refuses that one line. A required verb answered "not found" fails.
 # $REMOVE_TWICE is what a second remove of the same instance answers: "resp -3" for a host that
 # refuses it, "resp 0" for mod-host, whose remove is idempotent.
 

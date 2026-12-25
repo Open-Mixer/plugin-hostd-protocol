@@ -19,8 +19,10 @@ sabotage() {
     cp -r src include tests "$work/tree/"
     grep -qF "$(printf '%s' "$fixed" | sed 's/\\//g')" "$work/tree/$file" || { echo "FAIL $what: the code is not in $file"; failed=1; return; }
     sed -i "s/$fixed/$mutant/" "$work/tree/$file"
+    wrap=
+    [ "$prog" = runner_test ] && wrap=$RUNNER_WRAP
     # shellcheck disable=SC2086
-    (cd "$work/tree" && $cc $cflags -o "$prog" "tests/$prog.c" src/*.c -lpthread -lm) \
+    (cd "$work/tree" && $cc $cflags -o "$prog" "tests/$prog.c" src/*.c $wrap -lpthread -lm) \
         || { echo "FAIL $what: the sabotaged tree does not build"; failed=1; return; }
     if (cd "$work/tree" && "./$prog") >"$work/log" 2>&1; then
         echo "FAIL $what: $prog passes"
@@ -57,6 +59,18 @@ sabotage "the host named is not read" src/host-scenario.c '(!g_host || strcmp(ho
 sabotage "any not found is a verb not served" src/host-scenario.c \
     'level = strcmp(reply, "not found") == 0 ? verb_level(verb) : VERB_UNDECLARED;' \
     'level = strcmp(reply, "not found") == 0 ? ((void)verb_level(verb), VERB_NOT_REQUIRED) : VERB_UNDECLARED;' runner_test
+
+sabotage "one refused line makes a served verb absent" src/host-scenario.c '!verb_was_answered(list, answered, i, verb))' \
+    '((void)verb_was_answered(list, answered, i, verb), 1))' \
+    runner_test
+sabotage "a refused verb is never absent" src/host-scenario.c '!verb_was_answered(list, answered, i, verb))' \
+    '((void)verb_was_answered(list, answered, i, verb), 0))' runner_test
+sabotage "a line without its text is kept" src/host-scenario.c 'if (!sc->command || !sc->reply || (guard \&\& !sc->guard))' 'if (0)' \
+    runner_test
+sabotage "the text that cannot grow is left behind" src/host-scenario.c '        free(out);' '        (void)out;' runner_test
+sabotage "a command without its words is registered" src/protocol.c '    if (!list)' '    if (0)' runner_test
+sabotage "a line that cannot be copied is written" src/utils.c '    if (copy)' '    if (1)' runner_test
+sabotage "a host that went away is a signal" src/host-scenario.c 'MSG_NOSIGNAL' '0' runner_test
 
 # the curve verbs (tests/curve_test.c)
 sabotage "remove keeps the instance's curve bindings" src/host-dispatch.c 'host_curve_forget(atoi(proto->list\[1\]));' '(void)proto;' curve_test

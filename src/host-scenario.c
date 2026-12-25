@@ -29,6 +29,8 @@
 ************************************************************************************************************************
 */
 
+#include <assert.h>
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -65,14 +67,31 @@ static char *trim(char *s)
     return s;
 }
 
-/* Replaces every $NAME of 'vars' in 'text'. An unknown $NAME is left as it is. */
+/** out with room for cap bytes. Without the memory the old text is freed, so a caller has nothing left to free
+ * PRE: out is a block of malloc's, cap is 1 or more.
+ * POST: none */
+static char *grown(char *out, size_t cap)
+{
+    char *more;
+
+    assert(out && cap > 0);
+    more = realloc(out, cap);
+    if (!more)
+        free(out);
+    return more;
+}
+
+/** Replaces every $NAME of 'vars' in 'text'. An unknown $NAME is left as it is. NULL without the memory
+ * PRE: text is not NULL, vars holds var_count variables.
+ * POST: the text that is returned ends within the memory it was given. */
 static char *substitute(const char *text, const host_scenario_var_t *vars, int var_count)
 {
-    size_t cap = strlen(text) + 1;
-    size_t len = 0;
+    size_t cap, len = 0;
     char *out;
     int i;
 
+    assert(text && (vars || var_count <= 0));
+    cap = strlen(text) + 1;
     for (i = 0; i < var_count; i++)
         cap += strlen(vars[i].value) * 4;
     out = malloc(cap);
@@ -92,7 +111,7 @@ static char *substitute(const char *text, const host_scenario_var_t *vars, int v
                     if (len + v >= cap)
                     {
                         cap = (len + v) * 2;
-                        out = realloc(out, cap);
+                        out = grown(out, cap);
                         if (!out)
                             return NULL;
                     }
@@ -108,12 +127,13 @@ static char *substitute(const char *text, const host_scenario_var_t *vars, int v
         if (len + 1 >= cap)
         {
             cap *= 2;
-            out = realloc(out, cap);
+            out = grown(out, cap);
             if (!out)
                 return NULL;
         }
         out[len++] = *text++;
     }
+    assert(len < cap);
     out[len] = '\0';
     return out;
 }
@@ -148,6 +168,21 @@ static const char *verb_of(const char *command, char *verb, size_t size)
     memcpy(verb, command, n);
     verb[n] = '\0';
     return verb;
+}
+
+/** 1 when one of the first count lines has the verb and was answered with something else than a refusal of the verb
+ * PRE: list has at least count lines and answered a mark for each; verb is not NULL.
+ * POST: none */
+static int verb_was_answered(const host_scenario_list_t *list, const char *answered, int count, const char *verb)
+{
+    char other[32];
+    int i;
+
+    assert(list && answered && verb && count <= list->count);
+    for (i = 0; i < count; i++)
+        if (answered[i] && strcmp(verb_of(list->lines[i].command, other, sizeof(other)), verb) == 0)
+            return 1;
+    return 0;
 }
 
 static int reply_accepted(const char *alternatives, const char *reply)
@@ -215,9 +250,11 @@ static int read_reply(int fd, char *buf, size_t size)
 
 int host_scenario_load(const char *path, const host_scenario_var_t *vars, int var_count, host_scenario_list_t *list)
 {
-    FILE *fp = fopen(path, "r");
+    FILE *fp;
     char line[1024];
 
+    assert(path && list && (vars || var_count <= 0));
+    fp = fopen(path, "r");
     memset(list, 0, sizeof(*list));
     if (!fp)
         return -1;
@@ -232,27 +269,15 @@ int host_scenario_load(const char *path, const host_scenario_var_t *vars, int va
             continue;
         arrow = strstr(text, "=>");
         if (!arrow)
-        {
-            fclose(fp);
-            host_scenario_free(list);
-            return -1;
-        }
+            goto refused;
         *arrow = '\0';
         if (list->count >= HOST_SCENARIO_MAX_LINES)
-        {
-            fclose(fp);
-            host_scenario_free(list);
-            return -1;
-        }
+            goto refused;
         if (*text == '@')
         {
             char *space = strchr(text, ' ');
             if (!space)
-            {
-                fclose(fp);
-                host_scenario_free(list);
-                return -1;
-            }
+                goto refused;
             *space = '\0';
             guard = text + 1;
             text = space + 1;
@@ -261,9 +286,17 @@ int host_scenario_load(const char *path, const host_scenario_var_t *vars, int va
         sc->command = substitute(trim(text), vars, var_count);
         sc->reply = substitute(trim(arrow + 2), vars, var_count);
         sc->guard = guard ? strdup(guard) : NULL;
+        if (!sc->command || !sc->reply || (guard && !sc->guard))
+            goto refused;
     }
     fclose(fp);
+    assert(list->count >= 0 && list->count <= HOST_SCENARIO_MAX_LINES);
     return list->count;
+
+refused:
+    fclose(fp);
+    host_scenario_free(list);
+    return -1;
 }
 
 void host_scenario_free(host_scenario_list_t *list)
@@ -283,10 +316,12 @@ int host_scenario_run(const host_scenario_list_t *list, host_scenario_exchange_t
                       const host_backend_t *table)
 {
     char absent[HOST_SCENARIO_MAX_ABSENT][32];
+    char answered[HOST_SCENARIO_MAX_LINES] = {0};
     int absent_count = 0;
     int failures = 0;
-    int i, j, level;
+    int i, j, level, refused;
 
+    assert(list && exchange && list->count <= HOST_SCENARIO_MAX_LINES);
     for (i = 0; i < list->count; i++)
     {
         const host_scenario_t *sc = &list->lines[i];
@@ -314,7 +349,8 @@ int host_scenario_run(const host_scenario_list_t *list, host_scenario_exchange_t
         }
 
         /* a verb the host does not serve: refused with -902, or one it does not know that it is not required to
-           (as mod-host answers hello); a required verb it does not know is a failure */
+           (as mod-host answers hello); a required verb it does not know is a failure. A verb that got another answer
+           before is served: its -902 refuses this one command, and says nothing of the lines after it */
         verb_of(sc->command, verb, sizeof(verb));
         level = strcmp(reply, "not found") == 0 ? verb_level(verb) : VERB_UNDECLARED;
         if (level == VERB_REQUIRED)
@@ -323,7 +359,10 @@ int host_scenario_run(const host_scenario_list_t *list, host_scenario_exchange_t
             failures++;
             continue;
         }
-        if ((strcmp(reply, "resp -902") == 0 || level == VERB_NOT_REQUIRED) && absent_count < HOST_SCENARIO_MAX_ABSENT)
+        refused = strcmp(reply, "resp -902") == 0;
+        answered[i] = !refused && strcmp(reply, "not found") != 0;
+        if ((refused || level == VERB_NOT_REQUIRED) && absent_count < HOST_SCENARIO_MAX_ABSENT &&
+            !verb_was_answered(list, answered, i, verb))
         {
             for (j = 0; j < absent_count; j++)
             {
@@ -344,7 +383,7 @@ int host_scenario_run(const host_scenario_list_t *list, host_scenario_exchange_t
         {
             int in_table;
             int served = table_serves(table, verb, &in_table);
-            int refused = strcmp(reply, "resp -902") == 0;
+
             if (in_table && served == refused)
             {
                 printf("FAIL '%s': the table %s %s but the host answered '%s'\n", sc->command,
@@ -355,6 +394,7 @@ int host_scenario_run(const host_scenario_list_t *list, host_scenario_exchange_t
         }
         printf("ok   '%s' -> '%s'\n", sc->command, reply);
     }
+    assert(failures <= list->count);
     return failures;
 }
 
@@ -388,11 +428,27 @@ int host_scenario_socket_open(const char *host, int port)
 
 int host_scenario_socket_exchange(void *ctx, const char *command, char *reply, size_t size)
 {
-    int fd = *(int *)ctx;
+    int fd, rc;
+    size_t left;
 
-    if (send(fd, command, strlen(command) + 1, 0) < 0)
-        return -1;
-    return read_reply(fd, reply, size);
+    assert(ctx && command && reply && size > 0);
+    fd = *(int *)ctx;
+    left = strlen(command) + 1;
+    /* a host that went away is an answer, not a signal that ends the test's process */
+    while (left > 0)
+    {
+        const ssize_t sent = send(fd, command, left, MSG_NOSIGNAL);
+
+        if (sent < 0 && errno == EINTR)
+            continue;
+        if (sent <= 0)
+            return -1;
+        command += sent;
+        left -= (size_t)sent;
+    }
+    rc = read_reply(fd, reply, size);
+    assert(rc != 0 || memchr(reply, '\0', size) != NULL);
+    return rc;
 }
 
 int host_scenario_direct_open(host_scenario_direct_t *direct, const host_backend_t *backend)

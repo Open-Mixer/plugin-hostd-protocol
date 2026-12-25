@@ -23,6 +23,7 @@
 ************************************************************************************************************************
 */
 
+#include <assert.h>
 #include <stdio.h>
 #include <unistd.h>
 #include <stdlib.h>
@@ -147,8 +148,24 @@ int socket_set_bind_address(const char *address)
 }
 
 
+/** 0 when a receive buffer of that size can hold a byte and its end, -1 with a line on stderr when it cannot: with 0
+ * socket_run would allocate nothing and let recv write as much as the peer sends
+ * PRE: none
+ * POST: none */
+static int buffer_size_check(int buffer_size)
+{
+    if (buffer_size >= 1)
+        return 0;
+    fprintf(stderr, "a receive buffer of %d bytes holds no command\n", buffer_size);
+    return -1;
+}
+
+
 int socket_start(int socket_port, int feedback_port, int buffer_size)
 {
+    if (buffer_size_check(buffer_size) != 0)
+        return -1;
+
 #ifdef _WIN32
     WSADATA wsaData;
     if (WSAStartup(MAKEWORD(2, 2), &wsaData) != 0)
@@ -246,6 +263,7 @@ int socket_start(int socket_port, int feedback_port, int buffer_size)
     g_receive_cb = NULL;
     g_buffer_size = buffer_size;
 
+    assert(g_buffer_size >= 1);
     return 0;
 }
 
@@ -256,6 +274,9 @@ int socket_adopt(int socket_fd, int feedback_fd, int buffer_size)
     socklen_t len;
     int type, i;
     const int fds[2] = { socket_fd, feedback_fd };
+
+    if (buffer_size_check(buffer_size) != 0)
+        return -1;
 
     /* each fd a bound TCP socket: a stream socket whose address names a port */
     for (i = 0; i < 2; i++)
@@ -294,6 +315,7 @@ int socket_adopt(int socket_fd, int feedback_fd, int buffer_size)
     g_receive_cb = NULL;
     g_buffer_size = buffer_size;
 
+    assert(g_buffer_size >= 1);
     return 0;
 }
 

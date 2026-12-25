@@ -2,15 +2,15 @@ Breaks check_count of fuzz/fuzz_scenario.c:81 (a load answers the number of line
 Caught by the seed input "nul" of fuzz_scenario.
 
 diff --git a/src/host-scenario.c b/src/host-scenario.c
-index 9bd252f..8951799 100644
+index e14b12b..9f25ec7 100644
 --- a/src/host-scenario.c
 +++ b/src/host-scenario.c
-@@ -239,7 +239,7 @@ int host_scenario_load(const char *path, const host_scenario_var_t *vars, int va
-         sc->guard = guard ? strdup(guard) : NULL;
+@@ -291,7 +291,7 @@ int host_scenario_load(const char *path, const host_scenario_var_t *vars, int va
      }
      fclose(fp);
+     assert(list->count >= 0 && list->count <= HOST_SCENARIO_MAX_LINES);
 -    return list->count;
 +    return list->count + 1;
- }
  
- void host_scenario_free(host_scenario_list_t *list)
+ refused:
+     fclose(fp);

@@ -348,13 +348,15 @@ test-runner: tests/runner_test
 test-runner-quiet: tests/runner_test
 	bash tests/runner-quiet.sh ./tests/runner_test
 
+# the test takes the memory away from the loader, one allocation at a time
+RUNNER_WRAP = -Wl,--wrap=malloc,--wrap=realloc,--wrap=strdup
 tests/runner_test: tests/runner_test.c $(SRC) $(HEADERS) $(PROTOCOL_HEADERS) src/session.h
-	$(CC) $(INCS) $(TEST_CFLAGS) $(SAN) -o $@ $< $(SRC) -lpthread -lm
+	$(CC) $(INCS) $(TEST_CFLAGS) $(SAN) -o $@ $< $(SRC) $(RUNNER_WRAP) -lpthread -lm
 
 # a port of its own: under make -j it runs beside test-hello, and a port one daemon holds is refused to another
 HELLO_SABOTAGE_PORT ?= 15594
 test-hello-sabotage:
-	HELLO_PORT=$(HELLO_SABOTAGE_PORT) sh tests/hello-sabotage.sh "$(CC)" "$(INCS) $(TEST_CFLAGS) $(SAN)"
+	HELLO_PORT=$(HELLO_SABOTAGE_PORT) RUNNER_WRAP="$(RUNNER_WRAP)" sh tests/hello-sabotage.sh "$(CC)" "$(INCS) $(TEST_CFLAGS) $(SAN)"
 
 tests/hello_test: tests/hello_test.c tests/test-client.h $(SRC) $(HEADERS) $(PROTOCOL_HEADERS) src/session.h
 	$(CC) $(INCS) $(TEST_CFLAGS) $(SAN) -o $@ $< $(SRC) -lpthread -lm

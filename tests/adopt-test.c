@@ -84,6 +84,11 @@ int main(void)
     check(socket_adopt(unbound, -1, 4096) == -1, "a socket bound to nothing is refused");
     int udp = socket(AF_INET, SOCK_DGRAM, 0);
     check(socket_adopt(udp, -1, 4096) == -1, "a datagram socket is refused");
+    /* with no room for a byte and its end socket_run would allocate nothing and receive any length into it */
+    fd = bound(0, &port, 0);
+    check(socket_adopt(fd, -1, 0) == -1 && socket_adopt(fd, -1, -1) == -1, "a receive buffer of no bytes is refused");
+    check(socket_start(0, 0, 0) == -1 && socket_start(0, 0, -1) == -1, "and socket_start refuses it too");
+    close(fd);
     close(unbound);
     close(udp);
 

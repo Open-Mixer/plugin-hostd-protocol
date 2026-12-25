@@ -100,9 +100,9 @@ __attribute__((noinline)) static void check_messages(void)
     for (int code = -1; code >= -4; code--)
     {
         const char *message = protocol_error_message(code);
-        /* mutant: src/protocol.c:533 `g_error_messages[-code-1]` -> `g_error_messages[0]`
+        /* mutant: src/protocol.c:544 `g_error_messages[-code-1]` -> `g_error_messages[0]`
            input: extra-1
-           mutant: src/protocol.c:530 `code >= 0` -> `code >= -1`
+           mutant: src/protocol.c:541 `code >= 0` -> `code >= -1`
            input: extra-1 */
         if (message == NULL || strcmp(message, texts[-code - 1]) != 0)
             abort();

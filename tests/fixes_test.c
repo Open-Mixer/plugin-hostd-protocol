@@ -90,7 +90,17 @@ static int b_param_info(int instance, const char *symbol, host_param_info_t *inf
     return SUCCESS;
 }
 
-static const host_backend_t g_backend = { .add = b_add, .connect = b_connect, .disconnect = b_disconnect };
+static int b_param_set(int instance, const char *symbol, float value)
+{
+    char call[64];
+
+    snprintf(call, sizeof(call), "param_set %i %s %g", instance, symbol, (double)value);
+    record(call);
+    return 0;
+}
+
+static const host_backend_t g_backend = { .add = b_add, .connect = b_connect, .disconnect = b_disconnect,
+                                          .param_set = b_param_set };
 static const host_plugin_info_t g_info = { .track_info = b_track_info, .param_info = b_param_info };
 
 static void expect(host_scenario_direct_t *direct, const char *issue, const char *command, const char *reply,
@@ -149,6 +159,15 @@ int main(void)
     expect(&direct, "#11", "track_info 0 a\177b -", "resp -902", "");
     expect(&direct, "#11", "track_info 0 \302\240 -", "resp 0", "track_info");
     expect(&direct, "#11", "track_info 0 Kick -", "resp 0", "track_info");
+
+    /* a word that is no number sets nothing: read as far as it goes, "half" was 0 and "0,5" was 0, and the reply said
+     * that all was well */
+    expect(&direct, "#28", "param_set 3 gain 0.5", "resp 0", "param_set 3 gain 0.5");
+    expect(&direct, "#28", "param_set 3 gain -1e1", "resp 0", "param_set 3 gain -10");
+    expect(&direct, "#28", "param_set 3 gain half", "resp -902", "");
+    expect(&direct, "#28", "param_set 3 gain 0,5", "resp -902", "");
+    expect(&direct, "#28", "param_set 3 gain 5dB", "resp -902", "");
+    expect(&direct, "#28", "param_set 3 gain \"\"", "resp -902", "");
 
     host_scenario_direct_close(&direct);
     printf("%s\n", g_failures == 0 ? "fixes ok" : "fixes FAILED");

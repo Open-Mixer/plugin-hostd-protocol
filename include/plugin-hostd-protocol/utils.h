@@ -188,11 +188,10 @@ size_t phd_word_quoted(char *buf, size_t size, const char *text)
 char* strarr_join(char** const str_array);
 /** @brief copies a string into memory allocated with MALLOC
  *
- * The allocation is not checked: with no memory the copy is written through a NULL pointer.
- *
- * @pre str is not NULL.
+ * PRE: str is not NULL.
+ * POST: a copy that is returned holds the same bytes as str.
  * @param[in] str the string, NUL-terminated.
- * @return the copy, which the caller frees with FREE.
+ * @return the copy, which the caller frees with FREE; NULL when there is no memory for it.
  */
 char *str_duplicate(const char *str);
 

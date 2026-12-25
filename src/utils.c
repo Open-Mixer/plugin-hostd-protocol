@@ -235,8 +235,13 @@ char* strarr_join(char **str_array)
 
 char *str_duplicate(const char *str)
 {
-    char *copy = MALLOC(strlen(str) + 1);
-    strcpy(copy, str);
+    char *copy;
+
+    assert(str);
+    copy = MALLOC(strlen(str) + 1);
+    if (copy)
+        strcpy(copy, str);
+    assert(!copy || strcmp(copy, str) == 0);
     return copy;
 }
 

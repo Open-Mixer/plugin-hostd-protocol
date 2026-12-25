@@ -165,12 +165,13 @@ void protocol_parse(msg_t *msg);
  * Not thread-safe: it uses the table of commands and the session state, which are unlocked, so one thread calls the
  * library.
  *
- * @pre command is not NULL.
+ * PRE: command is not NULL.
+ * POST: when 0 is returned the table holds one command more, with its words; when -1 is, the table is as it was.
  * @param[in] command the command line; it is copied.
  * @param callback called with the words of a matching line; it sets a response with protocol_response or
  *     protocol_response_int, or none.
- * @return 0, or -1 when the table already holds PROTOCOL_MAX_COMMANDS commands: the command is not registered, and
- *     stderr says which.
+ * @return 0, or -1 when the table already holds PROTOCOL_MAX_COMMANDS commands or there is no memory for the command:
+ *     the command is not registered, and stderr says which.
  */
 int protocol_add_command(const char *command, void (*callback)(proto_t *proto));
 /** @brief sets the response of a callback to a copy of a string

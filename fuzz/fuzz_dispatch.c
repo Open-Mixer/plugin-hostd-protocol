@@ -11,6 +11,7 @@
 #include <plugin-hostd-protocol/backend.h>
 #include <plugin-hostd-protocol/dispatch.h>
 #include <plugin-hostd-protocol/errors.h>
+#include <plugin-hostd-protocol/numbers.h>
 #include <plugin-hostd-protocol/surface.h>
 
 static unsigned g_salt;
@@ -161,7 +162,13 @@ static int expected_reply(char *out, size_t size, char *const *w, unsigned n)
     else if (strcmp(w[0], "bypass") == 0 && n == 3)
         snprintf(out, size, "resp %i", answer(instance));
     else if (strcmp(w[0], "param_set") == 0 && n == 4)
-        snprintf(out, size, "resp %i", answer(instance));
+    {
+        char *end;
+
+        /* a value that is no number is refused before the backend is asked */
+        (void)phd_number_read(w[3], &end);
+        snprintf(out, size, "resp %i", end != w[3] && *end == '\0' ? answer(instance) : ERR_INVALID_OPERATION);
+    }
     else if (strcmp(w[0], "preset_load") == 0 && n == 3)
         snprintf(out, size, "resp %i", answer(instance));
     else if (strcmp(w[0], "state_save") == 0 && n == 2)
@@ -274,11 +281,11 @@ __attribute__((noinline)) static void check_one_answer(void)
    included. */
 __attribute__((noinline)) static void check_value(int modeled, const char *expect)
 {
-    /* mutant: src/host-dispatch.c:225 `resp, value);` -> `resp, 0.0);`
+    /* mutant: src/host-dispatch.c:230 `resp, value);` -> `resp, 0.0);`
        input: param-get
-       mutant: src/host-dispatch.c:586 `info.max` -> `info.min`
+       mutant: src/host-dispatch.c:591 `info.max` -> `info.min`
        input: extra-8
-       mutant: src/host-dispatch.c:516 `"Infinity"` -> `"inf"`
+       mutant: src/host-dispatch.c:521 `"Infinity"` -> `"inf"`
        input: param-info-inf
        mutant: src/utils.c:194 `quote = 0;` -> ``
        input: track-info-quoted
@@ -298,9 +305,9 @@ __attribute__((noinline)) static void check_shape(void)
     int known = 0;
     for (int i = 0; i < 4 && !known; i++)
         known = strcmp(fuzz_reply, texts[i]) == 0;
-    /* mutant: src/protocol.c:533 `g_error_messages[-code-1]` -> `g_error_messages[-code-1] + 1`
+    /* mutant: src/protocol.c:544 `g_error_messages[-code-1]` -> `g_error_messages[-code-1] + 1`
        input: extra-17
-       mutant: src/protocol.c:499 `"resp %i"` -> `"rsp %i"`
+       mutant: src/protocol.c:510 `"resp %i"` -> `"rsp %i"`
        input: extra-4 */
     if (!known && !is_resp_line(fuzz_reply))
         abort();

@@ -28,7 +28,7 @@ past parsing is the backend's.
 | Input | Read by | Who can write it | Trusted |
 | --- | --- | --- | --- |
 | Command bytes on the command port (NUL-framed lines) | `socket_run()`, `protocol_parse()` | any process that can reach the port: local users on loopback; the LAN when bound beyond loopback | untrusted |
-| Words inside a command: instance and page numbers, values, symbols | `host-dispatch.c` callbacks (`atoi`, `atof`, `strtod`) | as above | untrusted |
+| Words inside a command: instance and page numbers, values, symbols | `host-dispatch.c` callbacks (`atoi`, `phd_number_read`) | as above | untrusted |
 | URIs and paths inside a command: `add` uri (`phd_add_uri()`), `preset_load` uri, `state_load`/`state_save` directory, `connect`/`disconnect` port names | passed to the backend | as above | untrusted |
 | Names and colors in `track_info` | `phd_track_info_valid()` in `surface.h` | as above | untrusted |
 | `curve_bind` terms, `curve_points` counts | `parse_term()`, `curve_points_cb()` in `src/host-curve.c` | as above | untrusted |
@@ -60,9 +60,9 @@ backend and the plugins it loads are inside the boundary: the library formats wh
 - Argument types: `%i` and `%f` words are checked with `strtol`/`strtod` (`typed()`), but only to choose between
   forms of one verb. When no form matches by type, the first form that matches by count still runs, as in mod-host,
   so a non-numeric instance reaches `atoi()` and becomes 0.
-- Numbers: instances, pages and `bypass` values go through `atoi()` and values through `atof()` with no range check;
-  `nan` and `inf` are accepted as `param_set` values. `param_set_many` refuses a value that `strtod` does not consume
-  whole and sets all pairs or none (`param_set_many_cb()`). `hello` refuses a version that is not a whole number of 1
+- Numbers: instances, pages and `bypass` values go through `atoi()` with no range check. `param_set` and
+  `param_set_many` read a value with `phd_number_read()`, refuse one it does not consume whole with -902, and check no
+  range; `nan` and `inf` are accepted by both. `param_set_many` sets all pairs or none (`param_set_many_cb()`). `hello` refuses a version that is not a whole number of 1
   or more with -902. `curve_points` refuses fewer than 2 or more than `OMX_CURVE_POINTS_MAX` points (-539).
 - Strings: `track_info` names must be valid UTF-8 (RFC 3629), under 256 bytes, with no C0/C1 control characters;
   colors are `#RRGGBB` or `-`; kinds are `bus`, `return` or `master` (-902 otherwise). Curve symbols are capped at
@@ -99,7 +99,7 @@ Gaps:
 - `monitor_output_off` is not fuzzed: no harness calls `host_dispatch_register_monitor_output_off()`
   (`tests/monitor_test.c` only).
 - No authentication or authorisation of controllers; not enforced anywhere in the library.
-- No range check on `atoi()`/`atof()` results, and non-finite `param_set` values reach the backend.
+- No range check on the results of `atoi()` and `phd_number_read()`, and non-finite `param_set` values reach the backend.
 - No cap on the number of words in a command; a 16 MiB line of short words makes `strarr_split()` allocate a pointer
   per word.
 - One controller at a time and no timeouts: a client that holds the command port open, or connects to it without

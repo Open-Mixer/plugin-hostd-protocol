@@ -189,18 +189,23 @@ static void bypass_cb(proto_t *proto)
     protocol_response_int(resp, proto);
 }
 
-/** param_set <instance> <symbol> <value>: the value goes to the backend, 0 for a word that is no number
+/** param_set <instance> <symbol> <value>: the value goes to the backend. A word that is no number, "0,5" or "half", is
+ * refused as param_set_many refuses it: read as far as it goes it would set the control to 0
  * PRE: proto is a line of EFFECT_PARAM_SET's form: the verb and three words.
  * POST: one reply is sent. */
 static void param_set_cb(proto_t *proto)
 {
-    int resp;
+    int resp = ERR_INVALID_OPERATION;
+    char *end;
 
     assert(proto && proto->list_count >= 4);
     if (g_backend->param_set)
-        resp = g_backend->param_set(atoi(proto->list[1]), proto->list[2], phd_number_read(proto->list[3], NULL));
-    else
-        resp = ERR_INVALID_OPERATION;
+    {
+        const float value = (float)phd_number_read(proto->list[3], &end);
+
+        if (end != proto->list[3] && *end == '\0')
+            resp = g_backend->param_set(atoi(proto->list[1]), proto->list[2], value);
+    }
     protocol_response_int(resp, proto);
     assert(proto->response);
 }
@@ -644,8 +649,9 @@ void host_dispatch_register_plugin_info(const host_plugin_info_t *info)
     protocol_add_command(PARAM_INFO, param_info_cb);
 }
 
-/* Every other command of mod-host.h answers ERR_INVALID_OPERATION, so a client that speaks the
-   whole protocol to a host with only the backend table behind it never reads a grammar error. */
+/* Every other command of mod-host.h but cpu_load, help and quit, which a host answers itself, answers
+   ERR_INVALID_OPERATION, so a client that speaks the whole protocol to a host with only the backend table behind it
+   never reads a grammar error. */
 void host_dispatch_register_unsupported(void)
 {
     static const char *const commands[] = {

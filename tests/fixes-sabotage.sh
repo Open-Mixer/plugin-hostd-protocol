@@ -34,5 +34,8 @@ sabotage "#371" src/host-dispatch.c 'if (isnan(value) || isinf(value))' 'if (0)'
 sabotage "#372" src/protocol.c ' \&\& (j == 0 || match > 0)' ''
 sabotage "#11" include/plugin-hostd-protocol/surface.h 'if (p\[n\] == 0xc2 \&\& p\[n + 1\] < 0xa0)' 'if (0)'
 sabotage "#12" src/protocol.c ' \&\& strcmp(g_commands\[i\]\.list\[j\], "\.\.\.") != 0' ''
+sabotage "#28" src/host-dispatch.c "if (end != proto->list\[3\] \&\& \*end == '\\\\0')" 'if (1)'
+sabotage "#28" src/host-dispatch.c "if (end != proto->list\[3\] \&\& \*end == '\\\\0')" "if (*end == '\\\\0')"
+sabotage "#28" src/host-dispatch.c "if (end != proto->list\[3\] \&\& \*end == '\\\\0')" 'if (end != proto->list[3])'
 
 [ "$failed" = 0 ] && echo "fixes sabotage ok" || { echo "fixes sabotage FAILED"; exit 1; }

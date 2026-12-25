@@ -2,15 +2,15 @@ Breaks check_text of fuzz/fuzz_scenario.c:103 (the command and the reply are the
 Caught by the seed input "guarded" of fuzz_scenario.
 
 diff --git a/src/host-scenario.c b/src/host-scenario.c
-index 9bd252f..6c7a2d1 100644
+index e14b12b..e56bb20 100644
 --- a/src/host-scenario.c
 +++ b/src/host-scenario.c
-@@ -235,7 +235,7 @@ int host_scenario_load(const char *path, const host_scenario_var_t *vars, int va
+@@ -284,7 +284,7 @@ int host_scenario_load(const char *path, const host_scenario_var_t *vars, int va
          }
          sc = &list->lines[list->count++];
          sc->command = substitute(trim(text), vars, var_count);
 -        sc->reply = substitute(trim(arrow + 2), vars, var_count);
 +        sc->reply = substitute(trim(text), vars, var_count);
          sc->guard = guard ? strdup(guard) : NULL;
-     }
-     fclose(fp);
+         if (!sc->command || !sc->reply || (guard && !sc->guard))
+             goto refused;

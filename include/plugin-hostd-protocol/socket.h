@@ -101,12 +101,13 @@ int socket_set_bind_address(const char *address);
  * Windows. The receive callback is forgotten, so socket_set_receive_cb is called after this. The sockets of an earlier
  * socket_start are not closed: socket_finish comes first. Not thread-safe: it sets unlocked globals.
  *
- * @pre buffer_size is 1 or more.
+ * @pre none
+ * @post after a return of 0 the receive buffer is 1 byte or more.
  * @param socket_port the port the commands are received on.
  * @param feedback_port the port the feedback lines are sent on, or 0 for no feedback socket.
  * @param buffer_size the size in bytes socket_run starts its receive buffer with; it doubles it as a command needs.
- * @return 0, or -1 when a socket cannot be made, bound or put to listen: stderr says which, and a socket already made
- *     stays open until socket_finish.
+ * @return 0, or -1 when buffer_size is less than 1, nothing opened then, or when a socket cannot be made, bound or put
+ *     to listen: stderr says which, and a socket already made stays open until socket_finish.
  */
 int socket_start(int socket_port, int feedback_port, int buffer_size);
 /** @brief 1: this header declares socket_adopt, so a caller can test for it with \#ifdef */
@@ -118,11 +119,13 @@ int socket_start(int socket_port, int feedback_port, int buffer_size);
  * caller's socket options stand (socket_start sets SO_REUSEADDR; this sets none of those); only the receive buffer is
  * set, as socket_start sets it. Each socket is put to listen; listening again is no error. socket_finish closes them.
  *
- * @pre buffer_size is 1 or more (it is not checked; see socket_run).
+ * @pre none
+ * @post after a return of 0 the receive buffer is 1 byte or more.
  * @param socket_fd a TCP socket bound to an IPv4 address and port.
  * @param feedback_fd the same for the feedback port, or -1 for none.
  * @param buffer_size the size of the receive buffer socket_run reads a message into.
- * @return 0, or -1 when an fd is no bound IPv4 TCP socket (nothing served then) or when listen fails (perror says so).
+ * @return 0, or -1 when buffer_size is less than 1 or an fd is no bound IPv4 TCP socket (nothing served then) or when
+ *     listen fails (stderr says so).
  */
 int socket_adopt(int socket_fd, int feedback_fd, int buffer_size);
 /** @brief stops serving: closes the listening sockets and shuts down the connections of the controller
