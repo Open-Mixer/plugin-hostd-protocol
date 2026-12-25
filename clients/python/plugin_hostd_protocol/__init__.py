@@ -437,6 +437,7 @@ class PlacementReason:
     CHAIN_REFUSED = "chain-refused"
     SHARED_BINARY = "shared-binary"
     SIBLING = "sibling"
+    OWN_CHAIN_ONLY = "own-chain-only"
 # END GENERATED placement-words
 
 

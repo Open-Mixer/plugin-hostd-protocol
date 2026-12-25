@@ -1038,8 +1038,8 @@ static inline int phd_clap_address_plain(const char *address, char *out, size_t 
  */
 #define PHD_PIN_VERDICT_KEY      PHD_PIN_KEY_VERDICT "="
 
-/* The verdict words of a pin and what each means. Only in-process lets a plugin share a worker under pin_mode first-use.
- * The words are the domain pin's (contract.d/pin), the wire words of pin_set. */
+/* The verdict words of a pin, wire words of pin_set (contract.d/pin). Under pin_mode first-use in-process shares a worker
+ * with any plugin, and isolated for real-time faults only with its own chain (own-chain-only of the reasons). */
 /* BEGIN GENERATED PHD_PIN_VERDICTS: tools/pin-words-gen.py, from contract.d/pin/pin.json */
 #define PHD_PIN_VERDICT_IN_PROCESS "in-process" ///< qualified to run in a worker that other plugins share
 #define PHD_PIN_VERDICT_ISOLATED "isolated" ///< qualified to run, in a worker of its own
@@ -1246,9 +1246,9 @@ static inline int phd_clap_address_plain(const char *address, char *out, size_t 
       "respawn. Every instance verb still names one member by its own number. A member that crashes the " \
       "worker is quarantined to a worker of its own and the chain goes on without it; quarantine_clear puts it back. " \
       "-518 for an instance no add made, -519 for one named twice, -520 for one in another chain, -521 for members no " \
-      "one worker program runs together, -501 for a plugin that may not share a worker while require_pins is on (a CLAP plugin " \
-      "whose first-use pin is not in-process; an LV2 member whose bundle is not found, since a chain's worker sees " \
-      "a world narrowed to the union of its members' bundles), -902 for a chain " \
+      "one worker program runs together, -501 while require_pins is on for a plugin whose verdict keeps it alone (refused, " \
+      "or isolated for anything but real-time faults) and a CLAP plugin with none, and for an LV2 member whose bundle is " \
+      "not found, since a chain's worker sees its members' bundles only, -902 for a chain " \
       "or an instance that is not a number, or fewer than chain_members_min (" PHD_STR(PHD_CHAIN_MEMBERS_MIN) ") instances") \
     X(CHAIN_CLEAR, OMX_VERB_CHAIN_CLEAR, "<chain>", OMX_VERB_CHAIN_CLEAR_REPLY, \
       "forget the chain: each member goes to a worker of its own; -522 for a chain no " OMX_VERB_CHAIN " declared") \

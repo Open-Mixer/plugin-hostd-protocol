@@ -4,7 +4,7 @@
   "x-omx-contract": "0.23",
   "info": {
     "title": "The words of the plugin-hostd protocol",
-    "version": "0.1.4",
+    "version": "0.1.5",
     "x-owner": "plugin-hostd-protocol",
     "x-stability": "experimental",
     "x-requires": [
@@ -2031,6 +2031,12 @@
             "title": "sibling",
             "description": "auto put the plugin in its rack's pool, pool:rack<rack>, one client of its own beside the other members: it takes no output of the member before it (its descriptor holds the instrument block, or no audio input of the main role), so a chain, which runs its members in series on one thread, would serialise what runs side by side. Under auto in a rack only, for a plugin no needs-isolation, not-qualified-shared, history or cost-over keeps own; its cost is never added to the rack's chain. A person's chain stands (a layer is a chain of siblings asked for)",
             "x-code": 15
+          },
+          {
+            "const": "own-chain-only",
+            "title": "ownChainOnly",
+            "description": "the verdict is isolated for real-time faults only (the plugin asked for memory, waited or locked inside its audio call): it shares the worker of its own chain, and no other chain joins that worker; where it would sit beside another chain it opens the rack's next one. In a pool, or in no rack, it is needs-isolation",
+            "x-code": 16
           }
         ]
       },
