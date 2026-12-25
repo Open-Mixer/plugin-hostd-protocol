@@ -43,6 +43,15 @@ static int check(const char *address, int port, int want)
     return got != want;
 }
 
+/** whether something else of this machine answers on the pair of ports: a service of a cluster this machine is a member
+ * of answers on its address with no listener here, so the library's own bind of 127.0.0.1 does not see it.
+ * PRE: port and port + 1 are ports; nic is an address of this machine or NULL. POST: 1 or 0, and nothing was opened. */
+static int answered(const char *nic, int port)
+{
+    return reaches("127.0.0.2", port) || reaches("127.0.0.2", port + 1) ||
+           (nic && (reaches(nic, port) || reaches(nic, port + 1)));
+}
+
 int main(void)
 {
     static char text[INET_ADDRSTRLEN];
@@ -61,7 +70,7 @@ int main(void)
     printf("%s\n", nic ? nic : "NOT RUN off the loopback: this machine has no such address, 127.0.0.2 stands for it");
 
     for (port = 30000 + getpid() % 20000; port < 65000; port += 2)
-        if (socket_start(port, port + 1, 1024) == 0)
+        if (!answered(nic, port) && socket_start(port, port + 1, 1024) == 0)
             break;
     if (port >= 65000)
     {
