@@ -1220,10 +1220,10 @@
           {
             "const": "rack_get",
             "title": "rackGet",
-            "description": "Read a rack back: <rack>, answered with its default placement, then its members in signal order, each <instance>/<request>/<placed>, joined by commas (- for none): the mode the add or place asked for, which is what persists in the rack (an explicit mode as it is, auto as auto, decided again when the rack is loaded), and the placement it runs in now.",
+            "description": "Read a rack back: <rack>, answered with its default placement, then its members in signal order, each <instance>/<request>/<placed>, joined by commas (- for none): the mode the add or place asked for, which is what persists in the rack (an explicit mode as it is, auto as auto, decided again when the rack is loaded), and the placement it runs in now. In a rack with ports=member a second list follows when a member runs own because no segment could hold it, each such member <instance>/chain-refused:<code>; it is left out when there is none.",
             "x-code": 32,
             "x-format": "rack_get %i",
-            "x-reply": "resp 0 <placement> <instance>/<request>/<placed>,...",
+            "x-reply": "resp 0 <placement> <instance>/<request>/<placed>,... [<instance>/<reason>,...]",
             "x-codes": [
               {
                 "ref": "HOST_REPLY_CODES.memoryAllocation"

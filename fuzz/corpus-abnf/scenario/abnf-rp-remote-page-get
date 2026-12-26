@@ -1,10 +1,10 @@
-remote_page_get -284 -44 => resp 0 å@ "r" "{Ƣ" !!
-remote_page_get 04 3 => resp 0 "\"г" "." "!"
-remote_page_get 9 856 => resp 0 7 "" "X\\"
-remote_page_get 961 -272 => resp 0 Ȩ: "r\"" "t " "" U!l
+remote_page_get 83 -407 => resp 0 "\"Б" "" "\"" Ť ȏ
+remote_page_get 610 272 => resp 0 Ȩ: "r\"" "t " "" U!l
 remote_page_get 93 -31 => resp 0 ʡ!ĭ "Ȼ" "Ѕ"
 remote_page_get -68 174 => resp 0 !̔÷ " \\" "\\" "Ģ"
 remote_page_get 56 -08 => resp 0 "" "" "\" " !!! "\\"
 remote_page_get 19 -372 => resp 0 "y" "T" "" ʴê |
 remote_page_get 851 86 => resp 0 CL "˹\\" "" _! "!"
 remote_page_get -89 -64 => resp 0 ^!{ "{" "\""
+remote_page_get -93 105 => resp 0 ! "" "" zƥs !T
+remote_page_get -6 0 => resp 0 ¶ "\"" "U" !! !Q

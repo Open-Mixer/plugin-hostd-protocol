@@ -261,10 +261,10 @@ struct omx_host_verb {
 #define OMX_VERB_RACK_SET_CODES_COUNT 2u
 #define OMX_VERB_RACK_SET_CODES_INIT { -901, -902 } /* reply.host.memory-allocation, reply.host.invalid-operation */
 
-/* PLUGIN_HOSTD_PROTOCOL_DAEMON_VERBS.rackGet (contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json): Read a rack back: <rack>, answered with its default placement, then its members in signal order, each <instance>/<request>/<placed>, joined by commas (- for none): the mode the add or place asked for, which is what persists in the rack (an explicit mode as it is, auto as auto, decided again when the rack is loaded), and the placement it runs in now. */
+/* PLUGIN_HOSTD_PROTOCOL_DAEMON_VERBS.rackGet (contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json): Read a rack back: <rack>, answered with its default placement, then its members in signal order, each <instance>/<request>/<placed>, joined by commas (- for none): the mode the add or place asked for, which is what persists in the rack (an explicit mode as it is, auto as auto, decided again when the rack is loaded), and the placement it runs in now. In a rack with ports=member a second list follows when a member runs own because no segment could hold it, each such member <instance>/chain-refused:<code>; it is left out when there is none. */
 #define OMX_VERB_RACK_GET "rack_get"
 #define OMX_VERB_RACK_GET_FMT "rack_get %i"
-#define OMX_VERB_RACK_GET_REPLY "resp 0 <placement> <instance>/<request>/<placed>,..."
+#define OMX_VERB_RACK_GET_REPLY "resp 0 <placement> <instance>/<request>/<placed>,... [<instance>/<reason>,...]"
 #define OMX_VERB_RACK_GET_CODES_COUNT 2u
 #define OMX_VERB_RACK_GET_CODES_INIT { -901, -902 } /* reply.host.memory-allocation, reply.host.invalid-operation */
 

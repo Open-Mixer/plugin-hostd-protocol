@@ -1363,7 +1363,11 @@ static inline int phd_clap_address_plain(const char *address, char *out, size_t 
       PHD_RACK_MEMBER_SEPARATOR "<request>" PHD_RACK_MEMBER_SEPARATOR "<placed>, joined by ',' (" PHD_WORD_NONE \
       " for none): the mode the add or place asked for, which is what persists in the rack (an explicit mode as it " \
       "is, " OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS_AUTO " as " OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS_AUTO ", decided " \
-      "again when the rack is loaded), and the placement it runs in now. -902 for a rack that is not a number") \
+      "again when the rack is loaded), and the placement it runs in now. In a rack with " PHD_RACK_PORTS_KEY \
+      PHD_RACK_PORTS_MEMBER " a second list follows when a member runs " OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS_OWN \
+      " because no segment could hold it (its worker refused it, or its host gives members no ports of their own), each <instance>" \
+      PHD_RACK_MEMBER_SEPARATOR OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENT_REASONS_CHAIN_REFUSED PHD_PLACE_REASON_VALUE_SEPARATOR \
+      "<code>; it is left out when there is none. -902 for a rack that is not a number") \
     X(DESCRIPTOR_GET, OMX_VERB_DESCRIPTOR_GET, "<uri>", OMX_VERB_DESCRIPTOR_GET_REPLY, \
       "the scanned descriptor of the plugin, answered from descriptor_dir: the file named for its binary as it is now " \
       "(" PHD_DESCRIPTOR_NAME_SYNTAX "), written by the scan the plugin's add ran. -529 when there is none, -530 while " \
@@ -2307,6 +2311,7 @@ static inline int phd_is_note_verb(const char *verb)
     X("reason-list", "reason", ",", PHD_WORD_NONE, "each member's reason") \
     X("place-reasons", "place-reason", PHD_PLACE_REASON_SEPARATOR, PHD_WORD_NONE, "the reasons of a placement") \
     X("rack-members", "rack-member", ",", PHD_WORD_NONE, "a rack's members, in signal order") \
+    X("member-reasons", "member-reason", ",", PHD_WORD_NONE, "the members of a rack no segment could hold, each with why") \
     X("marks", "mark", ";", PHD_WORD_NONE, "the marks of a curve, the bands a corrector planted, in band order") \
     X("member-codes", "member-code", ",", PHD_WORD_NONE, "each member with no figure: its position and its code") \
     X("history", "history-entry", ",", PHD_WORD_NONE "|" PHD_WORD_UNAVAILABLE, \
@@ -2325,6 +2330,8 @@ static inline int phd_is_note_verb(const char *verb)
     X("reason", ":", "instance:int reason:word", "a member and its reason") \
     X("rack-member", PHD_RACK_MEMBER_SEPARATOR, "instance:uint request:place-mode placed:placed", \
       "a member of a rack: its instance, the mode it asked for and the placement it runs in") \
+    X("member-reason", PHD_RACK_MEMBER_SEPARATOR, "instance:uint reason:place-reason", \
+      "a member of a rack and the reason of the placement it runs in") \
     X("member-code", ":", "position:uint code:int", "a member's position in the line and its code") \
     X("layout", PHD_PIN_SCHEME_SEPARATOR, "scheme:word sha256:sha256", "a layout pin, <scheme>:<sha256>") \
     X("point", ",", "x:number y:number", "a point of a curve") \
@@ -2363,6 +2370,7 @@ static inline int phd_is_note_verb(const char *verb)
     X(OMX_VERB_PLAN_GET, "count", "plans:plan-record...") \
     X(OMX_VERB_PLACE, "0", "placement:placed reasons:place-reasons outcome:" PHD_PLACE_RESTART "|" PHD_PLACE_UNCHANGED) \
     X(OMX_VERB_RACK_GET, "0", "placement:place-mode members:rack-members") \
+    X(OMX_VERB_RACK_GET, "0", "placement:place-mode members:rack-members refused:member-reasons") \
     X(OMX_VERB_ESTIMATE, "0", "latency_frames:uint cpu_percent:number ram_bytes:amount workers:uint unknown_count:uint " \
       "unknown:member-codes ram_used_bytes:amount ram_added_bytes:amount ram_budget_bytes:amount ram_unknown_count:uint " \
       "verdict:estimate-verdict reason:estimate-reason") \
