@@ -1,5 +1,5 @@
 Name: plugin-hostd-protocol
-Version: 0.27.1
+Version: 0.28.0
 Release:        %{?omx_build}%{!?omx_build:1}%{?dist}
 License: GPL-3.0-or-later
 Summary: The plugin-hostd protocol library, a superset of mod-host's text protocol
@@ -310,6 +310,23 @@ shows the English source sentence.
 # END langpacks
 
 %changelog
+* Sat Dec 26 2026 Pau Aliagas <linuxnow@gmail.com> - 0.28.0-1
+- New verbs' forms for a rack whose members keep ports of their own:
+  chain_ports for omx-clap-host, rack_set ports=member client=<name>, a
+  member's place <rack>.<k>, and rack_get's list of the members no segment
+  could hold.
+- reply.plugin-hostd.deadline-over (-547) and the placement reason
+  deadline-over: the serial chain of a rack is admitted or refused whole, at
+  PHD_DEADLINE_MAX_PERCENT (60) of the period.
+- The settings group_max and group_cost_max are retired; a settings file
+  that names them is refused.
+- PLACEMENT_REASONS gains own-chain-only, and the instance states gain
+  replay-refused.
+- param_set with a word that is no number answers -902; it set the control
+  to 0. A socket buffer of no size is refused.
+- The Python client closes a connection whose reply did not come in time, so
+  a late reply is never read as the answer to the next line.
+
 * Thu Dec 24 2026 Pau Aliagas <linuxnow@gmail.com> - 0.27.1-1
 - New header numbers.h: phd_number_read() and phd_number_print() read and
   write a number with a point, whatever language a plugin has given the
