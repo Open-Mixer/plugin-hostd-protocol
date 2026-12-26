@@ -1,13 +1,13 @@
 hello 1 errors seq tags
-@-- descriptor_get Ͼ>
-@--. plan_get 70
-@__ policy_set ͯ; "ώ\\"
-monitor_output_off 675 ʝ
-@_. hmi_map 761 !! -90 -63 10 -55 065 !͛ .7 inf -2
-param_set_many 290 J -06e6 " \\" Q
+chain_clear -1
+set_bpb inf
+@.. instance_info 75
+@. preset_show -791 "Ůg"
+@.k property_list 35
+@k- policy_set "y" "^!"
+policy_set "f\"" "\\\\"
+@W. bundle_add !%!
+@_ estimate -851 -7 Q
 @.._ cv_unmap -621 !ąİ
 @31 hmi_map -39 ) -67 -26 -1 8 -4 "Ⱦ" 108.97 +nan 71
 instance_info -6
-@B descriptor_get "\"\""
-@7_- pool_config "z+" -93
-@.C midi_unmap 331 "\\"

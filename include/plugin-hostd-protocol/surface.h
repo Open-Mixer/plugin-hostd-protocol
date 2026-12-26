@@ -193,6 +193,14 @@ static inline int phd_has_display(void)
 #define PHD_PLACE_KEY "place="
 /** @brief the key of a rack's default placement: rack_set \<rack\> placement=\<mode\> */
 #define PHD_RACK_PLACEMENT_KEY "placement="
+/** @brief the key of a rack whose members have ports of their own: rack_set \<rack\> ports=member client=\<name\> */
+#define PHD_RACK_PORTS_KEY "ports="
+/** @brief the one value of ports=: each member its own ports, \<client\>:\<member\>:\<port\> */
+#define PHD_RACK_PORTS_MEMBER "member"
+/** @brief the key of the client those ports are on, segment k of the rack on \<name\>_\<k\> */
+#define PHD_RACK_CLIENT_KEY "client="
+/** @brief between a rack and a segment of it, \<rack\>.\<k\>, where a rack whose members have ports of their own is cut */
+#define PHD_RACK_SEGMENT_SEPARATOR PHD_PLACE_PLAN_SEPARATOR
 /** @brief between a pool mode and its name, pool:\<name\>; a bare pool is the rack's own pool */
 #define PHD_PLACE_MODE_NAME_SEPARATOR ":"
 /** @brief the name of the pool a bare pool mode of a rack opens: rack\<rack\> */
@@ -1185,10 +1193,12 @@ static inline int phd_clap_address_plain(const char *address, char *out, size_t 
  * @param X the macro each row is passed to.
  */
 #define PHD_VERBS(X) \
-    X(ADD, PHD_VERB_ADD, "<uri> <instance> [" PHD_ADD_TO " <rack>] [" PHD_PLACE_KEY PHD_PLACE_MODE_SYNTAX "] " \
+    X(ADD, PHD_VERB_ADD, "<uri> <instance> [" PHD_ADD_TO " <rack>[" PHD_RACK_SEGMENT_SEPARATOR "<k>]] [" PHD_PLACE_KEY PHD_PLACE_MODE_SYNTAX "] " \
       "[client_name] [" PHD_ADD_ASK " | " PHD_ADD_NO_ASK "]", "resp <instance> [<placement> <reasons>]", \
       "mod-host's add with a placement (the owner's ruling of 2026-11-30): " PHD_ADD_TO " <rack> adds the instance " \
-      "at the end of the rack, a number the controller chooses, in signal order; " PHD_PLACE_KEY "<mode> says where " \
+      "at the end of the rack, a number the controller chooses, in signal order; " PHD_RACK_SEGMENT_SEPARATOR "<k> names " \
+      "a segment of a rack whose members have ports of their own (" OMX_VERB_RACK_SET "), and is refused with -902 for any " \
+      "other; " PHD_PLACE_KEY "<mode> says where " \
       "it runs: " OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS_AUTO " (the default, or the rack's " PHD_RACK_PLACEMENT_KEY \
       ") decides from the qualification store, its pin, isolation verdict and cost, at every add, so a new verdict " \
       "or cost moves it the next time the rack is loaded; " OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS_OWN " a worker of its " \
@@ -1326,19 +1336,28 @@ static inline int phd_clap_address_plain(const char *address, char *out, size_t 
       "slice of the planner moves running members, does not (resp 0 for no plan)") \
     X(PLAN_CLEAR, OMX_VERB_PLAN_CLEAR, "<chain>", OMX_VERB_PLAN_CLEAR_REPLY, \
       "forget the plan: each member goes to a worker of its own; -532 for a chain no " OMX_VERB_PLAN " planned") \
-    X(PLACE, OMX_VERB_PLACE, "<instance> " PHD_PLACE_MODE_SYNTAX, OMX_VERB_PLACE_REPLY, \
+    X(PLACE, OMX_VERB_PLACE, "<instance> " PHD_PLACE_MODE_SYNTAX " [" PHD_ADD_TO " <rack>[" PHD_RACK_SEGMENT_SEPARATOR \
+      "<k>]]", OMX_VERB_PLACE_REPLY, \
       "move a running plugin to the placement the mode gives, decided as add decides it, its state, ledger and " \
       "links replayed where it lands. The reply names the placement, its reasons as add gives them, then " \
       PHD_PLACE_RESTART " when the plugin was restarted to move, a short gap in its audio, which a controller warns " \
       "of before it sends the line, or " PHD_PLACE_UNCHANGED " when it already ran there. The mode is kept as the " \
-      "member's request in its rack (" OMX_VERB_RACK_GET "). -546 for a mode the qualification forbids, and nothing " \
+      "member's request in its rack (" OMX_VERB_RACK_GET "). " PHD_ADD_TO " <rack>" PHD_RACK_SEGMENT_SEPARATOR "<k> moves a " \
+      "member of a rack whose members have ports of their own to segment k of that rack, where auto and chain place it; " \
+      "-902 for another rack than its own. -546 for a mode the qualification forbids, and nothing " \
       "moves; -547 for " OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS_AUTO " into a rack's chain that would be over the " \
       "deadline with it, and nothing moves; -501 for " OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS_CHAIN " of an instance in no rack; -1 for an instance " \
       "no add made; -902 for a line that is not an instance and a mode") \
-    X(RACK_SET, OMX_VERB_RACK_SET, "<rack> " PHD_RACK_PLACEMENT_KEY "<mode>", OMX_VERB_RACK_SET_REPLY, \
+    X(RACK_SET, OMX_VERB_RACK_SET, "<rack> " PHD_RACK_PLACEMENT_KEY "<mode> | <rack> " PHD_RACK_PORTS_KEY \
+      PHD_RACK_PORTS_MEMBER " " PHD_RACK_CLIENT_KEY "<name>", OMX_VERB_RACK_SET_REPLY, \
       "the rack's default placement, the mode of every later add to the rack that names no " PHD_PLACE_KEY \
       " (reason rack-default); a member's own " PHD_PLACE_KEY " overrides it. A rack no line named has the default " \
-      OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS_AUTO ". -902 for a rack that is not a number or a mode that is not one") \
+      OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS_AUTO ". " PHD_RACK_PORTS_KEY PHD_RACK_PORTS_MEMBER " gives each member of " \
+      "the rack its own ports in its chain, <name>:<member>:<port>, on one JACK client <name>, <name>_<k> for segment k: " \
+      "the links the controller makes between them are the order they run in, and the segment each is in is the one its add " \
+      "or place names; a member in a worker of its own keeps the client <member>. Named again with the same " \
+      PHD_RACK_CLIENT_KEY " it changes nothing. -902 for a rack that is not a number, a mode that is not one, a name with " \
+      "':' in it, longer than JACK takes with its _<k>, or another rack's, and for a rack that has members already") \
     X(RACK_GET, OMX_VERB_RACK_GET, "<rack>", OMX_VERB_RACK_GET_REPLY, \
       "read a rack back: its default placement, then its members in signal order, each <instance>" \
       PHD_RACK_MEMBER_SEPARATOR "<request>" PHD_RACK_MEMBER_SEPARATOR "<placed>, joined by ',' (" PHD_WORD_NONE \
@@ -2185,6 +2204,10 @@ static inline int phd_is_note_verb(const char *verb)
       "add's placement, " PHD_PLACE_KEY "<mode>, the mode " PHD_PLACE_MODE_SYNTAX) \
     X(RACK_PLACEMENT, "rack-placement", PHD_RACK_PLACEMENT_KEY PHD_PLACE_MODE_PATTERN, 0, \
       "a rack's default placement, " PHD_RACK_PLACEMENT_KEY "<mode>") \
+    X(RACK_PORTS, "rack-ports", PHD_RACK_PORTS_KEY PHD_RACK_PORTS_MEMBER, 0, "the members of a rack have ports of their own") \
+    X(RACK_CLIENT, "rack-client", PHD_RACK_CLIENT_KEY "[^ :]+", 0, "the JACK client of a rack's ports, " PHD_RACK_CLIENT_KEY "<name>") \
+    X(RACK, "rack", "[0-9]+(?:\\" PHD_RACK_SEGMENT_SEPARATOR "[0-9]+)?", 0, \
+      "a rack's number, or <rack>" PHD_RACK_SEGMENT_SEPARATOR "<k> for segment k of a rack whose members have ports of their own") \
     X(PLACED, "placed", OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS_OWN "|" OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS_CHAIN "|" \
       OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS_POOL PHD_PLACE_MODE_NAME_SEPARATOR "[" PHD_POOL_NAME_CLASS "]{" \
       PHD_STR(PHD_POOL_NAME_MIN) "," PHD_STR(PHD_POOL_NAME_MAX) "}", 0, \
@@ -2224,18 +2247,22 @@ static inline int phd_is_note_verb(const char *verb)
     X(PHD_VERB_ADD, "uri:word instance:int placement:placement ask:" PHD_ADD_ASK_TYPE) \
     X(PHD_VERB_ADD, "uri:word instance:int client:word ask:" PHD_ADD_ASK_TYPE) \
     X(PHD_VERB_ADD, "uri:word instance:int placement:placement client:word ask:" PHD_ADD_ASK_TYPE) \
-    X(PHD_VERB_ADD, "uri:word instance:int to:" PHD_ADD_TO " rack:uint") \
-    X(PHD_VERB_ADD, "uri:word instance:int to:" PHD_ADD_TO " rack:uint ask:" PHD_ADD_ASK_TYPE) \
-    X(PHD_VERB_ADD, "uri:word instance:int to:" PHD_ADD_TO " rack:uint client:word") \
-    X(PHD_VERB_ADD, "uri:word instance:int to:" PHD_ADD_TO " rack:uint client:word ask:" PHD_ADD_ASK_TYPE) \
-    X(PHD_VERB_ADD, "uri:word instance:int to:" PHD_ADD_TO " rack:uint place:place-keyed") \
-    X(PHD_VERB_ADD, "uri:word instance:int to:" PHD_ADD_TO " rack:uint place:place-keyed ask:" PHD_ADD_ASK_TYPE) \
-    X(PHD_VERB_ADD, "uri:word instance:int to:" PHD_ADD_TO " rack:uint place:place-keyed client:word") \
-    X(PHD_VERB_ADD, "uri:word instance:int to:" PHD_ADD_TO " rack:uint place:place-keyed client:word ask:" PHD_ADD_ASK_TYPE) \
+    X(PHD_VERB_ADD, "uri:word instance:int to:" PHD_ADD_TO " rack:rack") \
+    X(PHD_VERB_ADD, "uri:word instance:int to:" PHD_ADD_TO " rack:rack ask:" PHD_ADD_ASK_TYPE) \
+    X(PHD_VERB_ADD, "uri:word instance:int to:" PHD_ADD_TO " rack:rack client:word") \
+    X(PHD_VERB_ADD, "uri:word instance:int to:" PHD_ADD_TO " rack:rack client:word ask:" PHD_ADD_ASK_TYPE) \
+    X(PHD_VERB_ADD, "uri:word instance:int to:" PHD_ADD_TO " rack:rack place:place-keyed") \
+    X(PHD_VERB_ADD, "uri:word instance:int to:" PHD_ADD_TO " rack:rack place:place-keyed ask:" PHD_ADD_ASK_TYPE) \
+    X(PHD_VERB_ADD, "uri:word instance:int to:" PHD_ADD_TO " rack:rack place:place-keyed client:word") \
+    X(PHD_VERB_ADD, "uri:word instance:int to:" PHD_ADD_TO " rack:rack place:place-keyed client:word ask:" PHD_ADD_ASK_TYPE) \
     X(PHD_VERB_ADD, "uri:word instance:int place:place-keyed") \
     X(PHD_VERB_ADD, "uri:word instance:int place:place-keyed ask:" PHD_ADD_ASK_TYPE) \
     X(PHD_VERB_ADD, "uri:word instance:int place:place-keyed client:word") \
     X(PHD_VERB_ADD, "uri:word instance:int place:place-keyed client:word ask:" PHD_ADD_ASK_TYPE) \
+    X(OMX_VERB_PLACE, "instance:int mode:place-mode") \
+    X(OMX_VERB_PLACE, "instance:int mode:place-mode to:" PHD_ADD_TO " rack:rack") \
+    X(OMX_VERB_RACK_SET, "rack:int placement:rack-placement") \
+    X(OMX_VERB_RACK_SET, "rack:int ports:rack-ports client:rack-client") \
     X(OMX_VERB_SUPERVISOR_RESET, "") \
     X(OMX_VERB_SUPERVISOR_RESET, "worker:worker") \
     X(OMX_VERB_SUPERVISOR_RESET, "target:" PHD_WORD_ALL) \
@@ -2254,7 +2281,7 @@ static inline int phd_is_note_verb(const char *verb)
     X("instance-or-none", "8") X("status", "signal:11") X("suspect", "suspect:12") X("chain", "4.1") \
     X("reasons", "7:budget") X("placement", "own") X("member", "7" PHD_WORKER_PIN_REFUSED) X("worker-or-none", "w2") \
     X("state", "up") X("instance-state", PHD_INSTANCE_STATE_NO_VERDICT) X("place", "chain:4.1") X("place-mode", "pool:fx") X("place-keyed", "place=auto") \
-    X("rack-placement", "placement=chain") X("placed", "own") X("place-reason", "needs-isolation:2026-11-29") \
+    X("rack-placement", "placement=chain") X("rack-ports", "ports=member") X("rack-client", "client=chain1") X("rack", "2.1") X("placed", "own") X("place-reason", "needs-isolation:2026-11-29") \
     X("amount", "1024") X("number", "-6.02") \
     X("sha256", "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08") X("quoted", "\"/var/lib/x.json\"") X("quoted-escaped", "\"Sala \\\"A\\\" \\\\ 1\"") \
     X("key", "crashed") X("value", "0") X("line", "{\"name\":\"warm\"}") X("core", "2") \

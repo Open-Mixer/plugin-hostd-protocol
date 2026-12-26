@@ -247,14 +247,14 @@ struct omx_host_verb {
 #define OMX_VERB_DESCRIPTION_GET_CODES_COUNT 4u
 #define OMX_VERB_DESCRIPTION_GET_CODES_INIT { -529, -530, -901, -902 } /* reply.plugin-hostd.descriptor-absent, reply.plugin-hostd.descriptor-pending, reply.host.memory-allocation, reply.host.invalid-operation */
 
-/* PLUGIN_HOSTD_PROTOCOL_DAEMON_VERBS.place (contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json): Move a running plugin: <instance> <mode>, the mode auto | own | chain | pool[:<name>], decided as add decides it, its state, ledger and links replayed where it lands. The reply names the placement, its reasons (PLUGIN_HOSTD_PROTOCOL_PLACEMENT_REASONS) and restart when the plugin was restarted to move, a short gap in its audio, or unchanged when it already ran there; the mode is kept as the member's request in its rack. -546 for a mode the qualification forbids, and nothing moves; -547 for auto into a rack's chain that would be over the deadline with it, and nothing moves; -501 for chain of an instance in no rack. */
+/* PLUGIN_HOSTD_PROTOCOL_DAEMON_VERBS.place (contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json): Move a running plugin: <instance> <mode>, the mode auto | own | chain | pool[:<name>], decided as add decides it, its state, ledger and links replayed where it lands. The reply names the placement, its reasons (PLUGIN_HOSTD_PROTOCOL_PLACEMENT_REASONS) and restart when the plugin was restarted to move, a short gap in its audio, or unchanged when it already ran there; the mode is kept as the member's request in its rack. to <rack>.<k> after the mode moves a member of a rack with ports=member to segment k of that rack. -546 for a mode the qualification forbids, and nothing moves; -547 for auto into a rack's chain that would be over the deadline with it, and nothing moves; -501 for chain of an instance in no rack. */
 #define OMX_VERB_PLACE "place"
 #define OMX_VERB_PLACE_FMT "place %i %s"
 #define OMX_VERB_PLACE_REPLY "resp 0 <placement> <reasons> <restart>"
 #define OMX_VERB_PLACE_CODES_COUNT 6u
 #define OMX_VERB_PLACE_CODES_INIT { -546, -547, -501, -3, -901, -902 } /* reply.plugin-hostd.placement-refused, reply.plugin-hostd.deadline-over, reply.plugin-hostd.placement-invalid, reply.host.instance-non-exists, reply.host.memory-allocation, reply.host.invalid-operation */
 
-/* PLUGIN_HOSTD_PROTOCOL_DAEMON_VERBS.rackSet (contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json): A rack's default placement: <rack> placement=<mode>, the mode of every later add to the rack that names no place= (reason rack-default); a member's own place= overrides it. A rack no line named has the default auto. */
+/* PLUGIN_HOSTD_PROTOCOL_DAEMON_VERBS.rackSet (contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json): A rack's default placement: <rack> placement=<mode>, the mode of every later add to the rack that names no place= (reason rack-default); a member's own place= overrides it. A rack no line named has the default auto. Or <rack> ports=member client=<name>, before the rack has a member: each member has its own ports in its chain, <name>:<member>:<port>, on one JACK client <name> (<name>_<k> for segment k), and the links the controller makes between them are the order they run in. */
 #define OMX_VERB_RACK_SET "rack_set"
 #define OMX_VERB_RACK_SET_FMT "rack_set %i %s"
 #define OMX_VERB_RACK_SET_REPLY "resp 0"

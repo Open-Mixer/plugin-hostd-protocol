@@ -1,13 +1,13 @@
 hello 1 errors seq tags
-panel_get ""
-quarantine_clear !iЕ
-@4H- cc_value_set 8 ˇ inf
+load ""
+@7 policy_set ȖѪ sA!
+@.1 pin_expect -121 "\"\""
+@d_1 property_set 99 "" "\\\\"
+note_on -240 4 -1 28
+remote_pages 91
 @8NC note_input 98
-@_8 place 638 "#"
+@_8 place 8 "#"
 @._- remote_page_get 68 5
 @.1 midi_map -25 "" 1 -7 -nan +88.82
 audio_ports 044
 @t-8 remove -925
-@__. midi_learn -090 $Κ inf +.43e+18
-param_monitor 247 "" "" 084e-619
-@. state_tmpdir ʓ7

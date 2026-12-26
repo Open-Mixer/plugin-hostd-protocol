@@ -289,9 +289,9 @@ __attribute__((noinline)) static void check_value(int modeled, const char *expec
        input: param-info-inf
        mutant: src/utils.c:194 `quote = 0;` -> ``
        input: track-info-quoted
-       mutant: include/plugin-hostd-protocol/surface.h:1657 `c >= 0xc2` -> `c >= 0xc0`
+       mutant: include/plugin-hostd-protocol/surface.h:1676 `c >= 0xc2` -> `c >= 0xc0`
        input: track-info-overlong
-       mutant: include/plugin-hostd-protocol/surface.h:1700 `if (p[n] == 0xc2 && p[n + 1] < 0xa0)` -> `if (0)`
+       mutant: include/plugin-hostd-protocol/surface.h:1719 `if (p[n] == 0xc2 && p[n + 1] < 0xa0)` -> `if (0)`
        input: track-info-c1 */
     if (modeled && strcmp(fuzz_reply, expect) != 0)
         abort();

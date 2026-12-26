@@ -1168,7 +1168,7 @@
           {
             "const": "place",
             "title": "place",
-            "description": "Move a running plugin: <instance> <mode>, the mode auto | own | chain | pool[:<name>], decided as add decides it, its state, ledger and links replayed where it lands. The reply names the placement, its reasons (PLUGIN_HOSTD_PROTOCOL_PLACEMENT_REASONS) and restart when the plugin was restarted to move, a short gap in its audio, or unchanged when it already ran there; the mode is kept as the member's request in its rack. -546 for a mode the qualification forbids, and nothing moves; -547 for auto into a rack's chain that would be over the deadline with it, and nothing moves; -501 for chain of an instance in no rack.",
+            "description": "Move a running plugin: <instance> <mode>, the mode auto | own | chain | pool[:<name>], decided as add decides it, its state, ledger and links replayed where it lands. The reply names the placement, its reasons (PLUGIN_HOSTD_PROTOCOL_PLACEMENT_REASONS) and restart when the plugin was restarted to move, a short gap in its audio, or unchanged when it already ran there; the mode is kept as the member's request in its rack. to <rack>.<k> after the mode moves a member of a rack with ports=member to segment k of that rack. -546 for a mode the qualification forbids, and nothing moves; -547 for auto into a rack's chain that would be over the deadline with it, and nothing moves; -501 for chain of an instance in no rack.",
             "x-code": 30,
             "x-format": "place %i %s",
             "x-reply": "resp 0 <placement> <reasons> <restart>",
@@ -1200,7 +1200,7 @@
           {
             "const": "rack_set",
             "title": "rackSet",
-            "description": "A rack's default placement: <rack> placement=<mode>, the mode of every later add to the rack that names no place= (reason rack-default); a member's own place= overrides it. A rack no line named has the default auto.",
+            "description": "A rack's default placement: <rack> placement=<mode>, the mode of every later add to the rack that names no place= (reason rack-default); a member's own place= overrides it. A rack no line named has the default auto. Or <rack> ports=member client=<name>, before the rack has a member: each member has its own ports in its chain, <name>:<member>:<port>, on one JACK client <name> (<name>_<k> for segment k), and the links the controller makes between them are the order they run in.",
             "x-code": 31,
             "x-format": "rack_set %i %s",
             "x-reply": "resp 0",

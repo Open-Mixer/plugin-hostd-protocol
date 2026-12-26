@@ -313,6 +313,9 @@ GROUP_NOTES = {
         "is placed and the reasons say `deadline-over`. `place <instance> "
         "<mode>` moves a running plugin and says `restart`, a short gap in its audio. `rack_set <rack> placement=<mode>` "
         "is a rack's default and `rack_get <rack>` reads each member's request back, the mode that persists in the rack. "
+        "`rack_set <rack> ports=member client=<name>` gives each member its own ports in the rack's chain, "
+        "`<name>:<member>:<port>`, whose links, made by the controller, are the order they run in; `add ... to <rack>.<k>` "
+        "and `place <instance> <mode> to <rack>.<k>` name the segment a member runs in, on the client `<name>_<k>`. "
         "The placement words `own`, `pool:<name>`, `chain:<chain>` and `default` of add, and the verbs `chain` and `plan`, "
         "are aliases for one release (`PHD_PLACEMENT_ALIASES`, removed in 0.23.0): each use is written to stderr as "
         "`deprecated:`."),

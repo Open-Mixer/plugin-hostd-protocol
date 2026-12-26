@@ -1,13 +1,13 @@
 hello 1 errors seq tags
-@. track_info -39 "\\" "\\" ć5 !
-curve_points -291 -3 -10
-@t. licensee 7
-@0x- set_bpm inf
-@- monitor_output_off 405 "\"\\"
-@_-8 cv_unmap -70 Яύ
-@_- monitor_output_off 41 ""
-@_V8 remote_page_get 105 -548
-@_0 note_out_drops 294
-disconnect "\\\"" ˷ʑ
-@0_- preset_list 31
-preset_get -9 9
+property_info 55 -2
+curve_points -0 -82 -18
+@x- panel_get "!\""
+@5d. state_load ć5
+property_info -013 291
+@3 remove -107
+cv_map -290 "\"" "" +inf inf !zʊ
+@. preset_load 7 Ф
+monitor_output 1 !ʮ
+@_._ bundle_add BI
+@- bundle_remove ! "Ŏ\\"
+@--. midi_unmap -730 ƙ˕
