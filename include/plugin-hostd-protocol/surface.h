@@ -1197,8 +1197,9 @@ static inline int phd_clap_address_plain(const char *address, char *out, size_t 
       "[client_name] [" PHD_ADD_ASK " | " PHD_ADD_NO_ASK "]", "resp <instance> [<placement> <reasons>]", \
       "mod-host's add with a placement (the owner's ruling of 2026-11-30): " PHD_ADD_TO " <rack> adds the instance " \
       "at the end of the rack, a number the controller chooses, in signal order; " PHD_RACK_SEGMENT_SEPARATOR "<k> names " \
-      "a segment of a rack whose members have ports of their own (" OMX_VERB_RACK_SET "), and is refused with -902 for any " \
-      "other; " PHD_PLACE_KEY "<mode> says where " \
+      "a segment, 0 to 999, of a rack whose members have ports of their own (" OMX_VERB_RACK_SET "), and is refused with " \
+      "-902 for any other; a client name, given or the default effect_<instance>, that meets such a rack's is refused with " \
+      "-902; " PHD_PLACE_KEY "<mode> says where " \
       "it runs: " OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS_AUTO " (the default, or the rack's " PHD_RACK_PLACEMENT_KEY \
       ") decides from the qualification store, its pin, isolation verdict and cost, at every add, so a new verdict " \
       "or cost moves it the next time the rack is loaded; " OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS_OWN " a worker of its " \
@@ -1344,7 +1345,11 @@ static inline int phd_clap_address_plain(const char *address, char *out, size_t 
       "of before it sends the line, or " PHD_PLACE_UNCHANGED " when it already ran there. The mode is kept as the " \
       "member's request in its rack (" OMX_VERB_RACK_GET "). " PHD_ADD_TO " <rack>" PHD_RACK_SEGMENT_SEPARATOR "<k> moves a " \
       "member of a rack whose members have ports of their own to segment k of that rack, where auto and chain place it; " \
-      "-902 for another rack than its own. -546 for a mode the qualification forbids, and nothing " \
+      "-902 for another rack than its own. When that segment's worker refuses the plugin, " \
+      OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS_CHAIN " is answered with the worker's code and " \
+      OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS_AUTO " with the reason chain-refused:<code>: the plugin then runs in a worker of " \
+      "its own, and after a refused " OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS_CHAIN " a later place that names no segment " \
+      "means the one it was in before. -546 for a mode the qualification forbids, and nothing " \
       "moves; -547 for " OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS_AUTO " into a rack's chain that would be over the " \
       "deadline with it, and nothing moves; -501 for " OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS_CHAIN " of an instance in no rack; -1 for an instance " \
       "no add made; -902 for a line that is not an instance and a mode") \
@@ -1355,9 +1360,11 @@ static inline int phd_clap_address_plain(const char *address, char *out, size_t 
       OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS_AUTO ". " PHD_RACK_PORTS_KEY PHD_RACK_PORTS_MEMBER " gives each member of " \
       "the rack its own ports in its chain, <name>:<member>:<port>, on one JACK client <name>, <name>_<k> for segment k: " \
       "the links the controller makes between them are the order they run in, and the segment each is in is the one its add " \
-      "or place names; a member in a worker of its own keeps the client <member>. Named again with the same " \
-      PHD_RACK_CLIENT_KEY " it changes nothing. -902 for a rack that is not a number, a mode that is not one, a name with " \
-      "':' in it, longer than JACK takes with its _<k>, or another rack's, and for a rack that has members already") \
+      "or place names; <k> is 0 to 999; a member in a worker of its own keeps the client <member>. Named again with the same " \
+      PHD_RACK_CLIENT_KEY " it changes nothing. It holds until the last member is removed: the rack is then an ordinary " \
+      "one, and is named again before its next first member. -902 for a rack that is not a number, a mode that is not one, a name with " \
+      "':' in it, longer than JACK takes with its _<k>, or that meets another rack's or a plugin's client name (the same, or " \
+      "one the other with _<k> after it), and for a rack that has members already") \
     X(RACK_GET, OMX_VERB_RACK_GET, "<rack>", OMX_VERB_RACK_GET_REPLY, \
       "read a rack back: its default placement, then its members in signal order, each <instance>" \
       PHD_RACK_MEMBER_SEPARATOR "<request>" PHD_RACK_MEMBER_SEPARATOR "<placed>, joined by ',' (" PHD_WORD_NONE \
