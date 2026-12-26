@@ -1,1 +1,1 @@
-pin_expect 5 "q"
+pin_expect 3 "\""

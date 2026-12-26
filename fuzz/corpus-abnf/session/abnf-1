@@ -1,13 +1,13 @@
 hello 1 errors seq tags
-@_z transport_sync `Ͼ>
-@--. policy_set ` "|"
-pool_config ͯ; 847
-@6.. lv2_worker_set [! !t
-panel_get ""
-property_set -652 "!" "ɟ"
-track_info -06 üQ !͛ "\\"
-pool_config "f\"" 290
-midi_map -41 "\\\\" 3 -6 nan -infinity
-@7. description_get ~
-@_ preset_get -198 8
-@1 hmi_map -39 ) -67 -26 -1 8 -4 "Ⱦ" 108.97 +nan 71
+@-- descriptor_get Ͼ>
+@--. plan_get 70
+@__ policy_set ͯ; "ώ\\"
+monitor_output_off 675 ʝ
+@_. hmi_map 761 !! -90 -63 10 -55 065 !͛ .7 inf -2
+param_set_many 290 J -06e6 " \\" Q
+@.._ cv_unmap -621 !ąİ
+@31 hmi_map -39 ) -67 -26 -1 8 -4 "Ⱦ" 108.97 +nan 71
+instance_info -6
+@B descriptor_get "\"\""
+@7_- pool_config "z+" -93
+@.C midi_unmap 331 "\\"

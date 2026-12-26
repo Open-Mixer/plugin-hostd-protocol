@@ -1,13 +1,13 @@
 hello 1 errors seq tags
-node_label 4 !I!
-@d2 chain_get -81
-state_load "g"
-@_0_ quarantine_clear " \""
-param_set 669 X}ȑ "ȳ"
-@3 pool_config й 566
-monitor_output_off -43 ""
-@6 description_get ĔȲ
-preset_show -323 !
+preset_show ""
+@6 chain_get -81
+chain 73 7
 @z.A state_save ""
-@2 description_get "ƨ"
-midi_unmap 4 P
+@2 chain_get 56
+@24 chain_clear 6
+track_info -626 "" " " "\""
+@_R9 audio_ports 69
+@. param_set 286 o ɛ!(
+@5_ cv_unmap 083 ""
+@-7 quit
+param_set -673 "\\\\" "j"

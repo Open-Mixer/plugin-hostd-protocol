@@ -1,13 +1,13 @@
 hello 1 errors seq tags
-@. disconnect "" ""
-@7_- preset_get 759 532
-@.1 property_get -121 "\"\""
-@d_1 chain 99 9
-panel_get " "
-monitor_midi_program 9 -02
-@_8- property_info 82 0
-@s chain_expect 98 -73
-param_monitor 8 "#" "n\\" nan
+panel_get ""
+quarantine_clear !iЕ
+@4H- cc_value_set 8 ˇ inf
+@8NC note_input 98
+@_8 place 638 "#"
+@._- remote_page_get 68 5
 @.1 midi_map -25 "" 1 -7 -nan +88.82
 audio_ports 044
 @t-8 remove -925
+@__. midi_learn -090 $Κ inf +.43e+18
+param_monitor 247 "" "" 084e-619
+@. state_tmpdir ʓ7

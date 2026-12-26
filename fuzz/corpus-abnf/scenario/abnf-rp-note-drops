@@ -1,10 +1,10 @@
-note_drops -721 => resp 0 ĕ !Щ /(= "\""
-note_drops 6 => resp 0 "\"" 9 &N "\\"
-note_drops 65 => resp 0 "\"!" !ͻ "\"" Ėǜ
-note_drops 2 => resp 0 k! ƫϟ %!Ʉ "\\\""
-note_drops 4 => resp 0 !͂k "" !̥͌ ͧ͗!
-note_drops 026 => resp 0 V>! "" "" "͹ƶ"
-note_drops 4 => resp 0 Ã ȝ! "\"5" "\\"
-note_drops -65 => resp 0 !! z-! ǺM !
-note_drops -21 => resp 0 "w" "" "\\\"" "ɇ"
-note_drops 1 => resp 0 " " ^ Э! M!Ł
+note_drops -7 => resp 0 6! " " "p" $
+note_drops -936 => resp 0 ̂ "" ";ǳ" Ǡ!
+note_drops 521 => resp 0 %!! "W"  !w!
+note_drops 69 => resp 0 "!\\" "" "\"" ""
+note_drops -56 => resp 0 "" ú !!ϳ "\""
+note_drops 71 => resp 0 S! !WȜ !o΅ "!\""
+note_drops -11 => resp 0 ˪ C˥! ƨ! :!Ō
+note_drops -617 => resp 0 !Aς Ŧɘ "\"\"" Ƹ!
+note_drops 7 => resp 0 ̅\ ̂ ! "\\Y"
+note_drops 0 => resp 0 "\"" Ͷ m "ȗd"

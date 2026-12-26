@@ -1,10 +1,10 @@
-preset_get -75 54 => resp 0 ""
-preset_get -9 9 => resp 0 "N\""
-preset_get -633 -085 => resp 0 !e'
-preset_get 02 -1 => resp 0 ! ŝ_̿ U4)
-preset_get 4 079 => resp 0 "" "\"" "ʎ"
-preset_get 80 -4 => resp 0 ͘s! "~" Ё!M
-preset_get 38 00 => resp 0 ñϬ {!
-preset_get 78 -7 => resp 0 "Ǥ" "^"
-preset_get -44 58 => resp 0 ­̷ ""
-preset_get 29 7 => resp 0 "" ē ħ
+preset_get -183 -83 => resp 0 Ĕ !! "\"\""
+preset_get 442 9 => resp 0 4 uÅ
+preset_get 372 -8 => resp 0 =!] "ͪ\""
+preset_get 11 -264 => resp 0 "\\\\"
+preset_get 378 -42 => resp 0 ! ""
+preset_get 2 -47 => resp 0 "\"\"" Lc
+preset_get -75 -4 => resp 0 ""
+preset_get -388 -4 => resp 0 "" ""
+preset_get -8 35 => resp 0 t "\\\"" "\"w"
+preset_get -27 -63 => resp 0 "\"" !!Ɏ "\\"

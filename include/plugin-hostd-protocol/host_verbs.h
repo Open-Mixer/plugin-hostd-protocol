@@ -408,6 +408,13 @@ struct omx_host_verb {
 #define OMX_VERB_PROPERTY_SET_CODES_COUNT 6u
 #define OMX_VERB_PROPERTY_SET_CODES_INIT { -902, -3, -106, -107, -108, -109 } /* reply.host.invalid-operation, reply.host.instance-non-exists, reply.host.property-symbol-invalid, reply.host.property-access, reply.host.property-value-invalid, reply.host.property-queue-full */
 
+/* PLUGIN_HOSTD_PROTOCOL_SHARED_VERBS.chainPorts (contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json): A chain whose members have ports of their own: <chain> member <client>. The adds chain_expect puts in that chain get their ports on one client of that name, <client>:<member>:<port>, the member named as its own client would be, and the links between the members give the order they run in; the client is opened for the first member and closed after the last. The third word is member, the one form there is. Refused, invalidOperation, for a name the client cannot have, for a chain that runs in its head's client, and for another name while the chain has members; a chain line on such a chain is refused too. */
+#define OMX_VERB_CHAIN_PORTS "chain_ports"
+#define OMX_VERB_CHAIN_PORTS_FMT "chain_ports %i %s %s"
+#define OMX_VERB_CHAIN_PORTS_REPLY "resp 0"
+#define OMX_VERB_CHAIN_PORTS_CODES_COUNT 1u
+#define OMX_VERB_CHAIN_PORTS_CODES_INIT { -902 } /* reply.host.invalid-operation */
+
 /* PLUGIN_HOSTD_PROTOCOL_CLAP_HOST_VERBS.audioPorts (contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json): The instance's audio ports, inputs first and each side's main port first, each with the JACK ports that carry it; dry while the instance passes its input through. */
 #define OMX_VERB_AUDIO_PORTS "audio_ports"
 #define OMX_VERB_AUDIO_PORTS_FMT "audio_ports %i"
@@ -443,7 +450,7 @@ struct omx_host_verb {
 #define OMX_VERB_NOTE_OUT_DROPS_CODES_COUNT 1u
 #define OMX_VERB_NOTE_OUT_DROPS_CODES_INIT { -3 } /* reply.host.instance-non-exists */
 
-#define PLUGIN_HOSTD_PROTOCOL_HOST_VERB_COUNT 58u
+#define PLUGIN_HOSTD_PROTOCOL_HOST_VERB_COUNT 59u
 
 /* Every verb, in the order of its items, with what each host owes it. */
 static inline const struct omx_host_verb *plugin_hostd_protocol_host_verbs(void) {
@@ -501,6 +508,7 @@ static inline const struct omx_host_verb *plugin_hostd_protocol_host_verbs(void)
     { OMX_VERB_PROPERTY_INFO, OMX_VERB_PROPERTY_INFO_FMT, OMX_VERB_PROPERTY_INFO_REPLY, { OMX_HOST_VERB_OPTIONAL, OMX_HOST_VERB_REQUIRED, OMX_HOST_VERB_UNSUPPORTED } },
     { OMX_VERB_PROPERTY_GET, OMX_VERB_PROPERTY_GET_FMT, OMX_VERB_PROPERTY_GET_REPLY, { OMX_HOST_VERB_OPTIONAL, OMX_HOST_VERB_REQUIRED, OMX_HOST_VERB_UNSUPPORTED } },
     { OMX_VERB_PROPERTY_SET, OMX_VERB_PROPERTY_SET_FMT, OMX_VERB_PROPERTY_SET_REPLY, { OMX_HOST_VERB_OPTIONAL, OMX_HOST_VERB_REQUIRED, OMX_HOST_VERB_UNSUPPORTED } },
+    { OMX_VERB_CHAIN_PORTS, OMX_VERB_CHAIN_PORTS_FMT, OMX_VERB_CHAIN_PORTS_REPLY, { OMX_HOST_VERB_UNSUPPORTED, OMX_HOST_VERB_REQUIRED, OMX_HOST_VERB_UNSUPPORTED } },
     { OMX_VERB_AUDIO_PORTS, OMX_VERB_AUDIO_PORTS_FMT, OMX_VERB_AUDIO_PORTS_REPLY, { OMX_HOST_VERB_UNSUPPORTED, OMX_HOST_VERB_REQUIRED, OMX_HOST_VERB_UNSUPPORTED } },
     { OMX_VERB_HIDE_EXTERNAL_UI, OMX_VERB_HIDE_EXTERNAL_UI_FMT, OMX_VERB_HIDE_EXTERNAL_UI_REPLY, { OMX_HOST_VERB_OPTIONAL, OMX_HOST_VERB_REQUIRED, OMX_HOST_VERB_UNSUPPORTED } },
     { OMX_VERB_IDLE_HOLD, OMX_VERB_IDLE_HOLD_FMT, OMX_VERB_IDLE_HOLD_REPLY, { OMX_HOST_VERB_UNSUPPORTED, OMX_HOST_VERB_REQUIRED, OMX_HOST_VERB_UNSUPPORTED } },

@@ -1809,6 +1809,23 @@
               "mod-host": "unsupported"
             },
             "x-since": "0.1.0"
+          },
+          {
+            "const": "chain_ports",
+            "title": "chainPorts",
+            "description": "A chain whose members have ports of their own: <chain> member <client>. The adds chain_expect puts in that chain get their ports on one client of that name, <client>:<member>:<port>, the member named as its own client would be, and the links between the members give the order they run in; the client is opened for the first member and closed after the last. The third word is member, the one form there is. Refused, invalidOperation, for a name the client cannot have, for a chain that runs in its head's client, and for another name while the chain has members; a chain line on such a chain is refused too.",
+            "x-code": 14,
+            "x-format": "chain_ports %i %s %s",
+            "x-reply": "resp 0",
+            "x-codes": [
+              {
+                "ref": "HOST_REPLY_CODES.invalidOperation"
+              }
+            ],
+            "x-implemented-by": {
+              "omx-clap-host": "required"
+            },
+            "x-since": "0.1.6"
           }
         ],
         "x-kind": "verbs",
