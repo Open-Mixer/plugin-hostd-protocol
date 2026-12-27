@@ -67,7 +67,11 @@ sabotage "a refused verb is never absent" src/host-scenario.c '!verb_was_answere
     '((void)verb_was_answered(list, answered, i, verb), 0))' runner_test
 sabotage "a line without its text is kept" src/host-scenario.c 'if (!sc->command || !sc->reply || (guard \&\& !sc->guard))' 'if (0)' \
     runner_test
-sabotage "the text that cannot grow is left behind" src/host-scenario.c '        free(out);' '        (void)out;' runner_test
+# only LeakSanitizer sees this one: where it is switched off (an emulated build, whose ptrace it cannot use), the arm is said not judged
+case ":${ASAN_OPTIONS:-}:" in
+*:detect_leaks=0:*) echo "not judged   the text that cannot grow is left behind: the leak check is off (ASAN_OPTIONS)" ;;
+*) sabotage "the text that cannot grow is left behind" src/host-scenario.c '        free(out);' '        (void)out;' runner_test ;;
+esac
 sabotage "a command without its words is registered" src/protocol.c '    if (!list)' '    if (0)' runner_test
 sabotage "a line that cannot be copied is written" src/utils.c '    if (copy)' '    if (1)' runner_test
 sabotage "a host that went away is a signal" src/host-scenario.c 'MSG_NOSIGNAL' '0' runner_test

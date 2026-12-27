@@ -1,5 +1,5 @@
 Name: plugin-hostd-protocol
-Version: 0.28.0
+Version: 0.28.1
 Release:        %{?omx_build}%{!?omx_build:1}%{?dist}
 License: GPL-3.0-or-later
 Summary: The plugin-hostd protocol library, a superset of mod-host's text protocol
@@ -310,6 +310,10 @@ shows the English source sentence.
 # END langpacks
 
 %changelog
+* Sun Dec 27 2026 Pau Aliagas <linuxnow@gmail.com> - 0.28.1-1
+- The tests pass where the leak check cannot run (an emulated arm64 build):
+  the one arm only that check can judge says so, and is judged elsewhere.
+
 * Sat Dec 26 2026 Pau Aliagas <linuxnow@gmail.com> - 0.28.0-1
 - New verbs' forms for a rack whose members keep ports of their own:
   chain_ports for omx-clap-host, rack_set ports=member client=<name>, a
