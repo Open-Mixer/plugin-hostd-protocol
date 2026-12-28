@@ -21,6 +21,8 @@
 #include <sys/socket.h>
 #include <unistd.h>
 
+#include "limit.h"
+
 static int g_port;
 static int g_failures;
 
@@ -68,6 +70,7 @@ static void check(const char *name, const char *expected, int nchunks, const cha
     size_t len = 0;
     int fd = socket(AF_INET, SOCK_STREAM, 0);
 
+    limit(name);
     memset(&addr, 0, sizeof(addr));
     addr.sin_family = AF_INET;
     addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);

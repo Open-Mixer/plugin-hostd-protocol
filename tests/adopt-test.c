@@ -9,6 +9,7 @@
  * Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
  */
 #include "../src/socket.c"
+#include "limit.h"
 
 #include <arpa/inet.h>
 #include <errno.h>
@@ -97,6 +98,7 @@ int main(void)
     check(fd >= 0 && fb >= 0, "the caller binds two ports");
     check(socket_adopt(fd, fb, 4096) == 0, "socket_adopt serves the caller's sockets");
     socket_set_receive_cb(echo_cb);
+    limit("the adopted ports to answer");
     pthread_create(&thread, NULL, server_thread, NULL);
 
     /* the port stays the caller's: no second bind takes it, not even one that asks SO_REUSEPORT as socket_start does */
@@ -126,6 +128,7 @@ int main(void)
 
     g_running = 0;
     socket_finish();
+    limit("the server to end");
     pthread_join(thread, NULL);
     printf("%s\n", g_failures ? "adopt test FAILED" : "adopt test ok");
     return g_failures ? 1 : 0;

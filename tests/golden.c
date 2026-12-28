@@ -44,6 +44,8 @@
 #include <plugin-hostd-protocol/commands.h>
 #include <plugin-hostd-protocol/socket.h>
 
+#include "limit.h"
+
 #define GOLDEN_PORT_DEFAULT 15570
 #define GOLDEN_BUFFER_SIZE  65536
 #define GOLDEN_MAX_INPUTS   1024
@@ -272,6 +274,7 @@ static void *client_thread(void *arg)
         for (i = 0; i < g_input_count; i++)
         {
             g_calls[0] = '\0';
+            limit(g_inputs[i].name);
             if (send(fd, g_inputs[i].command, strlen(g_inputs[i].command) + 1, MSG_NOSIGNAL) < 0 ||
                 read_reply(fd, reply, sizeof(reply)) != 0)
             {
@@ -370,6 +373,7 @@ int main(int argc, char **argv)
     protocol_add_hello();
 #endif
 
+    limit("the first session to open");
     pthread_create(&thread, NULL, client_thread, NULL);
     socket_run(0);
     pthread_join(thread, NULL);

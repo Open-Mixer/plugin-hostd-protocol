@@ -12,7 +12,7 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 failed=0
 
-# <the check that must fail> <the code> <a mutant>
+# <the check that must fail> <the code> <a mutant> [sock_diag: only where the kernel finds sockets by it]
 sabotage() {
     rm -rf "$work/tree"
     mkdir -p "$work/tree"
@@ -30,6 +30,8 @@ PY
     (cd "$work/tree" && ./users-test) >"$work/log" 2>/dev/null || true
     if grep -qF "FAILED   $1" "$work/log"; then
         echo "ok   red: $1"
+    elif [ "${4-}" = sock_diag ] && grep -q "^SKIP the arm of a sock_diag" "$work/log"; then
+        echo "SKIP $1: this kernel has no sock_diag that finds sockets"
     else
         echo "FAIL still green: $1"
         failed=1
@@ -52,7 +54,20 @@ if [ "$(id -u)" = 0 ]; then
 else
     echo "SKIP the arms with a second user: they need root"
 fi
-sabotage "user 0 of a socket no process holds" 'said->idiag_uid != 0 || said->idiag_inode != 0' '1'
+sabotage "user 0 of a socket no process holds" 'uid != 0 || inode != 0' '1 || inode'
+sabotage "a row no process owns" 'uid != 0 || inode != 0' '1 || inode'
+sabotage "the user at the other end is named (no sock_diag)" 'else if (asked == DIAG_ABSENT)' 'else if (0)'
+sabotage "the user at the other end is named (no TCP in sock_diag)" '        asked = DIAG_ABSENT;' '        asked = DIAG_NO_SOCKET;' sock_diag
+sabotage "a socket sock_diag does not find" ' && ask_diag(&here, &there, &(struct inet_diag_msg) { 0 }) == DIAG_NO_SOCKET)' ')' sock_diag
+sabotage "a row with another port of the client" 'from_port == ntohs(own->sin_port)' '1'
+sabotage "a row with another port of the server" 'to_port == ntohs(other->sin_port)' '1'
+sabotage "a row with another address of the client" 'from == own->sin_addr.s_addr' '1'
+sabotage "a row with another address of the server" 'to == other->sin_addr.s_addr' '1'
+sabotage "a row cut short" "strchr(row, '\\n') == NULL ||" ''
+sabotage "a row without its inode" '&inode) != 6)' '&inode) < 5)'
+sabotage "a missing table" '    if (table == NULL)
+        return -1;' '    if (table == NULL)
+        return 0;'
 sabotage "SOCKET_USERS_MAX users are taken" '        if (g_users[i] == uid)
             return 0;' ';'
 

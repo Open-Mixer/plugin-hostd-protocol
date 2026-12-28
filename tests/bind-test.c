@@ -10,6 +10,7 @@
  */
 
 #include "../src/socket.c"
+#include "limit.h"
 
 #include <errno.h>
 #include <ifaddrs.h>
@@ -156,6 +157,7 @@ static void one_listener(void)
     char c = 0;
     pid_t pid;
 
+    limit("the daemon that holds the ports");
     if (pipe(go) != 0 || pipe(ready) != 0)
         exit(EXIT_FAILURE);
     pid = holder(port, 0, go, ready);

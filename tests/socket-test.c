@@ -9,6 +9,7 @@
  */
 
 #include "../src/socket.c"
+#include "limit.h"
 
 #include <arpa/inet.h>
 #include <poll.h>
@@ -102,7 +103,10 @@ static void client_send(int fd, const char *data, size_t size)
 static void check(const char *name, const char *expected, int nchunks, const char **chunks, const size_t *sizes)
 {
     char got[256];
-    int fd = client_connect();
+    int fd;
+
+    limit(name);
+    fd = client_connect();
 
     for (int i = 0; i < nchunks; i++)
     {
@@ -140,9 +144,8 @@ static void check_send_to_closed_client(void)
     closesocket(sv[1]);
 
     signal(SIGPIPE, SIG_DFL);
-    alarm(5);
+    limit("socket_send to a client that is gone");
     ret = socket_send(sv[0], "resp 0", 7);
-    alarm(0);
     signal(SIGPIPE, SIG_IGN);
     closesocket(sv[0]);
 
@@ -331,6 +334,7 @@ int main(void)
 
     g_running = 0;
     socket_finish();
+    limit("the server to end");
     pthread_join(thread, NULL);
 
     if (g_failures)

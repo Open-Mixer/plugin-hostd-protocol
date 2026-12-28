@@ -42,6 +42,8 @@
 #include <plugin-hostd-protocol/surface.h>
 #include <plugin-hostd-protocol/utils.h>
 
+#include "limit.h"
+
 #define TEST_PORT_DEFAULT   15556
 #define TEST_BUFFER_SIZE    1024
 
@@ -602,6 +604,7 @@ static int run_idle_session(int port)
     socket_set_idle_cb(count_idle);
     socket_set_idle_interval(10);
 
+    limit("the idle session");
     pthread_create(&thread, NULL, idle_client_thread, &session);
     socket_run(0);
     pthread_join(thread, NULL);
@@ -712,6 +715,7 @@ static int wake_case(int port, const char *what, int wake_after_ms, int due_ms, 
     socket_set_idle_cb(wake_idle);
     socket_set_wake(g_wake_fd, wake_due);
     clock_gettime(CLOCK_MONOTONIC, &start);
+    limit(what);
     pthread_create(&thread, NULL, wake_client_thread, &client);
     socket_run(0);
     pthread_join(thread, NULL);
@@ -873,6 +877,7 @@ static int run_feedback_session(int port)
     host_dispatch_register(&g_empty_backend);
     host_dispatch_register_monitor_output(fake_monitor_output);
 
+    limit("the feedback session");
     pthread_create(&thread, NULL, feedback_client_thread, &session);
     socket_run(0);
     pthread_join(thread, NULL);
@@ -903,6 +908,7 @@ static int run_session(int port, const host_backend_t *backend, int (*monitor_ou
     host_dispatch_register_plugin_info(info);
     protocol_add_command("licensee %i", host_dispatch_unsupported_cb);
 
+    limit("the exchanges of a session");
     pthread_create(&thread, NULL, client_thread, &session);
     socket_run(0);
     pthread_join(thread, NULL);
@@ -1004,6 +1010,7 @@ int main(void)
     if (run_wake_sessions(port) != 0)
         return 1;
 
+    limit("the scenarios and the window verbs");
     const char *scenarios = getenv("HOST_SCENARIOS");
     if (!scenarios)
         scenarios = "tests/host-scenarios.txt";

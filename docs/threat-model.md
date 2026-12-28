@@ -17,8 +17,11 @@ past parsing is the backend's.
   caller binds the sockets itself and the library only checks that each fd is a bound IPv4 stream socket.
 - Who is served: on a socket bound to a loopback address the process's own user, root and the users the host names with
   `socket_serve_user()`. `socket_accept()` asks the kernel (`sock_diag`) which user holds the other end and closes any
-  other connection before a byte is read, and one the kernel does not tell of; stderr says so once per user. On another
-  address nobody is refused. Only Linux has the check; elsewhere every connection is accepted.
+  other connection before a byte is read, and one the kernel does not tell of; stderr says so once per user. A kernel
+  without `sock_diag` for TCP (an emulated machine's, one built without `INET_DIAG`) is asked by its table `/proc/net/tcp`;
+  an answer `sock_diag` does give is never asked a second time there. That table holds IPv4 sockets only, so on such a
+  kernel a client that connects from an IPv6 socket is refused. With neither, every client is. On another address nobody is
+  refused. Only Linux has the check; elsewhere every connection is accepted.
 - One controller at a time: `socket_run()` accepts one command connection, then one feedback connection, serves it
   until it closes, and returns.
 - Not real-time code. The socket loop and the command callbacks run on the host's socket thread and call `malloc`,

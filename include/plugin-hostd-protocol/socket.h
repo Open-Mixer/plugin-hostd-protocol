@@ -116,6 +116,8 @@ int socket_serve_user(unsigned int uid);
  * On a socket bound to a loopback address (Linux) the kernel is asked which user holds the other end: the process's own
  * user, root and those of socket_serve_user are served. Another is closed before a byte is read, and so is a connection
  * whose user the kernel does not tell; stderr says so once per user. On any other address every connection is accepted.
+ * It is asked by sock_diag; a kernel without it (an emulated machine's, one built without INET_DIAG) by its table
+ * /proc/net/tcp, which holds IPv4 sockets only: there a client that connects from an IPv6 socket is refused.
  * It waits only as accept does on that socket. socket_run accepts both its connections by this rule.
  *
  * @pre none: a descriptor that is no listening socket is accept's error.

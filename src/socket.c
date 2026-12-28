@@ -160,38 +160,131 @@ int socket_set_bind_address(const char *address)
 
 
 #ifdef __linux__
-/** the user a sock_diag answer names for a socket
- * PRE: said and uid are not NULL
- * POST: after 0 uid is the user said names; -1 when it names none: a kernel may say user 0 of a socket no process holds
- *       any more */
-static int diag_user(const struct inet_diag_msg *said, unsigned int *uid)
+/* the kernel's own table of the IPv4 TCP sockets, for a kernel without sock_diag */
+#ifndef TCP_TABLE
+#define TCP_TABLE "/proc/net/tcp"
+#endif
+
+/* what ask_diag was told */
+enum { DIAG_SOCKET, DIAG_NO_SOCKET, DIAG_ABSENT, DIAG_FAILED };
+
+
+/** the user of a socket the kernel describes by its uid and its inode, in a sock_diag answer or in a row of its table
+ * PRE: user is not NULL
+ * POST: after 0 user is uid; -1 when the two name nobody: a kernel may say user 0 of a socket no process holds any more,
+ *       and says it of every one in TIME_WAIT */
+static int owner_user(unsigned int uid, unsigned long inode, unsigned int *user)
 {
-    assert(said != NULL && uid != NULL);
-    const int named = said->idiag_uid != 0 || said->idiag_inode != 0;
+    assert(user != NULL);
+    const int named = uid != 0 || inode != 0;
 
     if (named)
-        *uid = said->idiag_uid;
-    assert(!named || *uid == said->idiag_uid);
+        *user = uid;
+    assert(!named || *user == uid);
     return named ? 0 : -1;
+}
+
+
+/** asks the kernel by sock_diag for the socket of a TCP connection whose own address is `own` and whose other end is `other`
+ * PRE: own and other are IPv4 addresses and said is not NULL
+ * POST: DIAG_SOCKET with said, the kernel's answer; DIAG_NO_SOCKET when it answers that there is none, which is also what
+ *       it says of every TCP socket when it was built without INET_DIAG; DIAG_ABSENT when it has no sock_diag to ask;
+ *       else DIAG_FAILED */
+static int ask_diag(const struct sockaddr_in *own, const struct sockaddr_in *other, struct inet_diag_msg *said)
+{
+    struct { struct nlmsghdr head; struct inet_diag_req_v2 ask; } out;
+    union { struct nlmsghdr head; char bytes[4096]; } in;
+    ssize_t n = -1;
+    int diag;
+
+    assert(own != NULL && other != NULL && said != NULL);
+    assert(own->sin_family == AF_INET && other->sin_family == AF_INET);
+    memset(&out, 0, sizeof(out));
+    out.head.nlmsg_len = sizeof(out);
+    out.head.nlmsg_type = SOCK_DIAG_BY_FAMILY;
+    out.head.nlmsg_flags = NLM_F_REQUEST;
+    out.ask.sdiag_family = AF_INET;
+    out.ask.sdiag_protocol = IPPROTO_TCP;
+    out.ask.idiag_states = ~0U;
+    out.ask.id.idiag_sport = own->sin_port;
+    out.ask.id.idiag_dport = other->sin_port;
+    out.ask.id.idiag_src[0] = own->sin_addr.s_addr;
+    out.ask.id.idiag_dst[0] = other->sin_addr.s_addr;
+    out.ask.id.idiag_cookie[0] = out.ask.id.idiag_cookie[1] = INET_DIAG_NOCOOKIE;
+    diag = socket(AF_NETLINK, SOCK_RAW | SOCK_CLOEXEC, NETLINK_SOCK_DIAG);
+    if (diag < 0)
+        return errno == EPFNOSUPPORT || errno == EAFNOSUPPORT || errno == EPROTONOSUPPORT ? DIAG_ABSENT : DIAG_FAILED;
+    /* the kernel answers inside the send */
+    if (send(diag, &out, sizeof(out), 0) == (ssize_t) sizeof(out))
+        n = recv(diag, &in, sizeof(in), MSG_DONTWAIT);
+    close(diag);
+    if (n >= (ssize_t) NLMSG_LENGTH(sizeof(struct nlmsgerr)) && in.head.nlmsg_type == NLMSG_ERROR)
+        return ((const struct nlmsgerr *) NLMSG_DATA(&in.head))->error == -ENOENT ? DIAG_NO_SOCKET : DIAG_FAILED;
+    if (n < (ssize_t) NLMSG_LENGTH(sizeof(*said)) || in.head.nlmsg_type != SOCK_DIAG_BY_FAMILY)
+        return DIAG_FAILED;
+    memcpy(said, NLMSG_DATA(&in.head), sizeof(*said));
+    /* with no such connection the kernel answers for a socket that listens on the port */
+    if (said->id.idiag_sport != own->sin_port || said->id.idiag_dport != other->sin_port)
+        return DIAG_FAILED;
+    return DIAG_SOCKET;
+}
+
+
+/** sets the user the kernel's table names for the socket of a TCP connection whose own address is `own` and whose other end
+ * is `other`. The table is read row by row in one buffer, up to the connection's row
+ * PRE: path is not NULL, own and other are IPv4 addresses and uid is not NULL
+ * POST: 0 with the uid, as the user namespace of this process numbers it (the kernel prints it for the one that opened the
+ *       table), or -1 with no table, no such row, a row cut short or not of the known form, or one that names nobody */
+static int table_user(const char *path, const struct sockaddr_in *own, const struct sockaddr_in *other, unsigned int *uid)
+{
+    char row[512];
+    FILE *table;
+    int told = -1;
+
+    assert(path != NULL && own != NULL && other != NULL && uid != NULL);
+    assert(own->sin_family == AF_INET && other->sin_family == AF_INET);
+    table = fopen(path, "re");
+    if (table == NULL)
+        return -1;
+    /* the first row is the heading */
+    if (fgets(row, sizeof(row), table) != NULL)
+        while (fgets(row, sizeof(row), table) != NULL)
+        {
+            unsigned int from, from_port, to, to_port, user;
+            unsigned long inode;
+
+            if (strchr(row, '\n') == NULL ||
+                sscanf(row, " %*d: %8X:%4X %8X:%4X %*2X %*8X:%*8X %*2X:%*X %*X %u %*d %lu ",
+                       &from, &from_port, &to, &to_port, &user, &inode) != 6)
+                break;
+            /* the address is printed as it lies in memory, the port as the number it is */
+            if (from == own->sin_addr.s_addr && from_port == ntohs(own->sin_port) &&
+                to == other->sin_addr.s_addr && to_port == ntohs(other->sin_port))
+            {
+                told = owner_user(user, inode, uid);
+                break;
+            }
+        }
+    fclose(table);
+    assert(told == 0 || told == -1);
+    return told;
 }
 #endif
 
 
 /** sets the user of the process at the other end of a TCP connection this machine made to itself, asked of the kernel by
- * the connection's two addresses (sock_diag): no name is looked up and nothing is waited for
+ * the connection's two addresses: by sock_diag, and in the table of its TCP sockets where the kernel has no sock_diag. What
+ * sock_diag does answer stands, a user it does not name too. No name is looked up and nothing is waited for
  * PRE: fd is a connected IPv4 socket and uid is not NULL
  * POST: 0 with the uid, as this process's user namespace numbers it, or -1 when the kernel does not say */
 static int peer_user(int fd, unsigned int *uid)
 {
 #ifdef __linux__
-    struct { struct nlmsghdr head; struct inet_diag_req_v2 ask; } out;
-    union { struct nlmsghdr head; char bytes[4096]; } in;
     struct sockaddr_in here, there;
     struct tcp_info info;
-    const struct inet_diag_msg *said = NLMSG_DATA(&in.head);
+    struct inet_diag_msg said;
     socklen_t len = sizeof(here);
-    ssize_t n = -1;
-    int diag, told;
+    int asked, told = -1;
 
     assert(fd >= 0 && uid != NULL);
     if (getsockname(fd, (struct sockaddr *) &here, &len) != 0 || here.sin_family != AF_INET)
@@ -201,35 +294,18 @@ static int peer_user(int fd, unsigned int *uid)
         return -1;
 
     /* the other end's socket, so its address is the source */
-    memset(&out, 0, sizeof(out));
-    out.head.nlmsg_len = sizeof(out);
-    out.head.nlmsg_type = SOCK_DIAG_BY_FAMILY;
-    out.head.nlmsg_flags = NLM_F_REQUEST;
-    out.ask.sdiag_family = AF_INET;
-    out.ask.sdiag_protocol = IPPROTO_TCP;
-    out.ask.idiag_states = ~0U;
-    out.ask.id.idiag_sport = there.sin_port;
-    out.ask.id.idiag_dport = here.sin_port;
-    out.ask.id.idiag_src[0] = there.sin_addr.s_addr;
-    out.ask.id.idiag_dst[0] = here.sin_addr.s_addr;
-    out.ask.id.idiag_cookie[0] = out.ask.id.idiag_cookie[1] = INET_DIAG_NOCOOKIE;
-    diag = socket(AF_NETLINK, SOCK_RAW | SOCK_CLOEXEC, NETLINK_SOCK_DIAG);
-    if (diag < 0)
-        return -1;
-    /* the kernel answers inside the send */
-    if (send(diag, &out, sizeof(out), 0) == (ssize_t) sizeof(out))
-        n = recv(diag, &in, sizeof(in), MSG_DONTWAIT);
-    close(diag);
-    if (n < (ssize_t) NLMSG_LENGTH(sizeof(*said)) || in.head.nlmsg_type != SOCK_DIAG_BY_FAMILY)
-        return -1;
-    /* with no such connection the kernel answers for a socket that listens on the port */
-    if (said->id.idiag_sport != there.sin_port || said->id.idiag_dport != here.sin_port)
-        return -1;
+    asked = ask_diag(&there, &here, &said);
+    /* this end is there: a kernel that does not find it either looks for no TCP socket at all */
+    if (asked == DIAG_NO_SOCKET && ask_diag(&here, &there, &(struct inet_diag_msg) { 0 }) == DIAG_NO_SOCKET)
+        asked = DIAG_ABSENT;
+    if (asked == DIAG_SOCKET)
+        told = owner_user(said.idiag_uid, said.idiag_inode, uid);
+    else if (asked == DIAG_ABSENT)
+        told = table_user(TCP_TABLE, &there, &here, uid);
     /* the answer was about this connection only if it is still up: a reset one frees its addresses for another user's */
     len = sizeof(info);
     if (getsockopt(fd, IPPROTO_TCP, TCP_INFO, &info, &len) != 0 || info.tcpi_state == TCP_CLOSE)
         return -1;
-    told = diag_user(said, uid);
     assert(told == 0 || told == -1);
     return told;
 #else

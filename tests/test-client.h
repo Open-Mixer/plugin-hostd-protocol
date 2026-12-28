@@ -18,6 +18,8 @@
 #include <sys/time.h>
 #include <unistd.h>
 
+#include "limit.h"
+
 /* the command port; the feedback port is the next one */
 static int g_port;
 
@@ -48,6 +50,7 @@ static conn_t open_session(void)
 {
     conn_t c;
 
+    limit("a session to open");
     c.cmd = client_connect(g_port);
     c.fb = client_connect(g_port + 1);
     return c;
@@ -57,6 +60,7 @@ static void close_session(conn_t *c)
 {
     close(c->cmd);
     close(c->fb);
+    limit("the server to go on after a session was closed");
     /* let socket_run() see the disconnection and wait for the next controller */
     usleep(100000);
 }
@@ -78,6 +82,7 @@ static void read_line(int fd, char *buf, size_t size)
 
 static void exchange(conn_t *c, const char *command, char *reply, size_t size)
 {
+    limit(command);
     send(c->cmd, command, strlen(command) + 1, MSG_NOSIGNAL);
     read_line(c->cmd, reply, size);
 }

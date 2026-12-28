@@ -240,7 +240,7 @@ test-protocol: tests/protocol_test
 test-protocol-commands: tests/protocol_commands_test
 	./tests/protocol_commands_test
 
-tests/protocol_test tests/protocol_commands_test tests/host_scenarios: tests/%: tests/%.c $(OBJ)
+tests/protocol_test tests/protocol_commands_test tests/host_scenarios: tests/%: tests/%.c tests/limit.h $(OBJ)
 	$(CC) $(INCS) $(TEST_CFLAGS) -o $@ $< $(OBJ) -lpthread -lm
 
 # the input splitter, the NUL framing of the socket and the default bind address, with AddressSanitizer
@@ -263,7 +263,7 @@ test-users: tests/users-test
 test-users-sabotage:
 	sh tests/users-sabotage.sh "$(CC)" "$(INCS) $(TEST_CFLAGS) $(SAN)"
 
-tests/socket-test tests/bind-test tests/adopt-test tests/users-test: tests/%: tests/%.c src/socket.c include/plugin-hostd-protocol/socket.h
+tests/socket-test tests/bind-test tests/adopt-test tests/users-test: tests/%: tests/%.c tests/limit.h src/socket.c include/plugin-hostd-protocol/socket.h
 	$(CC) $< -std=gnu99 -D_GNU_SOURCE -O1 -g -Wall -Wextra -fsanitize=address -fno-omit-frame-pointer -Iinclude -lpthread -o $@
 tests/utils-test: tests/utils-test.c src/utils.c include/plugin-hostd-protocol/utils.h
 	$(CC) $< -std=gnu99 -D_GNU_SOURCE -O1 -g -Wall -Wextra -fsanitize=address -fno-omit-frame-pointer -Iinclude -lm -o $@
@@ -276,7 +276,7 @@ GOLDEN_INPUTS = tests/host-scenarios.txt $(sort $(wildcard fuzz/corpus/protocol/
                 $(addprefix dispatch:,$(sort $(wildcard fuzz/corpus/dispatch/*)))
 GOLDEN_PORT ?= 15570
 
-tests/golden-run: tests/golden.c $(LIB_SO)
+tests/golden-run: tests/golden.c tests/limit.h $(LIB_SO)
 	$(CC) $(INCS) $(TEST_CFLAGS) -o $@ $< -L. -l$(NAME) -Wl,-rpath,$(CURDIR) -lpthread -lm
 
 test-golden: tests/golden-run
@@ -363,7 +363,7 @@ HELLO_SABOTAGE_PORT ?= 15594
 test-hello-sabotage:
 	HELLO_PORT=$(HELLO_SABOTAGE_PORT) RUNNER_WRAP="$(RUNNER_WRAP)" sh tests/hello-sabotage.sh "$(CC)" "$(INCS) $(TEST_CFLAGS) $(SAN)"
 
-tests/hello_test: tests/hello_test.c tests/test-client.h $(SRC) $(HEADERS) $(PROTOCOL_HEADERS) src/session.h
+tests/hello_test: tests/hello_test.c tests/test-client.h tests/limit.h $(SRC) $(HEADERS) $(PROTOCOL_HEADERS) src/session.h
 	$(CC) $(INCS) $(TEST_CFLAGS) $(SAN) -o $@ $< $(SRC) -lpthread -lm
 
 # the curve verbs (tests/curve_test.c): curve_points is omx_curve_points over the values the instance holds, a binding
@@ -379,7 +379,7 @@ test-curve-words:
 test-curve: tests/curve_test
 	CURVE_PORT=$(CURVE_PORT) ./tests/curve_test
 
-tests/curve_test: tests/curve_test.c tests/test-client.h $(SRC) $(HEADERS) $(PROTOCOL_HEADERS) src/host-curve.h
+tests/curve_test: tests/curve_test.c tests/test-client.h tests/limit.h $(SRC) $(HEADERS) $(PROTOCOL_HEADERS) src/host-curve.h
 	$(CC) $(INCS) $(TEST_CFLAGS) $(SAN) -o $@ $< $(SRC) -lpthread -lm
 
 # monitor_output_off (tests/monitor_test.c): a monitor ended once, one the connection did not set refused (-543), every
@@ -388,7 +388,7 @@ MONITOR_PORT ?= 15598
 test-monitor: tests/monitor_test
 	MONITOR_PORT=$(MONITOR_PORT) ./tests/monitor_test
 
-tests/monitor_test: tests/monitor_test.c tests/test-client.h $(SRC) $(HEADERS) $(PROTOCOL_HEADERS) src/session.h
+tests/monitor_test: tests/monitor_test.c tests/test-client.h tests/limit.h $(SRC) $(HEADERS) $(PROTOCOL_HEADERS) src/session.h
 	$(CC) $(INCS) $(TEST_CFLAGS) $(SAN) -o $@ $< $(SRC) -lpthread -lm
 
 # each fix taken out again in a scratch copy of the sources: fixes_test must fail on each
