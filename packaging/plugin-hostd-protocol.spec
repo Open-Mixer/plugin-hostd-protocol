@@ -1,5 +1,5 @@
 Name: plugin-hostd-protocol
-Version: 0.29.0
+Version: 0.29.1
 Release:        %{?omx_build}%{!?omx_build:1}%{?dist}
 License: GPL-3.0-or-later
 Summary: The plugin-hostd protocol library, a superset of mod-host's text protocol
@@ -310,6 +310,11 @@ shows the English source sentence.
 # END langpacks
 
 %changelog
+* Mon Dec 28 2026 Pau Aliagas <linuxnow@gmail.com> - 0.29.1-1
+- On a kernel without sock_diag (an emulated machine's, one built without
+  INET_DIAG) the user of a loopback client is read from /proc/net/tcp; every
+  loopback connection was refused there.
+
 * Mon Dec 28 2026 Pau Aliagas <linuxnow@gmail.com> - 0.29.0-1
 - A socket on loopback serves only its own user, root and the users socket_serve_user names; an
   HTTP request is closed unread.
