@@ -38,6 +38,13 @@
 #include <errno.h>
 #include <netinet/in.h>
 #include <arpa/inet.h>
+#include <fcntl.h>
+#ifdef __linux__
+#include <netinet/tcp.h>
+#include <linux/netlink.h>
+#include <linux/sock_diag.h>
+#include <linux/inet_diag.h>
+#endif
 #define closesocket close
 #define INVALID_SOCKET -1
 typedef int SOCKET;
@@ -94,6 +101,10 @@ static int g_idle_interval_ms;
 static int g_wake_fd = -1;
 static int (*g_next_due_ms)(void);
 
+/* the further users served on a loopback port (socket_serve_user) */
+static unsigned int g_users[SOCKET_USERS_MAX];
+static int g_nusers;
+
 // called as each controller connects, and asked for what a feedback line starts with (session.h)
 void (*socket_session_start)(void);
 void (*socket_session_end)(void);
@@ -145,6 +156,177 @@ int socket_set_bind_address(const char *address)
 #endif
     g_bind_address = ntohl(parsed);
     return 0;
+}
+
+
+#ifdef __linux__
+/** the user a sock_diag answer names for a socket
+ * PRE: said and uid are not NULL
+ * POST: after 0 uid is the user said names; -1 when it names none: a kernel may say user 0 of a socket no process holds
+ *       any more */
+static int diag_user(const struct inet_diag_msg *said, unsigned int *uid)
+{
+    assert(said != NULL && uid != NULL);
+    const int named = said->idiag_uid != 0 || said->idiag_inode != 0;
+
+    if (named)
+        *uid = said->idiag_uid;
+    assert(!named || *uid == said->idiag_uid);
+    return named ? 0 : -1;
+}
+#endif
+
+
+/** sets the user of the process at the other end of a TCP connection this machine made to itself, asked of the kernel by
+ * the connection's two addresses (sock_diag): no name is looked up and nothing is waited for
+ * PRE: fd is a connected IPv4 socket and uid is not NULL
+ * POST: 0 with the uid, as this process's user namespace numbers it, or -1 when the kernel does not say */
+static int peer_user(int fd, unsigned int *uid)
+{
+#ifdef __linux__
+    struct { struct nlmsghdr head; struct inet_diag_req_v2 ask; } out;
+    union { struct nlmsghdr head; char bytes[4096]; } in;
+    struct sockaddr_in here, there;
+    struct tcp_info info;
+    const struct inet_diag_msg *said = NLMSG_DATA(&in.head);
+    socklen_t len = sizeof(here);
+    ssize_t n = -1;
+    int diag, told;
+
+    assert(fd >= 0 && uid != NULL);
+    if (getsockname(fd, (struct sockaddr *) &here, &len) != 0 || here.sin_family != AF_INET)
+        return -1;
+    len = sizeof(there);
+    if (getpeername(fd, (struct sockaddr *) &there, &len) != 0)
+        return -1;
+
+    /* the other end's socket, so its address is the source */
+    memset(&out, 0, sizeof(out));
+    out.head.nlmsg_len = sizeof(out);
+    out.head.nlmsg_type = SOCK_DIAG_BY_FAMILY;
+    out.head.nlmsg_flags = NLM_F_REQUEST;
+    out.ask.sdiag_family = AF_INET;
+    out.ask.sdiag_protocol = IPPROTO_TCP;
+    out.ask.idiag_states = ~0U;
+    out.ask.id.idiag_sport = there.sin_port;
+    out.ask.id.idiag_dport = here.sin_port;
+    out.ask.id.idiag_src[0] = there.sin_addr.s_addr;
+    out.ask.id.idiag_dst[0] = here.sin_addr.s_addr;
+    out.ask.id.idiag_cookie[0] = out.ask.id.idiag_cookie[1] = INET_DIAG_NOCOOKIE;
+    diag = socket(AF_NETLINK, SOCK_RAW | SOCK_CLOEXEC, NETLINK_SOCK_DIAG);
+    if (diag < 0)
+        return -1;
+    /* the kernel answers inside the send */
+    if (send(diag, &out, sizeof(out), 0) == (ssize_t) sizeof(out))
+        n = recv(diag, &in, sizeof(in), MSG_DONTWAIT);
+    close(diag);
+    if (n < (ssize_t) NLMSG_LENGTH(sizeof(*said)) || in.head.nlmsg_type != SOCK_DIAG_BY_FAMILY)
+        return -1;
+    /* with no such connection the kernel answers for a socket that listens on the port */
+    if (said->id.idiag_sport != there.sin_port || said->id.idiag_dport != here.sin_port)
+        return -1;
+    /* the answer was about this connection only if it is still up: a reset one frees its addresses for another user's */
+    len = sizeof(info);
+    if (getsockopt(fd, IPPROTO_TCP, TCP_INFO, &info, &len) != 0 || info.tcpi_state == TCP_CLOSE)
+        return -1;
+    told = diag_user(said, uid);
+    assert(told == 0 || told == -1);
+    return told;
+#else
+    (void) fd;
+    (void) uid;
+    return -1;
+#endif
+}
+
+
+/** whether connections to a listening socket are held to the served users: one bound to a loopback address, on Linux,
+ * where the kernel says who is at the other end: 1 or 0, and 1 when its address cannot be read
+ * PRE: listen_fd is a bound IPv4 socket
+ * POST: none */
+static int holds_to_users(SOCKET listen_fd)
+{
+#ifdef __linux__
+    struct sockaddr_in addr;
+    socklen_t len = sizeof(addr);
+
+    assert(listen_fd >= 0);
+    if (getsockname(listen_fd, (struct sockaddr *) &addr, &len) != 0)
+        return 1;
+    return ntohl(addr.sin_addr.s_addr) >> 24 == IN_LOOPBACKNET;
+#else
+    (void) listen_fd;
+    return 0;
+#endif
+}
+
+
+/** says once per user that a connection was refused; the users past the table's end are refused without a line
+ * PRE: none
+ * POST: none */
+static void say_refused(int known, unsigned int uid)
+{
+#ifndef _WIN32
+    static unsigned int said[SOCKET_USERS_MAX];
+    static int nsaid, said_unknown;
+    int i;
+
+    if (!known)
+    {
+        if (!said_unknown)
+            fprintf(stderr, "socket: a connection was closed: the system does not say which user made it\n");
+        said_unknown = 1;
+        return;
+    }
+    for (i = 0; i < nsaid; i++)
+        if (said[i] == uid)
+            return;
+    if (nsaid == SOCKET_USERS_MAX)
+        return;
+    said[nsaid++] = uid;
+    fprintf(stderr, "socket: a connection of user %u was closed: this port serves user %u, root and the users it was told "
+            "to serve\n", uid, (unsigned int) geteuid());
+#else
+    (void) known;
+    (void) uid;
+#endif
+}
+
+
+/** whether what a connection sent first is an HTTP request: a method in capitals and, on the same line, " HTTP/": 1 or 0
+ * PRE: bytes holds size bytes
+ * POST: none */
+static int is_http_request(const char *bytes, size_t size)
+{
+    static const char version[] = " HTTP/";
+    size_t i = 0;
+
+    assert(bytes != NULL);
+    while (i < size && bytes[i] >= 'A' && bytes[i] <= 'Z')
+        i++;
+    if (i == 0 || i == size || bytes[i] != ' ')
+        return 0;
+    for (; i + sizeof(version) - 1 <= size && bytes[i] != '\n' && bytes[i] != '\0'; i++)
+        if (memcmp(bytes + i, version, sizeof(version) - 1) == 0)
+            return 1;
+    return 0;
+}
+
+
+/** the next connection to a listening socket that is served: past a refused one it waits for the next where the socket
+ * waits, and answers INVALID_SOCKET where it does not, so the caller does its own work in between. What is no listening
+ * socket (one socket_finish just closed) is accept's error
+ * PRE: none
+ * POST: none */
+static SOCKET accept_served(SOCKET listen_fd)
+{
+    SOCKET fd = socket_accept(listen_fd);
+
+#ifndef _WIN32
+    while (fd == INVALID_SOCKET && errno == EACCES && !(fcntl(listen_fd, F_GETFL) & O_NONBLOCK))
+        fd = socket_accept(listen_fd);
+#endif
+    return fd;
 }
 
 
@@ -404,6 +586,52 @@ static int wait_for_work(SOCKET clientfd)
 #endif
 
 
+int socket_serve_user(unsigned int uid)
+{
+    int i;
+
+    for (i = 0; i < g_nusers; i++)
+        if (g_users[i] == uid)
+            return 0;
+    if (g_nusers == SOCKET_USERS_MAX)
+        return -1;
+    g_users[g_nusers++] = uid;
+    assert(g_nusers <= SOCKET_USERS_MAX);
+    return 0;
+}
+
+
+int socket_accept(int listen_fd)
+{
+#ifdef __linux__
+    const SOCKET fd = accept4(listen_fd, NULL, NULL, SOCK_CLOEXEC);
+#else
+    const SOCKET fd = accept(listen_fd, NULL, NULL);
+#endif
+
+#ifndef _WIN32
+    unsigned int uid = 0;
+    int known, served, i;
+
+    if (fd == INVALID_SOCKET || !holds_to_users(listen_fd))
+        return fd;
+    known = peer_user(fd, &uid) == 0;
+    served = known && (uid == 0 || uid == (unsigned int) geteuid());
+    for (i = 0; known && !served && i < g_nusers; i++)
+        served = g_users[i] == uid;
+    if (!served)
+    {
+        say_refused(known, uid);
+        closesocket(fd);
+        errno = EACCES;
+        return -1;
+    }
+    assert(served);
+#endif
+    return fd;
+}
+
+
 int socket_send(int destination, const char *buffer, int size)
 {
     int ret = -1;
@@ -460,8 +688,10 @@ void socket_run(int exit_on_failure)
     int count;
     char *buffer, *newbuffer, *command, *scan, *end;
     size_t buffer_size, new_size, used;
+    int first = 1;      // until the connection's first line is known not to be an HTTP request
     msg_t msg;
 
+    assert(g_buffer_size >= 1);
     /* Allocates memory to receive buffer */
     buffer_size = g_buffer_size;
     used = 0;
@@ -476,7 +706,7 @@ void socket_run(int exit_on_failure)
     }
 
     /* Wait for client connection */
-    clientfd = accept(g_serverfd, NULL, NULL);
+    clientfd = accept_served(g_serverfd);
     if (clientfd == INVALID_SOCKET)
     {
         free(buffer);
@@ -490,7 +720,7 @@ void socket_run(int exit_on_failure)
 
     if (g_fbserverfd != INVALID_SOCKET)
     {
-        fbclientfd = accept(g_fbserverfd, NULL, NULL);
+        fbclientfd = accept_served(g_fbserverfd);
         if (fbclientfd == INVALID_SOCKET)
         {
             free(buffer);
@@ -572,6 +802,17 @@ void socket_run(int exit_on_failure)
             used += count;
             buffer[used] = '\0';
 
+            /* a web page a browser shows can send a request to this port, commands in its body: nothing of it is run */
+            if (first && (memchr(scan, '\n', count) != NULL || memchr(scan, '\0', count) != NULL))
+            {
+                if (is_http_request(buffer, used))
+                {
+                    fprintf(stderr, "socket error: an HTTP request, closing the connection\n");
+                    break;
+                }
+                first = 0;
+            }
+
             /* hand over each complete command */
             while ((end = memchr(scan, '\0', buffer + used - scan)) != NULL)
             {
@@ -613,7 +854,7 @@ void socket_run(int exit_on_failure)
         else /* Client disconnected */
         {
             /* a last command the client did not terminate is still run, as a client that sends no NUL expects */
-            if (used > 0)
+            if (used > 0 && !(first && is_http_request(buffer, used)))
             {
                 msg.sender_id = clientfd;
                 msg.data = buffer;

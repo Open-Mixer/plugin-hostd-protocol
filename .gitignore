@@ -11,6 +11,7 @@
 /tests/socket-test
 /tests/bind-test
 /tests/adopt-test
+/tests/users-test
 /tests/utils-test
 /tests/forms_test
 /tests/hello_test

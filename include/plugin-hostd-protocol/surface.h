@@ -2858,6 +2858,9 @@ static inline int phd_is_note_verb(const char *verb)
     X(bind_address, word, PHD_DEFAULT_BIND_ADDRESS, "", "the IPv4 address the command and feedback ports listen on: this " \
       "machine alone by default; 0.0.0.0 is every address of the machine, and a controller is not authenticated, so widen " \
       "it only on a network whose hosts are trusted; --bind-address overrides it") \
+    X(client_users, path, "", "", "the further users the two ports serve, names or numbers with commas between them " \
+      "(\"ann,1002\"): on a loopback bind_address only the daemon's own user, root and these are served, and a connection " \
+      "of anyone else is closed unread; empty names no other") \
     X(placement, word, PHD_DEFAULT_PLACEMENT, "", "spread or none (docs/placement.md): spread pins each new worker to " \
       "all the audio cores, where the kernel places its threads, and keeps the daemon, its threads and " \
       "the scans it forks on the reserved cores; a respawned worker gets the same cores, and one whose format " \

@@ -88,13 +88,42 @@
 /** @brief sets the address the next socket_start binds both ports to
  *
  * Until this is called it is the loopback address, so only this machine reaches the ports. "0.0.0.0" is every address
- * of the machine. A controller is not authenticated: widen this only on a network whose hosts are trusted. Not
- * thread-safe: it sets an unlocked global.
+ * of the machine, and there no user is refused (socket_accept). A controller is not authenticated: widen this only on a
+ * network whose hosts are trusted. Not thread-safe: it sets an unlocked global.
  *
+ * @pre none
+ * @post none
  * @param[in] address a dotted IPv4 address, NUL-terminated.
  * @return 0, or -1, the setting unchanged, for NULL and for anything that is no dotted IPv4 address.
  */
 int socket_set_bind_address(const char *address);
+/** @brief 1: this header declares socket_serve_user and socket_accept, so a caller can test for them with \#ifdef */
+#define SOCKET_HAS_USERS 1
+/** @brief how many users socket_serve_user takes */
+#define SOCKET_USERS_MAX 32
+/** @brief serves one further user on the loopback ports, beside the process's own user and root
+ *
+ * Not thread-safe: it sets an unlocked global.
+ *
+ * @pre none
+ * @post after a return of 0 a connection of that user is accepted.
+ * @param uid the user, as this process's user namespace numbers it.
+ * @return 0, or -1 when SOCKET_USERS_MAX users are served already.
+ */
+int socket_serve_user(unsigned int uid);
+/** @brief accepts one connection, and closes it unread when its user is not served
+ *
+ * On a socket bound to a loopback address (Linux) the kernel is asked which user holds the other end: the process's own
+ * user, root and those of socket_serve_user are served. Another is closed before a byte is read, and so is a connection
+ * whose user the kernel does not tell; stderr says so once per user. On any other address every connection is accepted.
+ * It waits only as accept does on that socket. socket_run accepts both its connections by this rule.
+ *
+ * @pre none: a descriptor that is no listening socket is accept's error.
+ * @post what is returned is a connection of a served user, or of any user on an address that is not loopback.
+ * @param listen_fd the listening IPv4 socket.
+ * @return the connection, close-on-exec on Linux, or -1 with errno: EACCES when one was refused, else accept's.
+ */
+int socket_accept(int listen_fd);
 /** @brief binds the command port and the feedback port and puts them to listen
  *
  * Both are TCP sockets bound to the address of socket_set_bind_address, with SO_REUSEADDR set where the system is not
@@ -209,11 +238,16 @@ int socket_send_feedback(const char *buffer);
  * the controller disconnects, when a command reaches SOCKET_MSG_MAX_SIZE, and after socket_finish; a host calls it
  * again for the next controller.
  *
+ * Both connections are accepted as socket_accept says: one of a user who is not served is closed unread, and it waits on
+ * for the next, except on a command socket set not to block, where it returns. A connection that starts with an HTTP
+ * request is closed and nothing of it is run, on any address: a browser sends one for any web page that asks.
+ *
  * What a controller set for its connection starts and ends here: once protocol_add_hello was called, the grants of
  * hello are dropped as it connects; once host_dispatch_register_monitor_output_off was called, the monitors left are
  * ended as it disconnects. One thread calls it: it uses unlocked globals.
  *
  * @pre socket_start or socket_adopt returned 0.
+ * @post none
  * @param exit_on_failure what a failure does (no memory for the buffer, a connection not accepted, a read that
  *     fails): nonzero says it on stderr and ends the process with exit(EXIT_FAILURE); 0 returns.
  */

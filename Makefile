@@ -143,7 +143,7 @@ TEST_CFLAGS = $(filter-out -O3,$(CFLAGS)) -O1 -g -Werror
 SAN = -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer -Wno-error=unused-result
 TEST_PROGS = tests/feedback_lines tests/bounds_test tests/number_test tests/protocol_test tests/protocol_commands_test tests/host_scenarios tests/golden-run tests/fixes_test tests/forms_test \
              tests/hello_test tests/curve_test tests/monitor_test tests/runner_test tests/decimal_point_test \
-             tests/socket-test tests/bind-test tests/adopt-test tests/utils-test
+             tests/socket-test tests/bind-test tests/adopt-test tests/users-test tests/utils-test
 
 # the C documentation gate is doxygen (tools/Doxyfile over the headers): a warning that tools/doxygen.baseline does not
 # list fails, and so does a listed one that is gone; the baseline only shrinks. Needs doxygen.
@@ -165,7 +165,7 @@ check-doc-shrink:
 test-doc-gates:
 	sh tests/doc_gate_test.sh
 
-test: test-protocol test-protocol-commands test-utils test-socket test-bind test-adopt test-golden test-golden-modhost test-decimal-point \
+test: test-protocol test-protocol-commands test-utils test-socket test-bind test-adopt test-users test-users-sabotage test-golden test-golden-modhost test-decimal-point \
       test-fixes test-fixes-sabotage test-forms test-forms-sabotage test-hello test-curve test-monitor test-runner test-runner-quiet test-hello-sabotage test-bind-sabotage test-install test-abi version-check \
       check-generated test-probe-words test-pin-words test-identity test-param-scales test-grouping-reasons test-placement-words test-estimate-words test-protocol-domain test-domain-renders check-protocol-doc test-feedback-args test-transient-codes test-search-paths test-surface test-property-rows test-reply-args test-verb-table test-mod-host-json test-generated-sabotage test-default-lv2-worker test-ask-unknown test-code-text test-client test-codec test-nul test-no-floors test-requires-list test-probe-format test-no-clap-core-read test-no-plugin-db-read test-bounds test-number test-no-epoch test-no-backcompat test-no-fedora44 test-same-pass \
       test-fuzz-record-lines test-fuzz-seeds \
@@ -257,8 +257,13 @@ test-bind-sabotage:
 # socket_adopt: the caller's bound socket served, a second bind on its port refused
 test-adopt: tests/adopt-test
 	./tests/adopt-test
+# whom the ports serve: the arms with a second user run as root
+test-users: tests/users-test
+	./tests/users-test
+test-users-sabotage:
+	sh tests/users-sabotage.sh "$(CC)" "$(INCS) $(TEST_CFLAGS) $(SAN)"
 
-tests/socket-test tests/bind-test tests/adopt-test: tests/%: tests/%.c src/socket.c include/plugin-hostd-protocol/socket.h
+tests/socket-test tests/bind-test tests/adopt-test tests/users-test: tests/%: tests/%.c src/socket.c include/plugin-hostd-protocol/socket.h
 	$(CC) $< -std=gnu99 -D_GNU_SOURCE -O1 -g -Wall -Wextra -fsanitize=address -fno-omit-frame-pointer -Iinclude -lpthread -o $@
 tests/utils-test: tests/utils-test.c src/utils.c include/plugin-hostd-protocol/utils.h
 	$(CC) $< -std=gnu99 -D_GNU_SOURCE -O1 -g -Wall -Wextra -fsanitize=address -fno-omit-frame-pointer -Iinclude -lm -o $@

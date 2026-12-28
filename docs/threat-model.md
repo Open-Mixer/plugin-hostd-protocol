@@ -15,6 +15,10 @@ past parsing is the backend's.
 - Bind address: loopback by default (`g_bind_address = INADDR_LOOPBACK` in `src/socket.c`). A host can widen it with
   `socket_set_bind_address()`, which takes any dotted IPv4 address including `0.0.0.0`. With `socket_adopt()` the
   caller binds the sockets itself and the library only checks that each fd is a bound IPv4 stream socket.
+- Who is served: on a socket bound to a loopback address the process's own user, root and the users the host names with
+  `socket_serve_user()`. `socket_accept()` asks the kernel (`sock_diag`) which user holds the other end and closes any
+  other connection before a byte is read, and one the kernel does not tell of; stderr says so once per user. On another
+  address nobody is refused. Only Linux has the check; elsewhere every connection is accepted.
 - One controller at a time: `socket_run()` accepts one command connection, then one feedback connection, serves it
   until it closes, and returns.
 - Not real-time code. The socket loop and the command callbacks run on the host's socket thread and call `malloc`,
@@ -27,7 +31,7 @@ past parsing is the backend's.
 
 | Input | Read by | Who can write it | Trusted |
 | --- | --- | --- | --- |
-| Command bytes on the command port (NUL-framed lines) | `socket_run()`, `protocol_parse()` | any process that can reach the port: local users on loopback; the LAN when bound beyond loopback | untrusted |
+| Command bytes on the command port (NUL-framed lines) | `socket_run()`, `protocol_parse()` | on loopback the processes of the served users; when bound beyond loopback any process that can reach the port | untrusted |
 | Words inside a command: instance and page numbers, values, symbols | `host-dispatch.c` callbacks (`atoi`, `phd_number_read`) | as above | untrusted |
 | URIs and paths inside a command: `add` uri (`phd_add_uri()`), `preset_load` uri, `state_load`/`state_save` directory, `connect`/`disconnect` port names | passed to the backend | as above | untrusted |
 | Names and colors in `track_info` | `phd_track_info_valid()` in `surface.h` | as above | untrusted |
@@ -42,16 +46,21 @@ past parsing is the backend's.
 ## Trust boundary
 
 The boundary is the command port. Controllers are not authenticated (the comment on `socket_set_bind_address()` in
-`include/plugin-hostd-protocol/socket.h` says so), so anything that can open a TCP connection to the port can add and remove plugins,
+`include/plugin-hostd-protocol/socket.h` says so), so anything that is served on the port can add and remove plugins,
 set parameters and make the backend load or save state at a path it names. On the default loopback bind that is
-every local user and process; once a host binds `0.0.0.0` or a LAN address, it is every host on that network. The
-backend and the plugins it loads are inside the boundary: the library formats what they return without checks.
+every process of the served users; once a host binds `0.0.0.0` or a LAN address, it is every host on that network. The
+kernel names the user who opened the socket: a program that forwards connections (an SSH tunnel, a container's port
+forwarder) is served as the user it runs as, whoever is behind it. A process in another user namespace is the user it
+is mapped to outside. The backend and the plugins it loads are inside the boundary: the library formats what they
+return without checks.
 
 ## What the code assumes and enforces
 
 - Command length: at most `SOCKET_MSG_MAX_SIZE` (16 MiB, `include/plugin-hostd-protocol/socket.h`) including the NUL. A longer command,
   finished or not, closes the connection (`socket_run()`). The receive buffer doubles as needed and stays under twice
   that limit.
+- A connection whose first line is an HTTP request is closed and none of it is run (`is_http_request()`), so a web page
+  that makes a browser post to the port loads nothing, though the browser runs as a served user.
 - An unterminated last command is still run when the client disconnects (`socket_run()`), as mod-host does.
 - `SIGPIPE`: replies use `MSG_NOSIGNAL` (`socket_send()`), so a client that goes away does not kill the host.
 - Command table: at most `PROTOCOL_MAX_COMMANDS` (128) registered forms (`protocol_add_command()`).
