@@ -114,7 +114,7 @@ install: $(LIB_FILE)
 	ln -sf $(LIB_FILE) $(DESTDIR)$(LIBDIR)/$(LIB_SONAME)
 	ln -sf $(LIB_SONAME) $(DESTDIR)$(LIBDIR)/$(LIB_SO)
 	install -m 644 $(HEADERS) $(DESTDIR)$(INCLUDEDIR)/$(NAME)/
-	install -m 644 tests/host-scenarios.txt tests/host_scenarios.c doc/protocol.md $(DESTDIR)$(DATADIR)/$(NAME)/
+	install -m 644 tests/host-scenarios.txt tests/host_scenarios.c tests/socket_conformance.py doc/protocol.md $(DESTDIR)$(DATADIR)/$(NAME)/
 	install -m 644 $(PROTOCOL_HEADERS) $(DESTDIR)$(INCLUDEDIR)/$(NAME)/
 	install -m 644 protocol/plugin-hostd-protocol.json $(DESTDIR)$(DATADIR)/$(NAME)/plugin-hostd-protocol.json
 	install -m 644 grammar/plugin-hostd-protocol.abnf $(DESTDIR)$(DATADIR)/$(NAME)/plugin-hostd-protocol.abnf
@@ -141,7 +141,7 @@ TEST_CFLAGS = $(filter-out -O3,$(CFLAGS)) -O1 -g -Werror
 # the sources are compiled into the sanitized tests as they are; a distribution's _FORTIFY_SOURCE flags their unchecked
 # write() calls, which mod-host leaves unchecked too
 SAN = -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer -Wno-error=unused-result
-TEST_PROGS = tests/feedback_lines tests/bounds_test tests/number_test tests/protocol_test tests/protocol_commands_test tests/host_scenarios tests/golden-run tests/fixes_test tests/forms_test \
+TEST_PROGS = tests/socket-server tests/feedback_lines tests/bounds_test tests/number_test tests/protocol_test tests/protocol_commands_test tests/host_scenarios tests/golden-run tests/fixes_test tests/forms_test \
              tests/hello_test tests/curve_test tests/monitor_test tests/runner_test tests/decimal_point_test \
              tests/socket-test tests/bind-test tests/adopt-test tests/users-test tests/utils-test
 
@@ -165,7 +165,7 @@ check-doc-shrink:
 test-doc-gates:
 	sh tests/doc_gate_test.sh
 
-test: test-protocol test-protocol-commands test-utils test-socket test-bind test-adopt test-users test-users-sabotage test-golden test-golden-modhost test-decimal-point \
+test: test-protocol test-protocol-commands test-utils test-socket test-socket-conformance test-socket-conformance-sabotage test-bind test-adopt test-users test-users-sabotage test-golden test-golden-modhost test-decimal-point \
       test-fixes test-fixes-sabotage test-forms test-forms-sabotage test-hello test-curve test-monitor test-runner test-runner-quiet test-hello-sabotage test-bind-sabotage test-install test-abi version-check \
       check-generated test-probe-words test-pin-words test-identity test-param-scales test-grouping-reasons test-placement-words test-estimate-words test-protocol-domain test-domain-renders check-protocol-doc test-feedback-args test-transient-codes test-search-paths test-surface test-property-rows test-reply-args test-verb-table test-mod-host-json test-generated-sabotage test-default-lv2-worker test-ask-unknown test-code-text test-client test-codec test-nul test-no-floors test-requires-list test-probe-format test-no-clap-core-read test-no-plugin-db-read test-bounds test-number test-no-epoch test-no-backcompat test-no-fedora44 test-same-pass \
       test-fuzz-record-lines test-fuzz-seeds \
@@ -248,6 +248,14 @@ test-utils: tests/utils-test
 	./tests/utils-test
 test-socket: tests/socket-test
 	./tests/socket-test
+
+# the framing of the library over a real socket, by tests/socket_conformance.py against tests/socket-server; the script's
+# own self-test beside it. tests/socket-conformance-sabotage.sh holds the first to failing when the framing is broken
+test-socket-conformance: tests/socket-server
+	python3 -I tests/socket_conformance_test.py
+	./tests/socket_conformance.sh --fuzz 20000
+test-socket-conformance-sabotage:
+	sh tests/socket-conformance-sabotage.sh "$(CC)" "$(INCS) $(TEST_CFLAGS) $(SAN)"
 test-bind: tests/bind-test
 	./tests/bind-test
 # one daemon on a port: tests/bind-sabotage.sh holds test-bind to failing when the rule is broken
@@ -263,7 +271,7 @@ test-users: tests/users-test
 test-users-sabotage:
 	sh tests/users-sabotage.sh "$(CC)" "$(INCS) $(TEST_CFLAGS) $(SAN)"
 
-tests/socket-test tests/bind-test tests/adopt-test tests/users-test: tests/%: tests/%.c tests/limit.h src/socket.c include/plugin-hostd-protocol/socket.h
+tests/socket-test tests/socket-server tests/bind-test tests/adopt-test tests/users-test: tests/%: tests/%.c tests/limit.h src/socket.c include/plugin-hostd-protocol/socket.h
 	$(CC) $< -std=gnu99 -D_GNU_SOURCE -O1 -g -Wall -Wextra -fsanitize=address -fno-omit-frame-pointer -Iinclude -lpthread -o $@
 tests/utils-test: tests/utils-test.c src/utils.c include/plugin-hostd-protocol/utils.h
 	$(CC) $< -std=gnu99 -D_GNU_SOURCE -O1 -g -Wall -Wextra -fsanitize=address -fno-omit-frame-pointer -Iinclude -lm -o $@
@@ -935,7 +943,7 @@ clean:
 .PHONY: test-no-fedora44 gen check-generated protocol-doc check-protocol-doc test-verb-table test-transient-codes test-search-paths test-property-rows test-mod-host-json test-generated-sabotage test-default-lv2-worker test-ask-unknown test-served-render-ci test-served-floor served-floor test-rpm-name-on-debian \
         check-protocol-tools install-contract check-contract-dir render-verbs check-rendered test-rendered-sabotage \
         check-schema test-grammar test-code-text test-code-text-sabotage test-reply-shapes render-shapes check-shapes-render test-shapes-sabotage test-ts-package test-ts-client
-.PHONY: all install test test-protocol test-protocol-commands test-utils test-socket test-bind test-golden test-decimal-point \
+.PHONY: all install test test-protocol test-protocol-commands test-utils test-socket test-socket-conformance test-socket-conformance-sabotage test-bind test-golden test-decimal-point \
         test-golden-modhost golden-update golden-modhost test-fixes test-fixes-sabotage test-forms test-forms-sabotage test-hello test-runner test-hello-sabotage test-bind-sabotage test-install test-abi \
         abi-symbols abi-stage abi-baseline abi-check version-check fuzz fuzz-run fuzz-corpus fuzz-corpus-check fuzz-abnf-corpus test-abnf-corpus fuzz-sabotage fuzz-records fuzz-coverage clean
 

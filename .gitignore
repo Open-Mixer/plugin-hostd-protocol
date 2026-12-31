@@ -9,6 +9,7 @@
 /tests/decimal_point_test
 /tests/fixes_test
 /tests/socket-test
+/tests/socket-server
 /tests/bind-test
 /tests/adopt-test
 /tests/users-test

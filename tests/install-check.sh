@@ -25,7 +25,7 @@ lib=$prefix/lib
 [ "$(readlink "$lib/lib$name.so")" = "lib$name.so.0" ] || fail "development link is wrong"
 readelf -d "$lib/lib$name.so.$version" | grep -q "SONAME.*\[lib$name\.so\.0\]" \
     || fail "the library does not carry the soname lib$name.so.0"
-for f in host-scenarios.txt host_scenarios.c protocol.md; do
+for f in host-scenarios.txt host_scenarios.c socket_conformance.py protocol.md; do
     [ -f "$prefix/share/$name/$f" ] || fail "no $f under share/$name"
 done
 
@@ -35,6 +35,7 @@ libs=$(pkg-config --libs $name)
 [ "$(pkg-config --modversion $name)" = "$version" ] || fail "pkg-config says $(pkg-config --modversion $name)"
 [ "$(pkg-config --variable=scenarios $name)" = "$prefix/share/$name/host-scenarios.txt" ] \
     || fail "the scenarios variable does not name the installed corpus"
+[ "$(pkg-config --variable=socketconformance $name)" = "$prefix/share/$name/socket_conformance.py" ] || fail "the socketconformance variable is wrong"
 [ "$(pkg-config --variable=runner $name)" = "$prefix/share/$name/host_scenarios.c" ] || fail "the runner variable is wrong"
 [ "$(pkg-config --variable=codecfixtures $name)" = "$prefix/share/$name/codec-fixtures.json" ] \
     && [ -f "$prefix/share/$name/codec-fixtures.json" ] || fail "the codecfixtures variable does not name the installed fixtures"

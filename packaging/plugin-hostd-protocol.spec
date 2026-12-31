@@ -184,6 +184,7 @@ make test-node-installed PREFIX=%{_prefix}
 %{_includedir}/plugin-hostd-protocol/
 %{_datadir}/plugin-hostd-protocol/host-scenarios.txt
 %{_datadir}/plugin-hostd-protocol/host_scenarios.c
+%{_datadir}/plugin-hostd-protocol/socket_conformance.py
 %{_datadir}/plugin-hostd-protocol/protocol.md
 %{_datadir}/plugin-hostd-protocol/plugin-hostd.schema.json
 %{_datadir}/plugin-hostd-protocol/shapes/

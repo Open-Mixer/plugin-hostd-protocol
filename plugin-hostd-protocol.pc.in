@@ -6,6 +6,9 @@ datadir=@DATADIR@
 # these headers and this library: <runner> <port> <scenarios> NAME=value ...
 scenarios=${datadir}/plugin-hostd-protocol/host-scenarios.txt
 runner=${datadir}/plugin-hostd-protocol/host_scenarios.c
+# the framing check of a command socket (python3 -I <socketconformance> --port P ...): a daemon built on this library runs
+# it against itself
+socketconformance=${datadir}/plugin-hostd-protocol/socket_conformance.py
 # the codec's fixtures (clients/fixtures/codec.json): the cases both clients of the codec, Python here and TypeScript in
 # plugin-hostd, are held to
 codecfixtures=${datadir}/plugin-hostd-protocol/codec-fixtures.json
