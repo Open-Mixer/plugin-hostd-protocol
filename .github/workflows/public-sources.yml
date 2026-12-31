@@ -39,24 +39,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: Open-Mixer/.github/.github/actions/deps-render@openmixer-v1
-  # the documentation gates, both standard tools: ruff (D and the default rules, today's findings carried by noqa comments)
-  # on the Python clients, and doxygen over the installed headers against tools/doxygen.baseline (a ratchet that only
-  # falls); the Makefile reads omx-dsp at parse time, so the job runs the commands without make.
-  # ubuntu-24.04, not ubuntu-latest: its doxygen is the 1.9.8 tools/doxygen.version pins, and another doxygen version
-  # gives other warning rows, which the gate refuses
+  # the documentation gates: Open-Mixer/.github's doc-gate (docs/doc-gate.md there), the one gate of every repository. It holds
+  # doxygen's warnings over the headers to tools/doxygen.baseline and ruff on the Python clients, both only shrinking
+  # against the pull request's base, under the doxygen tools/doxygen.version pins (ubuntu-24.04 serves 1.9.8).
   doc-gates:
-    name: documentation gates (ruff, doxygen)
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends doxygen && python3 -m pip install ruff==0.17.5
-      # the base the gates may not grow past: the pull request's base branch, else the default branch
-      - run: ruff check clients/python && sh tools/doxygen_gate.sh && sh tools/doc_shrink.sh && sh tests/doc_gate_test.sh
-        env:
-          DOC_GATE_BASE: origin/${{ github.base_ref || github.event.repository.default_branch }}
+    uses: Open-Mixer/.github/.github/workflows/doc-gate.yml@openmixer-v1
+    with:
+      doxyfile: tools/Doxyfile
+      baseline: tools/doxygen.baseline
+      pin: tools/doxygen.version
+      py: clients/python
+      # this change moves the Doxyfile (WARN_FORMAT out, the PHD_PRINTF_FORMAT macro in) and ruff.toml's comment; the gate is red on a
+      # flag with nothing to accept, so the next change deletes this line
+      accept-config-change: true
 
   # the contract ratchet: every function this pull request touches, internal ones too, states its PRE and POST and checks both
   # (make contract-ratchet; omx-contract's omx-contract-ratchet, from the channel, never a copy here), judged against the

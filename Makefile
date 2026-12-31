@@ -34,7 +34,7 @@ endif
 # lower level this tree builds against (no version is typed, owner ruling 2026-11-24)
 OMXDSP_CFLAGS := $(shell $(PKG_CONFIG) --cflags omx-dsp 2>/dev/null)
 # the shapes' targets read JSON and a generator, and the documentation targets read the headers as text: no header
-ifeq ($(filter clean version-check test-served-floor served-floor build-node install-node test-node-installed test-reply-shapes render-shapes check-shapes-render test-shapes-sabotage test-ts-package test-ts-client test-no-epoch test-packaging-modes test-no-backcompat test-no-fedora44 docs-site check-protocol-doc check-doxygen contract-ratchet,$(MAKECMDGOALS)),)
+ifeq ($(filter clean version-check test-served-floor served-floor build-node install-node test-node-installed test-reply-shapes render-shapes check-shapes-render test-shapes-sabotage test-ts-package test-ts-client test-no-epoch test-packaging-modes test-no-backcompat test-no-fedora44 docs-site check-protocol-doc check-doc-gate contract-ratchet,$(MAKECMDGOALS)),)
 ifeq ($(OMXDSP_CFLAGS),)
 $(error no omx-dsp for pkg-config (omx-dsp-devel / libomx-dsp-dev): the curve verbs draw with its omx-dsp/curve.h)
 endif
@@ -145,25 +145,17 @@ TEST_PROGS = tests/socket-server tests/feedback_lines tests/bounds_test tests/nu
              tests/hello_test tests/curve_test tests/monitor_test tests/runner_test tests/decimal_point_test tests/home_test \
              tests/socket-test tests/bind-test tests/adopt-test tests/users-test tests/utils-test
 
-# the C documentation gate is doxygen (tools/Doxyfile over the headers): a warning that tools/doxygen.baseline does not
-# list fails, and so does a listed one that is gone; the baseline only shrinks. Needs doxygen.
-.PHONY: check-doxygen
-check-doxygen:
-	sh tools/doxygen_gate.sh
-
-# ruff's own ratchet on the Python clients: D and the default rules (ruff.toml), today's findings carried by `# noqa`
-# comments, so a new one is a plain ruff failure and fixing one deletes its noqa. Needs ruff.
-.PHONY: check-ruff
-check-ruff:
-	ruff check clients/python
-
-# the two gates only shrink, by mechanism (tools/doc_shrink.sh against the base branch: DOC_GATE_BASE, origin/main by
-# default); tests/doc_gate_test.sh proves it, and that doxygen_gate.sh --update only lowers the baseline
-.PHONY: check-doc-shrink test-doc-gates
-check-doc-shrink:
-	sh tools/doc_shrink.sh
-test-doc-gates:
-	sh tests/doc_gate_test.sh
+# the documentation gate (doxygen over the headers against tools/doxygen.baseline, ruff on the Python clients, both only
+# shrinking against the base) is Open-Mixer/.github's doc-gate, one script for every repository, run by CI as the job
+# doc-gates of public-sources.yml. Locally: DOC_GATE=<a .github checkout>/.github/actions/doc-gate/doc-gate.sh and
+# DOC_GATE_BASE=origin/devel (empty is refused, never a skipped compare). Needs doxygen 1.9.8 (tools/doxygen.version) and ruff.
+DOC_GATE ?=
+DOC_GATE_BASE ?= origin/devel
+.PHONY: check-doc-gate
+check-doc-gate:
+	@test -x "$(DOC_GATE)" || { echo "check-doc-gate: FAIL - DOC_GATE '$(DOC_GATE)' is not the doc-gate.sh of a Open-Mixer/.github checkout" >&2; exit 1; }
+	$(DOC_GATE) --doxyfile tools/Doxyfile --baseline tools/doxygen.baseline --pin tools/doxygen.version \
+	  --py clients/python --ruff-config ruff.toml --ruff-version 0.17.5 --base "$(DOC_GATE_BASE)"
 
 test: test-protocol test-protocol-commands test-utils test-socket test-socket-conformance test-socket-conformance-sabotage test-bind test-adopt test-users test-users-sabotage test-golden test-golden-modhost test-decimal-point test-home \
       test-fixes test-fixes-sabotage test-forms test-forms-sabotage test-hello test-curve test-monitor test-runner test-runner-quiet test-hello-sabotage test-bind-sabotage test-install test-abi version-check \
@@ -519,10 +511,10 @@ check-protocol-doc:
 # then renders the Markdown and, at a release tag, publishes the tree under
 # https://www.openmixer.org/reference/plugin-hostd-protocol/<version>/. The two base-free doc checks run first: the
 # verb reference doc/protocol.md is what tools/protocol-doc.py renders from protocol/ (check-protocol-doc), and every
-# public C symbol is documented or in the shrink-only baseline (check-doxygen). Then only what the tree generates or
+# public C symbol is documented or in the shrink-only baseline (the doc-gates job, not this target). Then only what the tree generates or
 # keeps: the C API reference doxygen renders from the headers (api/), doc/ and docs/.
 .PHONY: docs-site
-docs-site: check-protocol-doc check-doxygen
+docs-site: check-protocol-doc
 	@case "$(DOCS_OUT)" in /*) ;; *) echo "docs-site: FAIL - DOCS_OUT '$(DOCS_OUT)' is not an absolute directory: name the directory the reference is written to" >&2; exit 1;; esac
 	rm -rf build/doxygen && mkdir -p build/doxygen
 	DOXYGEN_LOG=build/doxygen/warnings.log DOXYGEN_OUT=build/doxygen doxygen tools/Doxyfile >/dev/null

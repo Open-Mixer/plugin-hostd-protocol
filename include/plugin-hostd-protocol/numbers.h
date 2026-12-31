@@ -49,10 +49,14 @@ static inline double phd_number_read(const char *text, char **end)
     return value;
 }
 
-/* the compiler holds the arguments of each call to its format; doxygen would read the attribute as a function */
-/** @cond */
-static inline int phd_number_print(char *buf, size_t size, const char *fmt, ...) __attribute__((format(printf, 3, 4)));
-/** @endcond */
+/** @brief makes the compiler check the arguments of each call against the format at argument @p f
+ *
+ * It stands before a declaration, where doxygen (which the Doxyfile tells it is empty) reads the function whole; after the
+ * declarator doxygen reads the attribute as a function of its own.
+ * @param f the position of the format among the arguments, counted from 1.
+ * @param a the position of the first argument the format takes.
+ */
+#define PHD_PRINTF_FORMAT(f, a) __attribute__((format(printf, f, a)))
 
 /** @brief prints a text with numbers in it, their decimal sign a point: snprintf in the "C" language
  *
@@ -63,7 +67,7 @@ static inline int phd_number_print(char *buf, size_t size, const char *fmt, ...)
  * @param[in] fmt the format, its arguments after it, as printf's.
  * @return the length of the whole text, its NUL not counted, whether it fitted or not; negative on an error.
  */
-static inline int phd_number_print(char *buf, size_t size, const char *fmt, ...)
+PHD_PRINTF_FORMAT(3, 4) static inline int phd_number_print(char *buf, size_t size, const char *fmt, ...)
 {
     const locale_t point = newlocale(LC_ALL_MASK, "C", (locale_t)0);
     const locale_t was = uselocale(point);
