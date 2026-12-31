@@ -24,6 +24,9 @@ searchpathsratchet=${datadir}/plugin-hostd-protocol/search-paths-ratchet.py
 # language with a decimal comma its tests run in, which no test image has (sh <commalanguage> <directory>)
 numbersratchet=${datadir}/plugin-hostd-protocol/numbers-ratchet.py
 commalanguage=${datadir}/plugin-hostd-protocol/comma-language.sh
+# the ratchet that refuses a $HOME, a $XDG_STATE_HOME, a passwd entry or a "~" folder read past
+# <plugin-hostd-protocol/home.h> (python3 <homeratchet> <C file>...): a host runs it over its own sources
+homeratchet=${datadir}/plugin-hostd-protocol/home-ratchet.py
 # the commands, replies and error codes (doc/protocol.md)
 protocoldoc=${datadir}/plugin-hostd-protocol/protocol.md
 # the declared protocol: the one verb table, the grammar of a line (ABNF), what plugin-hostd-protocol/surface.h declares as JSON

@@ -195,6 +195,7 @@ make test-node-installed PREFIX=%{_prefix}
 %{_datadir}/plugin-hostd-protocol/search-paths-ratchet.py
 %{_datadir}/plugin-hostd-protocol/numbers-ratchet.py
 %{_datadir}/plugin-hostd-protocol/comma-language.sh
+%{_datadir}/plugin-hostd-protocol/home-ratchet.py
 
 %files -n python3-plugin-hostd-client
 %license COPYING

@@ -7,6 +7,7 @@
 /tests/host_scenarios
 /tests/golden-run
 /tests/decimal_point_test
+/tests/home_test
 /tests/fixes_test
 /tests/socket-test
 /tests/socket-server

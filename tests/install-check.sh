@@ -56,7 +56,7 @@ done
 [ "$(pkg-config --variable=protocoldir $name)" = "$prefix/share/$name" ] || fail "the protocoldir variable is wrong"
 for v in table:plugin-hostd-protocol.json grammar:plugin-hostd-protocol.abnf protocoljson:plugin-hostd.json \
          protocolschema:plugin-hostd.schema.json modhostjson:mod-host.json protocolgen:protocol-gen.c \
-         numbersratchet:numbers-ratchet.py commalanguage:comma-language.sh; do
+         numbersratchet:numbers-ratchet.py commalanguage:comma-language.sh homeratchet:home-ratchet.py; do
     got=$(pkg-config --variable="${v%%:*}" $name)
     [ "$got" = "$prefix/share/$name/${v#*:}" ] || fail "the ${v%%:*} variable says '$got'"
     [ -s "$got" ] || fail "${v#*:} is not installed"
