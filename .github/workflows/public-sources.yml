@@ -49,9 +49,6 @@ jobs:
       baseline: tools/doxygen.baseline
       pin: tools/doxygen.version
       py: clients/python
-      # this change moves the Doxyfile (WARN_FORMAT out, the PHD_PRINTF_FORMAT macro in) and ruff.toml's comment; the gate is red on a
-      # flag with nothing to accept, so the next change deletes this line
-      accept-config-change: true
 
   # the contract ratchet: every function this pull request touches, internal ones too, states its PRE and POST and checks both
   # (make contract-ratchet; omx-contract's omx-contract-ratchet, from the channel, never a copy here), judged against the
