@@ -1,3 +1,14 @@
+plugin-hostd-protocol (0.31.0) unstable; urgency=medium
+
+  * home.h reads the user's home and state directory in one place for every
+    host, and the pkg-config variable homeratchet names the check that refuses
+    a host's own copy.
+  * The installed socket_conformance.py waits for the client after many that
+    left at what a client costs on the host, not a fixed 2 s: an emulated arm64
+    build was refused for its speed.
+
+ -- Pau Aliagas <linuxnow@gmail.com>  Fri, 01 Jan 2027 08:45:00 +0100
+
 plugin-hostd-protocol (0.30.0) unstable; urgency=medium
 
   * The check of the socket's framing rules, socket_conformance.py, is

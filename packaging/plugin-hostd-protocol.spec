@@ -1,5 +1,5 @@
 Name: plugin-hostd-protocol
-Version: 0.30.0
+Version: 0.31.0
 Release:        %{?omx_build}%{!?omx_build:1}%{?dist}
 License: GPL-3.0-or-later
 Summary: The plugin-hostd protocol library, a superset of mod-host's text protocol
@@ -312,6 +312,14 @@ shows the English source sentence.
 # END langpacks
 
 %changelog
+* Fri Jan 01 2027 Pau Aliagas <linuxnow@gmail.com> - 0.31.0-1
+- home.h reads the user's home and state directory in one place for every host,
+  and the pkg-config variable homeratchet names the check that refuses a host's
+  own copy
+- The installed socket_conformance.py waits for the client after many that left
+  at what a client costs on the host, not a fixed 2 s: an emulated arm64 build
+  was refused for its speed
+
 * Thu Dec 31 2026 Pau Aliagas <linuxnow@gmail.com> - 0.30.0-1
 - The check of the socket's framing rules, socket_conformance.py, is installed, and the
   pkg-config variable socketconformance names it, so a server can run it on itself (#32)
