@@ -1,3 +1,13 @@
+plugin-hostd-protocol (0.32.0) unstable; urgency=medium
+
+  * The verb controller_set is declared: a controller names the node group of
+    the workers it starts (node_group=<word>), and the reply counts the running
+    workers it left alone.
+  * find() in the Python and TypeScript clients says which daemon has the sound
+    server, from plugin-hostd --find.
+
+ -- Pau Aliagas <linuxnow@gmail.com>  Fri, 01 Jan 2027 14:00:00 +0100
+
 plugin-hostd-protocol (0.31.0) unstable; urgency=medium
 
   * home.h reads the user's home and state directory in one place for every

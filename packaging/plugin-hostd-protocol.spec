@@ -1,5 +1,5 @@
 Name: plugin-hostd-protocol
-Version: 0.31.0
+Version: 0.32.0
 Release:        %{?omx_build}%{!?omx_build:1}%{?dist}
 License: GPL-3.0-or-later
 Summary: The plugin-hostd protocol library, a superset of mod-host's text protocol
@@ -312,6 +312,13 @@ shows the English source sentence.
 # END langpacks
 
 %changelog
+* Fri Jan 01 2027 Pau Aliagas <linuxnow@gmail.com> - 0.32.0-1
+- The verb controller_set is declared: a controller names the node group of the
+  workers it starts (node_group=<word>), and the reply counts the running
+  workers it left alone
+- find() in the Python and TypeScript clients says which daemon has the sound
+  server, from plugin-hostd --find
+
 * Fri Jan 01 2027 Pau Aliagas <linuxnow@gmail.com> - 0.31.0-1
 - home.h reads the user's home and state directory in one place for every host,
   and the pkg-config variable homeratchet names the check that refuses a host's
