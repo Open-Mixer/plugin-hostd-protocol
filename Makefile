@@ -158,7 +158,7 @@ check-doc-gate:
 	  --py clients/python --ruff-config ruff.toml --ruff-version 0.17.5 --base "$(DOC_GATE_BASE)"
 
 test: test-protocol test-protocol-commands test-utils test-socket test-socket-conformance test-socket-conformance-sabotage test-bind test-adopt test-users test-users-sabotage test-golden test-golden-modhost test-decimal-point test-home \
-      test-fixes test-fixes-sabotage test-forms test-forms-sabotage test-hello test-curve test-monitor test-runner test-runner-quiet test-hello-sabotage test-bind-sabotage test-install test-abi version-check \
+      test-fixes test-fixes-sabotage test-forms test-node-group test-forms-sabotage test-hello test-curve test-monitor test-runner test-runner-quiet test-hello-sabotage test-bind-sabotage test-install test-abi version-check \
       check-generated test-probe-words test-pin-words test-identity test-param-scales test-grouping-reasons test-placement-words test-estimate-words test-protocol-domain test-domain-renders check-protocol-doc test-feedback-args test-transient-codes test-search-paths test-surface test-property-rows test-reply-args test-verb-table test-mod-host-json test-generated-sabotage test-default-lv2-worker test-ask-unknown test-code-text test-client test-codec test-nul test-no-floors test-requires-list test-probe-format test-no-clap-core-read test-no-plugin-db-read test-bounds test-number test-no-epoch test-no-backcompat test-no-fedora44 test-same-pass \
       test-fuzz-record-lines test-fuzz-seeds \
       test-client-installed \
@@ -342,6 +342,15 @@ test-forms: tests/forms_test
 
 tests/forms_test: tests/forms_test.c $(SRC) $(HEADERS)
 	$(CC) $(INCS) $(TEST_CFLAGS) $(SAN) -o $@ $< $(SRC) -lpthread -lm
+
+# the word of controller_set node_group= (tests/node_group_test.c: the validator, at 63 and 64 bytes, a bad character,
+# the word none; tests/node_group_pattern_test.py: the declared type takes the same)
+test-node-group: tests/node_group_test
+	./tests/node_group_test
+	python3 tests/node_group_pattern_test.py
+
+tests/node_group_test: tests/node_group_test.c include/plugin-hostd-protocol/surface.h
+	$(CC) $(INCS) $(TEST_CFLAGS) $(SAN) -o $@ $<
 
 test-forms-sabotage:
 	sh tests/forms-sabotage.sh "$(CC)" "$(INCS) $(TEST_CFLAGS) $(SAN)"
@@ -946,7 +955,7 @@ clean:
         check-protocol-tools install-contract check-contract-dir render-verbs check-rendered test-rendered-sabotage \
         check-schema test-grammar test-code-text test-code-text-sabotage test-reply-shapes render-shapes check-shapes-render test-shapes-sabotage test-ts-package test-ts-client
 .PHONY: all install test test-protocol test-protocol-commands test-utils test-socket test-socket-conformance test-socket-conformance-sabotage test-bind test-golden test-decimal-point test-home \
-        test-golden-modhost golden-update golden-modhost test-fixes test-fixes-sabotage test-forms test-forms-sabotage test-hello test-runner test-hello-sabotage test-bind-sabotage test-install test-abi \
+        test-golden-modhost golden-update golden-modhost test-fixes test-fixes-sabotage test-forms test-node-group test-forms-sabotage test-hello test-runner test-hello-sabotage test-bind-sabotage test-install test-abi \
         abi-symbols abi-stage abi-baseline abi-check version-check fuzz fuzz-run fuzz-corpus fuzz-corpus-check fuzz-abnf-corpus test-abnf-corpus fuzz-sabotage fuzz-records fuzz-coverage clean
 
 # the conf keys declare no qualification directory: the daemon reads qualifications through libplugin-qualification-db

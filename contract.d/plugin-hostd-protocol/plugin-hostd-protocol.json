@@ -1236,6 +1236,25 @@
               "plugin-hostd": "required"
             },
             "x-since": "0.1.1"
+          },
+          {
+            "const": "controller_set",
+            "title": "controllerSet",
+            "description": "A setting of the controller, node_group=<word | ->: the PipeWire node group of the workers started from then on. The reply says how many running workers were left alone.",
+            "x-code": 33,
+            "x-format": "controller_set %s",
+            "x-reply": "resp 0 <n>",
+            "x-codes": [
+              {
+                "ref": "HOST_REPLY_CODES.memoryAllocation"
+              },
+              {
+                "ref": "HOST_REPLY_CODES.invalidOperation"
+              }
+            ],
+            "x-implemented-by": {
+              "plugin-hostd": "required"
+            }
           }
         ]
       },

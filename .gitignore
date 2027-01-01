@@ -16,6 +16,7 @@
 /tests/users-test
 /tests/utils-test
 /tests/forms_test
+/tests/node_group_test
 /tests/hello_test
 /tests/curve_test
 /tests/runner_test

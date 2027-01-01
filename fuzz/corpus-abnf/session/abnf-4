@@ -1,13 +1,13 @@
-hello 1 errors seq tags
-property_info 55 -2
-curve_points -0 -82 -18
-@x- panel_get "!\""
-@5d. state_load ć5
-property_info -013 291
-@3 remove -107
-cv_map -290 "\"" "" +inf inf !zʊ
-@. preset_load 7 Ф
-monitor_output 1 !ʮ
-@_._ bundle_add BI
+hello 1 errors tags
+curve_bind -0 -82 " \\"
+preset_save 92 ʬ "\\\\" "\\"
+property_info 28 32
+curve_bind -291 -3 " " q
+licensee 7
+@0x- set_bpm inf
+@- hello 405
+load "U"
+transport -114 +inf inf
+bundle_add BI
 @- bundle_remove ! "Ŏ\\"
 @--. midi_unmap -730 ƙ˕

@@ -268,6 +268,13 @@ struct omx_host_verb {
 #define OMX_VERB_RACK_GET_CODES_COUNT 2u
 #define OMX_VERB_RACK_GET_CODES_INIT { -901, -902 } /* reply.host.memory-allocation, reply.host.invalid-operation */
 
+/* PLUGIN_HOSTD_PROTOCOL_DAEMON_VERBS.controllerSet (contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json): A setting of the controller, node_group=<word | ->: the PipeWire node group of the workers started from then on. The reply says how many running workers were left alone. */
+#define OMX_VERB_CONTROLLER_SET "controller_set"
+#define OMX_VERB_CONTROLLER_SET_FMT "controller_set %s"
+#define OMX_VERB_CONTROLLER_SET_REPLY "resp 0 <n>"
+#define OMX_VERB_CONTROLLER_SET_CODES_COUNT 2u
+#define OMX_VERB_CONTROLLER_SET_CODES_INIT { -901, -902 } /* reply.host.memory-allocation, reply.host.invalid-operation */
+
 /* PLUGIN_HOSTD_PROTOCOL_LIBRARY_VERBS.hello (contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json): Open a session: <version> [<extension> ...], the protocol version the client speaks and the extensions it asks for. The reply is the daemon's protocol version and, of the extensions asked for, the ones it grants, in the order of PLUGIN_HOSTD_PROTOCOL_EXTENSIONS; an extension the daemon does not know is not granted and is no error. Each hello replaces what the one before it granted, and a new connection starts with none. -902 for a version that is not a whole number of 1 or more, and nothing changes. */
 #define OMX_VERB_HELLO "hello"
 #define OMX_VERB_HELLO_FMT "hello %i ..."
@@ -450,7 +457,7 @@ struct omx_host_verb {
 #define OMX_VERB_NOTE_OUT_DROPS_CODES_COUNT 1u
 #define OMX_VERB_NOTE_OUT_DROPS_CODES_INIT { -3 } /* reply.host.instance-non-exists */
 
-#define PLUGIN_HOSTD_PROTOCOL_HOST_VERB_COUNT 59u
+#define PLUGIN_HOSTD_PROTOCOL_HOST_VERB_COUNT 60u
 
 /* Every verb, in the order of its items, with what each host owes it. */
 static inline const struct omx_host_verb *plugin_hostd_protocol_host_verbs(void) {
@@ -488,6 +495,7 @@ static inline const struct omx_host_verb *plugin_hostd_protocol_host_verbs(void)
     { OMX_VERB_PLACE, OMX_VERB_PLACE_FMT, OMX_VERB_PLACE_REPLY, { OMX_HOST_VERB_REQUIRED, OMX_HOST_VERB_UNSUPPORTED, OMX_HOST_VERB_UNSUPPORTED } },
     { OMX_VERB_RACK_SET, OMX_VERB_RACK_SET_FMT, OMX_VERB_RACK_SET_REPLY, { OMX_HOST_VERB_REQUIRED, OMX_HOST_VERB_UNSUPPORTED, OMX_HOST_VERB_UNSUPPORTED } },
     { OMX_VERB_RACK_GET, OMX_VERB_RACK_GET_FMT, OMX_VERB_RACK_GET_REPLY, { OMX_HOST_VERB_REQUIRED, OMX_HOST_VERB_UNSUPPORTED, OMX_HOST_VERB_UNSUPPORTED } },
+    { OMX_VERB_CONTROLLER_SET, OMX_VERB_CONTROLLER_SET_FMT, OMX_VERB_CONTROLLER_SET_REPLY, { OMX_HOST_VERB_REQUIRED, OMX_HOST_VERB_UNSUPPORTED, OMX_HOST_VERB_UNSUPPORTED } },
     { OMX_VERB_HELLO, OMX_VERB_HELLO_FMT, OMX_VERB_HELLO_REPLY, { OMX_HOST_VERB_OPTIONAL, OMX_HOST_VERB_OPTIONAL, OMX_HOST_VERB_UNSUPPORTED } },
     { OMX_VERB_PARAM_GET_MANY, OMX_VERB_PARAM_GET_MANY_FMT, OMX_VERB_PARAM_GET_MANY_REPLY, { OMX_HOST_VERB_OPTIONAL, OMX_HOST_VERB_OPTIONAL, OMX_HOST_VERB_UNSUPPORTED } },
     { OMX_VERB_PARAM_SET_MANY, OMX_VERB_PARAM_SET_MANY_FMT, OMX_VERB_PARAM_SET_MANY_REPLY, { OMX_HOST_VERB_OPTIONAL, OMX_HOST_VERB_OPTIONAL, OMX_HOST_VERB_UNSUPPORTED } },

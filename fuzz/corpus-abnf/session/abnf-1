@@ -1,13 +1,13 @@
 hello 1 errors seq tags
 chain_clear -1
 set_bpb inf
-@.. instance_info 75
-@. preset_show -791 "Ůg"
-@.k property_list 35
-@k- policy_set "y" "^!"
-policy_set "f\"" "\\\\"
+@.. history_get [!
+track_info -791 "Ůg" "!" !͖
+@k- plan_get
+@-_ param_get_many -50 \ "f\"" "\\\\"
 @W. bundle_add !%!
-@_ estimate -851 -7 Q
-@.._ cv_unmap -621 !ąİ
+@_ descriptor_get " \\"
+@-7 supervisor_reset all
+pin_expect -621 !ąİ
 @31 hmi_map -39 ) -67 -26 -1 8 -4 "Ⱦ" 108.97 +nan 71
-instance_info -6
+history_get !N

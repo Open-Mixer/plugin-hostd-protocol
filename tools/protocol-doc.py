@@ -289,7 +289,7 @@ def verdict(verb):
 # ---- the groups of the verbs mod-host does not have ----
 
 OURS_GROUPS = [
-    ("Placement and supervision", r"^(place$|rack_|worker_|instance_info$|supervisor_|quarantine_|policy_set$|pool_|lv2_worker_set$)"),
+    ("Placement and supervision", r"^(place$|rack_|worker_|instance_info$|supervisor_|quarantine_|policy_set$|pool_|lv2_worker_set$|controller_set$)"),
     ("Pins and qualification", r"^pin_"),
     ("Chains and plans", r"^((chain|plan)(_|$)|estimate$)"),
     ("Descriptors, panels, descriptions and the running history", r"^(descriptor_|panel_|description_|history_)"),

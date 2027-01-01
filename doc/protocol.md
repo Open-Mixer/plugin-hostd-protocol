@@ -41,7 +41,7 @@ Discovery: the daemon declares itself in files, not on the socket. The verb tabl
 The verb table and the grammar
 ------------------------------
 
-`protocol/plugin-hostd-protocol.json` is the one table of the protocol: every command, each once, with its origin, its argument types, its reply and its refusals, and every feedback line. It is merged from `protocol/mod-host.json`, `protocol/plugin-hostd.json`, `contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json`, `contract.d/host/host.json`, `include/plugin-hostd-protocol/vocabulary.h`, `include/plugin-hostd-protocol/socket.h` by `tools/protocol-table.py`; 48 commands of origin mod-host, 32 commands of origin plugin-hostd, 16 commands of origin omx-clap, 6 commands of origin plugin-hostd-protocol, 23 feedback lines.
+`protocol/plugin-hostd-protocol.json` is the one table of the protocol: every command, each once, with its origin, its argument types, its reply and its refusals, and every feedback line. It is merged from `protocol/mod-host.json`, `protocol/plugin-hostd.json`, `contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json`, `contract.d/host/host.json`, `include/plugin-hostd-protocol/vocabulary.h`, `include/plugin-hostd-protocol/socket.h` by `tools/protocol-table.py`; 48 commands of origin mod-host, 33 commands of origin plugin-hostd, 16 commands of origin omx-clap, 6 commands of origin plugin-hostd-protocol, 23 feedback lines.
 
 `grammar/plugin-hostd-protocol.abnf` is the grammar of a line, in ABNF (RFC 5234, with RFC 7405's case-sensitive strings): the lexical core, written once by hand (`grammar/core.abnf`), and a rule per command, per feedback line and per parse refusal generated from the table by `tools/abnf-gen.py`. Every line of the scenario corpus and every reply the library writes in the golden transcript is held to it (`make test-grammar`).
 
@@ -385,6 +385,7 @@ A plugin is placed by one add (the owner's ruling of 2026-11-30, plugin-hostd do
 | `place` | `<instance> auto \| own \| chain \| pool[:<name>] [to <rack>[.<k>]]` | int word | `resp 0 <placement> <reasons> <restart>` | -546 PLACEMENT_REFUSED; -547 DEADLINE_OVER; -501 PLACEMENT_INVALID; -3 reply.host.instance-non-exists; -901 reply.host.memory-allocation; -902 reply.host.invalid-operation | 0.1.0 | plugin-hostd required | move a running plugin to the placement the mode gives, decided as add decides it, its state, ledger and links replayed where it lands. The reply names the placement, its reasons as add gives them, then restart when the plugin was restarted to move, a short gap in its audio, which a controller warns of before it sends the line, or unchanged when it already ran there. The mode is kept as the member's request in its rack (rack_get). to <rack>.<k> moves a member of a rack whose members have ports of their own to segment k of that rack, where auto and chain place it; -902 for another rack than its own. When that segment's worker refuses the plugin, chain is answered with the worker's code and auto with the reason chain-refused:<code>: the plugin then runs in a worker of its own, and after a refused chain a later place that names no segment means the one it was in before. -546 for a mode the qualification forbids, and nothing moves; -547 for auto into a rack's chain that would be over the deadline with it, and nothing moves; -501 for chain of an instance in no rack; -1 for an instance no add made; -902 for a line that is not an instance and a mode |
 | `rack_set` | `<rack> placement=<mode> \| <rack> ports=member client=<name>` | int word | `resp 0` | -901 reply.host.memory-allocation; -902 reply.host.invalid-operation | 0.1.0 | plugin-hostd required | the rack's default placement, the mode of every later add to the rack that names no place= (reason rack-default); a member's own place= overrides it. A rack no line named has the default auto. ports=member gives each member of the rack its own ports in its chain, <name>:<member>:<port>, on one JACK client <name>, <name>_<k> for segment k: the links the controller makes between them are the order they run in, and the segment each is in is the one its add or place names; <k> is 0 to 999; a member in a worker of its own keeps the client <member>. Named again with the same client= it changes nothing. It holds until the last member is removed: the rack is then an ordinary one, and is named again before its next first member. -902 for a rack that is not a number, a mode that is not one, a name with ':' in it, longer than JACK takes with its _<k>, or that meets another rack's or a plugin's client name (the same, or one the other with _<k> after it), and for a rack that has members already |
 | `rack_get` | `<rack>` | int | `resp 0 <placement> <instance>/<request>/<placed>,... [<instance>/<reason>,...]` | -901 reply.host.memory-allocation; -902 reply.host.invalid-operation | 0.1.0 | plugin-hostd required | read a rack back: its default placement, then its members in signal order, each <instance>/<request>/<placed>, joined by ',' (- for none): the mode the add or place asked for, which is what persists in the rack (an explicit mode as it is, auto as auto, decided again when the rack is loaded), and the placement it runs in now. In a rack with ports=member a second list follows when a member runs own because no segment could hold it (its worker refused it, or its host gives members no ports of their own), each <instance>/chain-refused:<code>; it is left out when there is none. -902 for a rack that is not a number |
+| `controller_set` | `node_group=<word \| ->` | word | `resp 0 <n>` | -901 reply.host.memory-allocation; -902 reply.host.invalid-operation | 0.1.0 | plugin-hostd required | a setting of the controller: node_group=<word> names the PipeWire node group of every worker started from then on, node_group=- names none again; a word has from PHD_NODE_GROUP_MIN to PHD_NODE_GROUP_MAX characters of PHD_NODE_GROUP_CLASS. No worker is restarted for it: the reply is the number of running workers left in the group they had. -902 for a word that is not one, or a setting that is not node_group= |
 
 `worker_list`:
 
@@ -461,6 +462,13 @@ A plugin is placed by one add (the owner's ruling of 2026-11-30, plugin-hostd do
 ```
 > rack_get <rack>
 < resp 0 <placement> <instance>/<request>/<placed>,... [<instance>/<reason>,...]
+```
+
+`controller_set`:
+
+```
+> controller_set node_group=<word>
+< resp 0 <n>
 ```
 
 ### Pins and qualification
@@ -925,7 +933,7 @@ The codes the daemon adds. A transient one says nothing about the plugin or the 
 |---|---|---|---|---|---|
 | `protocol/plugin-hostd.schema.json` | `/usr/share/plugin-hostd-protocol/plugin-hostd.schema.json` | `https://openmixer.org/schema/plugin-hostd-protocol/plugin-hostd.schema.json` | The protocol surface plugin-hostd owns | - | Generated from include/plugin-hostd-protocol/surface.h, which is the declaration; this file says the shape of the JSON. |
 
-Counts: 48 mod-host commands, 34 same, 9 differs, 5 refused; 42 verbs mod-host does not have.
+Counts: 48 mod-host commands, 34 same, 9 differs, 5 refused; 43 verbs mod-host does not have.
 
 Appendix: mod-host's command reference
 --------------------------------------

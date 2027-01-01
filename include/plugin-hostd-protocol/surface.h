@@ -177,6 +177,15 @@ static inline int phd_has_display(void)
 /** @brief the characters of a pool name: ranges written x-y, a '-' last or first is itself */
 #define PHD_POOL_NAME_CLASS "A-Za-z0-9_-"
 
+/** @brief the fewest characters of a node group word */
+#define PHD_NODE_GROUP_MIN 1
+/** @brief the most characters of a node group word */
+#define PHD_NODE_GROUP_MAX 63
+/** @brief the characters of a node group word: ranges written x-y, a '-' last or first is itself */
+#define PHD_NODE_GROUP_CLASS "A-Za-z0-9._-"
+/** @brief the key of controller_set's one setting, the PipeWire node group of the workers started from then on */
+#define PHD_NODE_GROUP_KEY "node_group="
+
 /** @brief the placements a verb takes, as text: own | pool:\<name\> | chain:\<chain\> | default */
 #define PHD_PLACEMENT_SYNTAX \
     PHD_PLACE_OWN " | " PHD_PLACE_POOL_PREFIX "<name> | " PHD_PLACE_CHAIN_PREFIX "<chain> | " PHD_PLACE_DEFAULT
@@ -542,38 +551,81 @@ static inline int phd_has_display(void)
     X(STATE_RESTORE, "state-restore", "the plugin's state saved with every parameter away from its default, then restored into a fresh instance at the same rate and into one at another rate; every parameter compared, and a short render where the plugin renders the same twice; detail names the stage that failed and carries the reproducer")
 /* END GENERATED PHD_PROBE_STEPS */
 
-/** @brief tells whether a string is a pool name
+/** @brief tells whether a string is a word of a class of characters and a length
  *
- * Its characters are in PHD_POOL_NAME_CLASS and its length is from PHD_POOL_NAME_MIN to PHD_POOL_NAME_MAX.
- *
- * @pre name is not NULL.
- * @param[in] name a NUL-terminated string.
- * @return nonzero when name is a pool name, else 0.
+ * @pre word and class are not NULL, and min is not more than max.
+ * @post the result is 1 or 0, and 1 only when word is from min to max bytes long.
+ * @param[in] word a NUL-terminated string.
+ * @param[in] class the characters, ranges written x-y, a '-' last or first is itself.
+ * @param min the fewest characters.
+ * @param max the most characters.
+ * @return nonzero when word is in the class and from min to max long, else 0.
  */
-static inline int phd_pool_name_valid(const char *name)
+static inline int phd_word_valid(const char *word, const char *class, int min, int max)
 {
     int n = 0;
 
-    for (; name[n]; n++)
+    assert(word && class && min <= max);
+    for (; word[n]; n++)
     {
-        const char *c = PHD_POOL_NAME_CLASS;
+        const char *c = class;
         int ok = 0;
 
         for (; *c; c++)
         {
             if (c[1] == '-' && c[2])
             {
-                if (name[n] >= c[0] && name[n] <= c[2])
+                if (word[n] >= c[0] && word[n] <= c[2])
                     ok = 1;
                 c += 2;
             }
-            else if (name[n] == *c)
+            else if (word[n] == *c)
                 ok = 1;
         }
         if (!ok)
             return 0;
     }
-    return n >= PHD_POOL_NAME_MIN && n <= PHD_POOL_NAME_MAX;
+    assert(n == (int)strlen(word));
+    return n >= min && n <= max;
+}
+
+/** @brief tells whether a string is a pool name
+ *
+ * Its characters are in PHD_POOL_NAME_CLASS and its length is from PHD_POOL_NAME_MIN to PHD_POOL_NAME_MAX.
+ *
+ * @pre name is not NULL.
+ * @post the result is 1 or 0, and 1 only when name is at most PHD_POOL_NAME_MAX bytes long.
+ * @param[in] name a NUL-terminated string.
+ * @return nonzero when name is a pool name, else 0.
+ */
+static inline int phd_pool_name_valid(const char *name)
+{
+    int ok;
+
+    assert(name);
+    ok = phd_word_valid(name, PHD_POOL_NAME_CLASS, PHD_POOL_NAME_MIN, PHD_POOL_NAME_MAX);
+    assert(!ok || strlen(name) <= PHD_POOL_NAME_MAX);
+    return ok;
+}
+
+/** @brief tells whether a string is a node group word, the word of controller_set node_group=
+ *
+ * Its characters are in PHD_NODE_GROUP_CLASS and its length is from PHD_NODE_GROUP_MIN to PHD_NODE_GROUP_MAX;
+ * PHD_WORD_NONE is a word of the class and names no group, which the caller tells first.
+ *
+ * @pre word is not NULL.
+ * @post the result is 1 or 0, and 1 only when word is at most PHD_NODE_GROUP_MAX bytes long.
+ * @param[in] word a NUL-terminated string.
+ * @return nonzero when word is a node group word, else 0.
+ */
+static inline int phd_node_group_valid(const char *word)
+{
+    int ok;
+
+    assert(word);
+    ok = phd_word_valid(word, PHD_NODE_GROUP_CLASS, PHD_NODE_GROUP_MIN, PHD_NODE_GROUP_MAX);
+    assert(!ok || strlen(word) <= PHD_NODE_GROUP_MAX);
+    return ok;
 }
 
 /* ---------------------------------------------------------------- error codes */
@@ -1375,6 +1427,12 @@ static inline int phd_clap_address_plain(const char *address, char *out, size_t 
       " because no segment could hold it (its worker refused it, or its host gives members no ports of their own), each <instance>" \
       PHD_RACK_MEMBER_SEPARATOR OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENT_REASONS_CHAIN_REFUSED PHD_PLACE_REASON_VALUE_SEPARATOR \
       "<code>; it is left out when there is none. -902 for a rack that is not a number") \
+    X(CONTROLLER_SET, OMX_VERB_CONTROLLER_SET, PHD_NODE_GROUP_KEY "<word | " PHD_WORD_NONE ">", \
+      OMX_VERB_CONTROLLER_SET_REPLY, "a setting of the controller: " PHD_NODE_GROUP_KEY "<word> names the PipeWire " \
+      "node group of every worker started from then on, " PHD_NODE_GROUP_KEY PHD_WORD_NONE " names none again; a word " \
+      "has from PHD_NODE_GROUP_MIN to PHD_NODE_GROUP_MAX characters of PHD_NODE_GROUP_CLASS. No worker is " \
+      "restarted for it: the reply is the number of running workers left in the group they had. -902 for a word " \
+      "that is not one, or a setting that is not " PHD_NODE_GROUP_KEY) \
     X(DESCRIPTOR_GET, OMX_VERB_DESCRIPTOR_GET, "<uri>", OMX_VERB_DESCRIPTOR_GET_REPLY, \
       "the scanned descriptor of the plugin, answered from descriptor_dir: the file named for its binary as it is now " \
       "(" PHD_DESCRIPTOR_NAME_SYNTAX "), written by the scan the plugin's add ran. -529 when there is none, -530 while " \
@@ -1994,6 +2052,7 @@ static inline int phd_is_note_verb(const char *verb)
     X(OMX_VERB_PLACE, DAEMON, REQUIRED, REQUIRED, REQUIRED, REQUIRED) \
     X(OMX_VERB_RACK_SET, DAEMON, REQUIRED, REQUIRED, REQUIRED, REQUIRED) \
     X(OMX_VERB_RACK_GET, DAEMON, REQUIRED, REQUIRED, REQUIRED, REQUIRED) \
+    X(OMX_VERB_CONTROLLER_SET, DAEMON, REQUIRED, REQUIRED, REQUIRED, REQUIRED) \
     X(OMX_VERB_DESCRIPTOR_GET, DAEMON, REQUIRED, REQUIRED, REQUIRED, REQUIRED) \
     X(OMX_VERB_PANEL_GET, DAEMON, REQUIRED, REQUIRED, REQUIRED, REQUIRED) \
     X(OMX_VERB_DESCRIPTION_GET, DAEMON, REQUIRED, REQUIRED, REQUIRED, REQUIRED) \
@@ -2217,6 +2276,9 @@ static inline int phd_is_note_verb(const char *verb)
       "a rack's default placement, " PHD_RACK_PLACEMENT_KEY "<mode>") \
     X(RACK_PORTS, "rack-ports", PHD_RACK_PORTS_KEY PHD_RACK_PORTS_MEMBER, 0, "the members of a rack have ports of their own") \
     X(RACK_CLIENT, "rack-client", PHD_RACK_CLIENT_KEY "[^ :]+", 0, "the JACK client of a rack's ports, " PHD_RACK_CLIENT_KEY "<name>") \
+    X(NODE_GROUP, "node-group", PHD_NODE_GROUP_KEY "(?:" PHD_WORD_NONE "|[" PHD_NODE_GROUP_CLASS "]{" \
+      PHD_STR(PHD_NODE_GROUP_MIN) "," PHD_STR(PHD_NODE_GROUP_MAX) "})", 0, \
+      "controller_set's setting, " PHD_NODE_GROUP_KEY "<word>, or " PHD_NODE_GROUP_KEY PHD_WORD_NONE " for no group") \
     X(RACK, "rack", "[0-9]+(?:\\" PHD_RACK_SEGMENT_SEPARATOR "[0-9]+)?", 0, \
       "a rack's number, or <rack>" PHD_RACK_SEGMENT_SEPARATOR "<k> for segment k of a rack whose members have ports of their own") \
     X(PLACED, "placed", OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS_OWN "|" OMX_PLUGIN_HOSTD_PROTOCOL_PLACEMENTS_CHAIN "|" \
@@ -2274,6 +2336,7 @@ static inline int phd_is_note_verb(const char *verb)
     X(OMX_VERB_PLACE, "instance:int mode:place-mode to:" PHD_ADD_TO " rack:rack") \
     X(OMX_VERB_RACK_SET, "rack:int placement:rack-placement") \
     X(OMX_VERB_RACK_SET, "rack:int ports:rack-ports client:rack-client") \
+    X(OMX_VERB_CONTROLLER_SET, "setting:node-group") \
     X(OMX_VERB_SUPERVISOR_RESET, "") \
     X(OMX_VERB_SUPERVISOR_RESET, "worker:worker") \
     X(OMX_VERB_SUPERVISOR_RESET, "target:" PHD_WORD_ALL) \
@@ -2292,7 +2355,7 @@ static inline int phd_is_note_verb(const char *verb)
     X("instance-or-none", "8") X("status", "signal:11") X("suspect", "suspect:12") X("chain", "4.1") \
     X("reasons", "7:budget") X("placement", "own") X("member", "7" PHD_WORKER_PIN_REFUSED) X("worker-or-none", "w2") \
     X("state", "up") X("instance-state", PHD_INSTANCE_STATE_NO_VERDICT) X("place", "chain:4.1") X("place-mode", "pool:fx") X("place-keyed", "place=auto") \
-    X("rack-placement", "placement=chain") X("rack-ports", "ports=member") X("rack-client", "client=chain1") X("rack", "2.1") X("placed", "own") X("place-reason", "needs-isolation:2026-11-29") \
+    X("rack-placement", "placement=chain") X("rack-ports", "ports=member") X("rack-client", "client=chain1") X("node-group", "node_group=dsp.1") X("rack", "2.1") X("placed", "own") X("place-reason", "needs-isolation:2026-11-29") \
     X("amount", "1024") X("number", "-6.02") \
     X("sha256", "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08") X("quoted", "\"/var/lib/x.json\"") X("quoted-escaped", "\"Sala \\\"A\\\" \\\\ 1\"") \
     X("key", "crashed") X("value", "0") X("line", "{\"name\":\"warm\"}") X("core", "2") \
@@ -2378,6 +2441,7 @@ static inline int phd_is_note_verb(const char *verb)
     X(OMX_VERB_PLACE, "0", "placement:placed reasons:place-reasons outcome:" PHD_PLACE_RESTART "|" PHD_PLACE_UNCHANGED) \
     X(OMX_VERB_RACK_GET, "0", "placement:place-mode members:rack-members") \
     X(OMX_VERB_RACK_GET, "0", "placement:place-mode members:rack-members refused:member-reasons") \
+    X(OMX_VERB_CONTROLLER_SET, "0", "left_alone:uint") \
     X(OMX_VERB_ESTIMATE, "0", "latency_frames:uint cpu_percent:number ram_bytes:amount workers:uint unknown_count:uint " \
       "unknown:member-codes ram_used_bytes:amount ram_added_bytes:amount ram_budget_bytes:amount ram_unknown_count:uint " \
       "verdict:estimate-verdict reason:estimate-reason") \

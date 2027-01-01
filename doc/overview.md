@@ -148,6 +148,7 @@ What each host profile owes each verb a controller sends:
 | `place` | daemon | required | required | required | required |
 | `rack_set` | daemon | required | required | required | required |
 | `rack_get` | daemon | required | required | required | required |
+| `controller_set` | daemon | required | required | required | required |
 | `descriptor_get` | daemon | required | required | required | required |
 | `panel_get` | daemon | required | required | required | required |
 | `description_get` | daemon | required | required | required | required |

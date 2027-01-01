@@ -1,0 +1,10 @@
+controller_set " " => resp 0 ѣ!<
+controller_set Gˍ1 => resp 0 !
+controller_set nÆ => resp 0 ̫8
+controller_set "Q" => resp 0 kЁ
+controller_set !Ht => resp 0 !k!
+controller_set ˸s! => resp 0 еƾ
+controller_set ϒИ => resp 0 ""
+controller_set "\\" => resp 0 ^A
+controller_set 2 => resp 0 "\\\""
+controller_set "" => resp 0 "\\"

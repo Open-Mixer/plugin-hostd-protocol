@@ -1,13 +1,13 @@
 hello 1 errors seq tags
-@. bypass -09 -455
-@_- preset_load -6 ,ʻ
-@4_0 monitor_output_off -32 "B\""
-@_Fl history_get !7ͅ
-@2- idle_hold ""
-plan 272 677 Êĸ! Œe
-cc_value_set 45 "K " .2E+3
+pin_set Q!͊ !! "" ,ʻ
+@4_0 hello -32 "B\"" θ
+@2l. preset_list -6
+@--4 patch_set 64 "" "\"["
+hide_external_ui -490
+disconnect "!" ˷
+@_ load !
+chain -702 -643 ""
 help
 hmi_map -28 N5 -76 -1 716 -48 746 "" +.14 +8 -2
-@1 pool_config ͩ -199
-load !!q
-history_clear "\\"
+@1 policy_set ͩ č
+connect " !" "Ě!"

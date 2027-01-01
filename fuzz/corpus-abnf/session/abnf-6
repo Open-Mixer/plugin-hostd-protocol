@@ -1,13 +1,13 @@
-hello 1 seq tags
-chain_get -7
-pin_accept ɛ!(
-@5_ cv_unmap 083 ""
-@-7 quit
-param_set -673 "\\\\" "j"
+hello 1 errors seq tags
+node_label -5
+@_ state_save !
 @-u cv_map -3 "\\j" "" 3e-449 +inf Ȩ!!
 note_drops 48
 @..i monitor_output 869 ""
 note_drops -179
-quarantine_clear !!e
-@.4 hide_external_ui -59
-@8 property_list 69
+preset_list 90
+@2_. midi_map 74 Ѷɬ 8 -69 nan inf
+@T-4 preset_get 4 -838
+transport_sync ""
+property_get -261 G!
+@2Y history_clear !

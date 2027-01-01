@@ -169,6 +169,7 @@ command          = cmd-add
                  / cmd-chain
                  / cmd-chain-clear
                  / cmd-chain-get
+                 / cmd-controller-set
                  / cmd-description-get
                  / cmd-descriptor-get
                  / cmd-estimate
@@ -341,6 +342,8 @@ cmd-chain                = %s"chain" SP int SP int tail
 cmd-chain-clear          = %s"chain_clear" SP int
 ; plugin-hostd: contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json PLUGIN_HOSTD_PROTOCOL_DAEMON_VERBS.chainGet
 cmd-chain-get            = %s"chain_get" SP int
+; plugin-hostd: contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json PLUGIN_HOSTD_PROTOCOL_DAEMON_VERBS.controllerSet
+cmd-controller-set       = %s"controller_set" SP word
 ; plugin-hostd: contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json PLUGIN_HOSTD_PROTOCOL_DAEMON_VERBS.descriptionGet
 cmd-description-get      = %s"description_get" SP word
 ; plugin-hostd: contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json PLUGIN_HOSTD_PROTOCOL_DAEMON_VERBS.descriptorGet
@@ -500,6 +503,7 @@ typed-reply      = rp-preset-show
                  / rp-property-info
                  / rp-property-list
                  / rp-chain-get
+                 / rp-controller-set
                  / rp-description-get
                  / rp-descriptor-get
                  / rp-estimate
@@ -528,6 +532,7 @@ rp-property-get    = %s"resp" SP %s"0" SP quoted-escaped
 rp-property-info   = %s"resp" SP %s"0" SP word SP word SP word SP quoted-escaped
 rp-property-list   = %s"resp" SP int
 rp-chain-get       = %s"resp" SP %s"0" SP word SP word SP word
+rp-controller-set  = %s"resp" SP %s"0" SP word
 rp-description-get = %s"resp" SP %s"0" SP word SP (%s"lv2" / %s"clap") SP word SP (%s"base" / %s"system" / %s"user")
 rp-descriptor-get  = %s"resp" SP %s"0" SP quoted
 rp-estimate        = %s"resp" SP %s"0" SP word SP word SP word SP word SP word SP word SP word SP word SP word SP word SP word SP word

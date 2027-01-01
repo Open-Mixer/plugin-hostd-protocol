@@ -1,10 +1,10 @@
-save "r\"" => many arguments
-@4Q chain 027 -261 0q => resp -8 ""
-preset_get 552 4 => few arguments
-@__ pin_expect -89 "\"'" => @X not found
-connect "\"ł" ͡A} => resp 715 "\""
-lv2_worker_set "\"" k1! => not found
+pool_config "h\"" 5 => @- invalid argument
+@_ chain_get 183 => resp 21
+@4 param_set_many -9 "\"ł" inf !} Ѿ => @b2 resp -9
+instance_info -610 => not found
 @._ param_get 14 ɯ6! => @f3. resp -19
 save !9 => not found
 state_load ! => many arguments
-pin_clear "\"\"" => resp -09
+pin_changed "\"\"" "" => @Z4 invalid argument
+preset_load -95 ̢ => resp 126
+worker_list => resp 777

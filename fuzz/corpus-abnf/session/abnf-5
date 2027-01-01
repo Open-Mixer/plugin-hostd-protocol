@@ -1,9 +1,6 @@
 hello 1 seq tags
 @3_ note_input 494
-@0_- preset_list 31
-preset_get -9 9
-hello 66
-preset_show ""
+@0_- param_set_many 731 "\"!" infinity "j\""
 @6 chain_get -81
 chain 73 7
 @z.A state_save ""
@@ -11,3 +8,6 @@ chain 73 7
 @24 chain_clear 6
 track_info -626 "" " " "\""
 @_R9 audio_ports 69
+@. param_set 286 o ɛ!(
+@5_ cv_unmap 083 ""
+@-7 quit
