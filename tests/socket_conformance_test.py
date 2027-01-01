@@ -6,6 +6,8 @@
   slow     answers nothing for 5 s after start, then conforms: must pass (the 2 s bound is not paid for start-up)
   good     conforms: must pass
   dropper  conforms until a client leaves in mid-command, then closes every client that connects: must fail partial-disconnect
+  serial   conforms, one client at a time, each 20 ms: the 200 that left take longer than the 2 s bound; must pass
+  stuck    conforms, one client at a time, until one leaves in mid-command, then serves nobody: must fail partial-disconnect
   dead     accepts and never answers: must exit 2 naming the socket, after --ready-timeout
 
 Run with python3 -I; the standard library only."""
@@ -19,6 +21,7 @@ import time
 
 here = os.path.dirname(os.path.abspath(__file__))
 SCRIPT = os.path.join(here, "socket_conformance.py")
+SERIAL_S = 0.02
 
 
 class StandIn:
@@ -39,7 +42,7 @@ class StandIn:
                 c, _ = self.srv.accept()
             except OSError:
                 return
-            if self.mode == "dropper":
+            if self.mode in ("dropper", "serial", "stuck"):
                 # one client at a time, to its end: the disconnect of a client is seen before the next one is
                 # accepted, so whether that next one is dropped never depends on thread timing. (A thread per client
                 # set the flag after the client's EOF was read, and a client that connected first was served.)
@@ -53,6 +56,8 @@ class StandIn:
         if self.poisoned:
             c.close()
             return
+        if self.mode == "serial":
+            time.sleep(SERIAL_S)
         buf = b""
         try:
             while True:
@@ -72,6 +77,8 @@ class StandIn:
             pass
         if buf.strip(b" ") and self.mode == "dropper":
             self.poisoned = True
+        if buf.strip(b" ") and self.mode == "stuck":
+            threading.Event().wait()
         c.close()
 
 
@@ -97,6 +104,10 @@ def main():
     good &= expect("good-daemon", rc == 0, "exit %d\n%s" % (rc, out if rc else ""))
     rc, out, _ = run("dropper")
     good &= expect("drops-next-client", rc == 1 and "FAIL partial-disconnect" in out, "exit %d" % rc)
+    rc, out, dt = run("serial")
+    good &= expect("slow-but-serving", rc == 0 and dt > 200 * SERIAL_S, "exit %d after %.1f s\n%s" % (rc, dt, out if rc else ""))
+    rc, out, dt = run("stuck")
+    good &= expect("serves-nobody", rc == 1 and "FAIL partial-disconnect" in out, "exit %d after %.1f s" % (rc, dt))
     rc, out, dt = run("dead", "--ready-timeout", "1")
     good &= expect("never-answers", rc == 2 and "127.0.0.1:" in out and dt < 5, "exit %d after %.1f s: %s" % (rc, dt, out.strip()))
     return 0 if good else 1

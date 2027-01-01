@@ -245,16 +245,55 @@ def case_close_unterminated(args, r):
                 "%s, then the client closes its end: %d answer(s) %r" % (name, len(got), got[:2]))
 
 
+def slowest_served(args, clients=20):
+    """the longest of `clients` ordinary clients, one after another, from connect to answer in seconds; None when one of
+    them has no answer"""
+    slowest = 0
+    for _ in range(clients):
+        start = time.monotonic()
+        c = Conn(args)
+        c.send(padded(args.command, len(args.command) + 1))
+        got = c.answers(1)
+        slowest = max(slowest, time.monotonic() - start)
+        c.close()
+        if not good(args, got):
+            return None
+    return slowest
+
+
 def case_partial_disconnect(args, r):
+    # a server of one client at a time takes each of those that left before it takes the next one, which so waits for all
+    # of them: its wait is theirs, at what a client costs on this host now, and --timeout for its own answer. Twice that
+    # cost, for a load that grows after it was measured: it delays only the report of a server that hangs
     sizes = (10, 1023, 1024, 1025, 2048, 5000)
-    for i in range(args.connections // 5):
+    left = args.connections // 5
+    each = slowest_served(args)
+    if each is None:
+        r.check("partial-disconnect", False,
+                "before any client left: an ordinary client has no answer in %g s" % args.timeout)
+        return
+    for i in range(left):
         c = Conn(args)
         size = sizes[i % len(sizes)]
+        if i == 0:
+            # this one is served when it leaves: a server that cannot tell the user of a client already gone, as on a
+            # kernel without sock_diag, refuses it unread, and might so meet none of the others in mid-command
+            c.send(padded(args.command, len(args.command) + 1))
+            c.answers(1)
         c.send(padded(args.command, max(size, len(args.command)) + 1)[:size])
         c.close()
-    got, more, _ = one_command(args, [padded(args.command, len(args.command) + 1)])
+    wait = args.timeout + 2 * left * each
+    start = time.monotonic()
+    c = Conn(args)
+    c.send(padded(args.command, len(args.command) + 1))
+    got = c.answers(1, wait)
+    took = time.monotonic() - start
+    closed = c.closed
+    c.close()
     r.check("partial-disconnect", good(args, got),
-            "%d clients left in the middle of a command, the next one: %d answer(s)" % (args.connections // 5, len(got)))
+            "%d clients left in the middle of a command, the next one: %d answer(s) in %.3f s%s (limit %.3f s: %g s and "
+            "twice %d clients of %.1f ms)"
+            % (left, len(got), took, ", closed" if closed else "", wait, args.timeout, left, each * 1000))
 
 
 def case_oversize(args, r):
@@ -367,7 +406,8 @@ def main():
     ap.add_argument("--fuzz", type=int, default=100000, help="random chunking iterations (0: skip)")
     ap.add_argument("--seed", type=int)
     ap.add_argument("--connections", type=int, default=1000)
-    ap.add_argument("--timeout", type=float, default=2.0, help="seconds to wait for an answer")
+    ap.add_argument("--timeout", type=float, default=2.0,
+                    help="seconds to wait for an answer, beside the time the clients before it take")
     ap.add_argument("--ready-timeout", type=float, default=30.0,
                     help="seconds to wait, before the cases, for the first answer of the server (start-up is not timed by --timeout)")
     ap.add_argument("--pid", type=int, help="the server's pid, to report its RSS around the sequential case")

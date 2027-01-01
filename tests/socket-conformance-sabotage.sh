@@ -45,5 +45,7 @@ sabotage "a command that reaches the limit closes the connection" oversize \
     'if (used >= SOCKET_MSG_MAX_SIZE)' 'if (used > 2 * SOCKET_MSG_MAX_SIZE)'
 sabotage "a last command the client did not terminate still runs" close-unterminated \
     'if (used > 0 \&\& !(first' 'if (0 \&\& !(first'
+sabotage "a client that left in the middle of a command is done with" partial-disconnect \
+    'else \/\* Client disconnected \*\/' 'else if (used > 0) continue; else'
 
 exit $failed
