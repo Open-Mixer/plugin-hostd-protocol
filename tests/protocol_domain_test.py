@@ -30,7 +30,7 @@ except ImportError:  # the reader of the domain does not exist yet
     protocol_words = None
 from plugin_hostd_protocol import Protocol  # noqa: E402
 
-GOLDEN = {"PLUGIN_HOSTD_PROTOCOL_REPLY_CODES": ("codes", 41), "PLUGIN_HOSTD_PROTOCOL_DAEMON_VERBS": ("verbs", 33),
+GOLDEN = {"PLUGIN_HOSTD_PROTOCOL_REPLY_CODES": ("codes", 41), "PLUGIN_HOSTD_PROTOCOL_DAEMON_VERBS": ("verbs", 34),
           "PLUGIN_HOSTD_PROTOCOL_LIBRARY_VERBS": ("verbs", 6), "PLUGIN_HOSTD_PROTOCOL_SHARED_VERBS": ("verbs", 15),
           "PLUGIN_HOSTD_PROTOCOL_CLAP_HOST_VERBS": ("verbs", 5), "PLUGIN_HOSTD_PROTOCOL_PLACEMENTS": ("words", 4),
           "PLUGIN_HOSTD_PROTOCOL_PLACEMENT_REASONS": ("words", 18), "PLUGIN_HOSTD_PROTOCOL_EXTENSIONS": ("words", 3)}

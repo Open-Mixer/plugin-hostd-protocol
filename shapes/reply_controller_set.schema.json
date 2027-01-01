@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openmixer.org/schema/plugin-hostd-protocol/reply_controller_set.schema.json",
+  "title": "ControllerSetReply",
+  "description": "The parsed form of a controller_set reply (a setting of the controller): one property per word of the reply, a whole number a number.",
+  "type": "object",
+  "properties": {
+    "left_alone": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The running workers left in the group they started in."
+    }
+  },
+  "required": [
+    "left_alone"
+  ],
+  "additionalProperties": false
+}
