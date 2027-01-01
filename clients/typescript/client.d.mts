@@ -41,3 +41,37 @@ export declare class Client {
   curvePoints(instance: number, display: number, n: number): Promise<Curve>;
   close(): void;
 }
+
+export interface FindOptions {
+  /** the program's path, or a name looked for in the PATH of `env`; `plugin-hostd` when absent */
+  program?: string;
+  /** the program's whole environment, which names the sound server; this process's own when absent */
+  env?: Readonly<Record<string, string | undefined>>;
+  /** how long the program may take, in milliseconds, 5000 when absent; it is then killed and the status is 'error' */
+  timeout?: number;
+}
+export interface FoundDaemon {
+  readonly status: 'found';
+  /** null for a daemon whose process cannot be seen, as in another container */
+  readonly pid: number | null;
+  /** the command port: `connect`'s `port` */
+  readonly port: number;
+  /** null for a daemon with no feedback port: `connect`'s `feedbackPort` as it is */
+  readonly feedback: number | null;
+  /** a warning of the program to pass on, or '' */
+  readonly message: string;
+}
+export interface NoDaemon {
+  /**
+   * 'none': no daemon has the sound server. 'again': its daemon is starting or ending, ask again. 'unsupported': no
+   * plugin-hostd with --find, as it is missing, may not be run or is older. 'error': it failed, or gave no answer in time.
+   */
+  readonly status: 'none' | 'again' | 'unsupported' | 'error';
+  readonly pid: null;
+  readonly port: null;
+  readonly feedback: null;
+  /** why, in the program's words when it gave any */
+  readonly message: string;
+}
+export type FindResult = FoundDaemon | NoDaemon;
+export declare function find(options?: FindOptions): Promise<FindResult>;

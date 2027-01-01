@@ -13,9 +13,17 @@ so this package needs python3-plugin-hostd-protocol of the same version beside i
     c.expect(line, wanted)      the reply, AssertionError when it is not wanted
     c.command(verb, *args)      send(), its line built by plugin_hostd_protocol's Protocol().encode(verb, args)
     c.reply(line)               Protocol().parse(line): a reply already read, structured
+    find()                      which daemon has the sound server of this environment, and its ports: a FindResult
 """  # noqa: D205
+import contextlib
+import errno
+import os
+import re
+import signal
 import socket
+import subprocess
 import time
+from typing import NamedTuple, Optional
 
 import plugin_hostd_protocol
 
@@ -29,6 +37,96 @@ def protocol():
     if _protocol is None:
         _protocol = plugin_hostd_protocol.Protocol()
     return _protocol
+
+
+class FindResult(NamedTuple):
+    """What find() says: status is a word, and the daemon's numbers are None unless it is 'found'.
+
+    'found'        a daemon has the sound server
+    'none'         no daemon has it
+    'again'        its daemon is starting or ending: ask again
+    'unsupported'  no plugin-hostd with --find: the program is missing, may not be run, or is older than --find
+    'error'        the program failed, or gave no answer in time
+    """
+
+    status: str
+    pid: Optional[int] = None  # None also for a daemon whose process cannot be seen, as in another container
+    port: Optional[int] = None  # the command port
+    feedback: Optional[int] = None  # None also for a daemon with no feedback port
+    message: str = ""  # the program's stderr, with 'found' a warning to pass on; else why, for a status but 'found'
+
+
+_FIND_LINE = re.compile(rb"([0-9]{1,10}) ([0-9]{1,5}) ([0-9]{1,5})\n")
+_NO_PROGRAM = (errno.ENOENT, errno.ENOTDIR, errno.EACCES, errno.ENOEXEC)
+
+
+def find(program="plugin-hostd", env=None, timeout=5.0):
+    """Ask plugin-hostd --find which daemon has the sound server that a client with this environment would open.
+
+    It starts no daemon and does not ask twice. A connection refused after 'found' is an 'again' too: the daemon writes its
+    port before it listens.
+
+    PRE: timeout is above 0, in seconds; program is a path, or a name looked for in env's PATH; env is the program's whole
+    environment, the caller's own when None.
+    POST: a FindResult, with a port when it is 'found' and only then; within the timeout: at its end the program is killed,
+    and what it started with it.
+    """
+    assert timeout > 0, "PRE: timeout is above 0"
+    try:
+        p = subprocess.Popen([program, "--find"], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                             env=env, start_new_session=True)
+    except OSError as e:
+        return FindResult("unsupported" if e.errno in _NO_PROGRAM else "error",
+                          message="%s cannot be run: %s" % (program, errno.errorcode.get(e.errno, e.errno)))
+    try:
+        out, err = p.communicate(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return FindResult("error", message="%s --find gave no answer in %g s" % (program, timeout))
+    finally:
+        if p.returncode is None:
+            _kill_group(p)
+    result = _read_find(program, p.returncode, out, err.decode(errors="replace").strip())
+    assert (result.status == "found") == (result.port is not None), "POST: a port with 'found' and only then"
+    return result
+
+
+def _kill_group(p):
+    """End a program and all it started: a child left alone would hold its output open.
+
+    PRE: p leads its own process group, its output is piped, and it is not waited for yet.
+    POST: the group is killed and the pipes are closed; p is waited for, for 1 s at most.
+    """
+    assert p.returncode is None, "PRE: p is not waited for yet"
+    with contextlib.suppress(OSError):
+        os.killpg(p.pid, signal.SIGKILL)
+    p.stdout.close()
+    p.stderr.close()
+    with contextlib.suppress(subprocess.TimeoutExpired):
+        p.wait(1)
+    assert p.stdout.closed and p.stderr.closed, "POST: the pipes are closed"
+
+
+def _read_find(program, status, out, said):
+    """Read what plugin-hostd --find answered.
+
+    PRE: status is its returncode, below 0 when a signal ended it; out its stdout, bytes; said its stderr, trimmed.
+    POST: 'found' only for status 0 and the one line with a port that can be connected.
+    """
+    assert status is not None, "PRE: the program has ended"
+    line = _FIND_LINE.fullmatch(out)
+    pid, port, feedback = map(int, line.groups()) if line else (0, 0, 0)
+    if status == 0 and 0 < port <= 65535 and feedback <= 65535:
+        result = FindResult("found", pid or None, port, feedback or None, said)
+    elif status == 0 or (status == 1 and out):  # an older one prints its usage on stdout and ends with 1
+        result = FindResult("unsupported", message="%s has no --find: plugin-hostd has it from the first release after "
+                            "0.31.0" % program)
+    else:
+        ended = "was ended by a signal" if status < 0 else "ended with status %d" % status
+        # 126 and 127 are a shell's words for a program it cannot run
+        word = {69: "none", 75: "again", 126: "unsupported", 127: "unsupported"}.get(status, "error")
+        result = FindResult(word, message=said or "%s --find %s" % (program, ended))
+    assert result.status != "found" or (status == 0 and result.port), "POST: 'found' only for status 0 and a port"
+    return result
 
 
 class Client:  # noqa: D101

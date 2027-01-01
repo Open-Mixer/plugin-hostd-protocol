@@ -33,9 +33,9 @@ pkg-config --cflags --libs plugin-hostd-protocol
 
 For Node, `nodejs-plugin-hostd-protocol` (rpm and deb) installs the npm package `@openmixer/plugin-hostd-protocol`
 as `npm pack` packs it, under `/usr/lib/node_modules/@openmixer/plugin-hostd-protocol`: the table-driven TypeScript
-codec (`Protocol`), the thin client over it (`@openmixer/plugin-hostd-protocol/client`: the transport and
-`curvePoints`), the codec vectors, and the reply shapes as JSON Schema and TypeScript types. The codec reads the table
-and the domains the other packages install, never a copy:
+codec (`Protocol`), the thin client over it (`@openmixer/plugin-hostd-protocol/client`: the transport,
+`curvePoints` and `find`, which says which daemon has the sound server), the codec vectors, and the reply shapes as
+JSON Schema and TypeScript types. The codec reads the table and the domains the other packages install, never a copy:
 
 ```
 sudo dnf install nodejs-plugin-hostd-protocol     # Fedora

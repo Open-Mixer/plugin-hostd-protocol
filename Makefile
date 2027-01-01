@@ -558,10 +558,11 @@ test-reply-args:
 	python3 tests/reply_args.py protocol/plugin-hostd-protocol.json
 
 # the protocol's Python client (clients/python/plugin_hostd_client, python3-plugin-hostd-client): NUL framing, split replies,
-# timeout, close, and its newline sabotage (plugin-hostd-protocol issue 45: the owner ships the client)
+# timeout, close, and its newline sabotage (plugin-hostd-protocol issue 45: the owner ships the client); then find() on tests/find-cases.json
 .PHONY: test-client
 test-client:
 	python3 tests/client_test.py
+	python3 tests/find_test.py
 
 # the client as its consumers get it (issue 45): install-python's two packages staged alone, imported by python3 -I
 # with no tree, no plugin-hostd and no installed copy of either package on the path (-S: the interpreter's own site is
@@ -775,11 +776,11 @@ test-ts-package:
 	sh tests/ts-package.sh
 
 # the TypeScript client (doc/ts-client.md): one TypeScript encoder, the codec (#106); the transport and curvePoints over the
-# codec, built with its locked toolchain, reading the table of this tree
+# codec, built with its locked toolchain, reading the table of this tree; find() on tests/find-cases.json, the cases of the Python client
 test-ts-client:
 	node --test tests/one_ts_encoder_test.mjs
 	npm --prefix clients/typescript/codec ci --no-audit --no-fund && npm --prefix clients/typescript/codec run build
-	node --test tests/ts_client_test.mjs
+	node --test tests/ts_client_test.mjs tests/find_test.mjs
 
 # the table-driven TypeScript codec (clients/typescript/codec, the package's `.` export, moved from plugin-hostd's clients/ts):
 # built with its locked toolchain, then run on clients/fixtures/codec.json, the file the Python codec runs on, reading the

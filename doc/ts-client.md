@@ -7,13 +7,14 @@ one client and none writes its own transport or retypes a verb.
 
 ## What it is
 
-Three things and no more.
+Four things and no more.
 
 | Piece | File | What |
 |---|---|---|
 | the transport | `clients/typescript/client.mjs` | `connect`, then `send(line)`: one command line out, its one reply line back, as the Python client does |
 | the codec | `clients/typescript/codec`, the package's `.` export | `Protocol`, over the table `protocol/plugin-hostd-protocol.json` (installed, or the one `connect({ protocol })` is given): every line the client writes and every reply it reads, and the wire's constants. The one TypeScript encoder of the protocol (#106) |
 | one call | `curvePoints(instance, display, n)` | sends `curve_points <instance> <display> <n>` and answers the points and the marks, `{ points: [{ x, y }], marks: [{ freq, depth, q, origin }] }`, which plugin-hostd drew with omx-dsp's `omx_curve_points_marked`, a mark each band a feedback corrector planted |
+| the daemon to connect | `find()` | runs `plugin-hostd --find` and answers which daemon has the sound server, and its ports ([below](#finding-the-daemon)) |
 
 The words of a line are the codec's: `call(verb, ...args)` is `Protocol.encode(verb, args)`, the verb's first form that
 takes the arguments, sent, and the reply read by `Protocol.parse`; `curvePoints` is `call('curve_points', ...)` and
@@ -45,6 +46,36 @@ A reply the codec does not read as one the protocol declares is `kind: 'malforme
 wrongly (an unknown verb, an argument count or type no form of the table takes, a control character in an argument)
 throws the codec's `ProtocolError` before anything is sent. That is a fault of the caller's code, not of the connection or
 the host, and it is not a `HostdError`.
+
+## Finding the daemon
+
+`find()` says which plugin-hostd has the sound server, PipeWire or JACK, that a client with the same environment would
+open. It is the same function in both languages, with the same words and fields:
+
+```
+await find({ program, env, timeout })        // client.mjs: a promise; timeout in milliseconds, 5000 when absent
+find(program, env, timeout)                  # plugin_hostd_client: blocks; timeout in seconds, 5.0 when absent
+```
+
+`program` is a path, or a name looked for in the `PATH` of `env`, and is `plugin-hostd` when absent. `env` is the
+program's whole environment, the caller's own when absent. The result has `status`, `pid`, `port` (the command port),
+`feedback` (the feedback port) and `message`; the three numbers are `null` (`None`) unless the status is `found`.
+
+| `status` | When | What a caller does |
+|---|---|---|
+| `found` | a daemon has the sound server | connects `port` and `feedback`. A refused connection is the same as `again`: the daemon writes its port before it listens |
+| `none` | no daemon has it | says so, and asks later |
+| `again` | its daemon is starting or ending | asks again |
+| `unsupported` | no plugin-hostd with `--find`: it is missing, may not be run, or is older. plugin-hostd has `--find` from the first release after 0.31.0 | says so; asking again changes nothing until one is installed |
+| `error` | the program failed, or gave no answer in `timeout` | shows `message` |
+
+With `found`, `pid` is `null` when the daemon's process cannot be seen, as in another container, and `feedback` is
+`null` when it has no feedback port, which is what `connect({ port, feedbackPort: feedback })` takes. `message` is then
+empty or a warning to pass on, such as a daemon that is not seen to be of this user. With any other status it says why, in
+the program's words when it gave any.
+
+`find()` starts no daemon and asks once: when to ask again is the caller's. At the time limit the program is killed, and
+what it started with it.
 
 ## How a line is written
 
@@ -83,6 +114,8 @@ retypes a verb is spoken by the client with no change to it.
   does, in the replies of `tests/golden/plugin-hostd-protocol.txt`; a verb added to the table the client is given is
   sent, and one the table does not declare is refused before anything is sent; the port and the cap are the table's;
   `curvePoints` sends the words the table declares and reads the reply; each error is typed.
+- `tests/find-cases.json` holds `find()` in both languages: each case is a stand-in program that is really run and the one
+  result both give (`tests/find_test.mjs` in `make test-ts-client`, `tests/find_test.py` in `make test-client`).
 - `make test-ts-codec` runs the codec on `clients/fixtures/codec.json`, the one file the Python codec is tested on too; it
   is shipped in the npm package as `@openmixer/plugin-hostd-protocol/codec-vectors`, for a client elsewhere to run the
   same cases.

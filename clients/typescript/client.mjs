@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The protocol's transport from Node (doc/ts-client.md), the twin of python3-plugin-hostd-client: connect the command port,
-// then the feedback port, send a line, read its reply; and curvePoints. Every line is written and every reply read by the
+// then the feedback port, send a line, read its reply; curvePoints; and find, which daemon to connect. Every line is written and every reply read by the
 // codec (./codec, the package's `.` export), the one TypeScript encoder of the protocol; the command port and the reply cap
 // are the table's constants. A line is ended by one NUL and split on the NUL alone.
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
 import net from 'node:net';
 import { Protocol, ProtocolError } from './codec/dist/index.js';
 
@@ -180,4 +182,81 @@ export class Client {
     this.#sock.destroy();
     if (this.#fb) this.#fb.destroy();
   }
+}
+
+const FIND_LINE = /^([0-9]{1,10}) ([0-9]{1,5}) ([0-9]{1,5})\n$/;
+const NO_PROGRAM = new Set(['ENOENT', 'ENOTDIR', 'EACCES', 'ENOEXEC']);
+/** what an exit status says; 126 and 127 are a shell's words for a program it cannot run */
+const FIND_STATUS = new Map([[69, 'none'], [75, 'again'], [126, 'unsupported'], [127, 'unsupported']]);
+
+/**
+ * A result with no daemon.
+ * PRE: status is not 'found'; message says why.
+ * POST: none
+ */
+const notFound = (status, message) => {
+  assert(status !== 'found' && message, 'PRE: a status with no daemon, and why');
+  return { status, pid: null, port: null, feedback: null, message };
+};
+
+/**
+ * Read what `plugin-hostd --find` answered.
+ * PRE: status is its exit status, null when a signal ended it; out its stdout; said its stderr, trimmed.
+ * POST: 'found' only for status 0 and the one line with a port that can be connected.
+ */
+function readFind(program, status, out, said) {
+  assert(status === null || Number.isInteger(status), 'PRE: an exit status, or null');
+  const [pid, port, feedback] = (FIND_LINE.exec(out) ?? [0, 0, 0, 0]).slice(1).map(Number);
+  let result;
+  if (status === 0 && port > 0 && port <= 65535 && feedback <= 65535) {
+    result = { status: 'found', pid: pid || null, port, feedback: feedback || null, message: said };
+  } else if (status === 0 || (status === 1 && out)) { // an older one prints its usage on stdout and ends with 1
+    result = notFound('unsupported', `${program} has no --find: plugin-hostd has it from the first release after 0.31.0`);
+  } else {
+    const ended = status === null ? 'was ended by a signal' : `ended with status ${status}`;
+    result = notFound(FIND_STATUS.get(status) ?? 'error', said || `${program} --find ${ended}`);
+  }
+  assert(result.status !== 'found' || (status === 0 && result.port), "POST: 'found' only for status 0 and a port");
+  return result;
+}
+
+/**
+ * Ask `plugin-hostd --find` which daemon has the sound server that a client with this environment would open; the twin of
+ * the Python client's find(). It starts no daemon and does not ask twice. A connection refused after 'found' is an 'again'
+ * too: the daemon writes its port before it listens.
+ * PRE: timeout is above 0, in milliseconds; program is a path, or a name looked for in env's PATH; env is the program's whole
+ * environment.
+ * POST: a FindResult, with a port when it is 'found' and only then; within the timeout: at its end the program is killed, and
+ * what it started with it.
+ */
+export async function find({ program = 'plugin-hostd', env = process.env, timeout = 5000 } = {}) {
+  assert(timeout > 0, 'PRE: timeout is above 0');
+  const result = await new Promise((resolve, reject) => {
+    const failed = (e) => {
+      if (typeof e.errno !== 'number') reject(e); // the caller's fault, such as a NUL in the path
+      else resolve(notFound(NO_PROGRAM.has(e.code) ? 'unsupported' : 'error', `${program} cannot be run: ${e.code}`));
+    };
+    let child;
+    try {
+      child = spawn(program, ['--find'], { env, stdio: ['ignore', 'pipe', 'pipe'], detached: true });
+    } catch (e) { failed(e); return; }
+    const out = [];
+    const err = [];
+    child.stdout.on('data', (d) => out.push(d));
+    child.stderr.on('data', (d) => err.push(d));
+    const timer = setTimeout(() => {
+      try { process.kill(-child.pid, 'SIGKILL'); } catch { /* it has ended */ }
+      child.stdout.destroy();
+      child.stderr.destroy();
+      resolve(notFound('error', `${program} --find gave no answer in ${timeout / 1000} s`));
+    }, timeout);
+    child.once('error', (e) => { clearTimeout(timer); failed(e); });
+    child.once('close', (status) => {
+      clearTimeout(timer);
+      if (child.pid === undefined) return; // it never ran: 'error' says why
+      resolve(readFind(program, status, Buffer.concat(out).toString(), Buffer.concat(err).toString().trim()));
+    });
+  });
+  assert((result.status === 'found') === (result.port !== null), "POST: a port with 'found' and only then");
+  return result;
 }
